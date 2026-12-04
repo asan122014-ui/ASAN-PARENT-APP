@@ -1,6 +1,6 @@
 // src/components/Onboarding.jsx
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import parentRouteMap from "../assets/parent-route-map.png";
 import liveJourneyMap from "../assets/live-journey-map.png";
 import {
@@ -279,6 +279,11 @@ function SlideVisual({ type }) {
 
 function Onboarding({ onComplete }) {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const scrollRef = useRef(null);
+
+  useLayoutEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [currentSlide]);
 
   const slide = slides[currentSlide];
   const isFirst = currentSlide === 0;
@@ -300,115 +305,119 @@ function Onboarding({ onComplete }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[99990] overflow-y-auto bg-[#FFF9EF]">
-      <DecorativeBackground />
+    <div className="fixed inset-0 z-[99990] flex flex-col overflow-hidden bg-[#FFF9EF] pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <DecorativeBackground />
+      </div>
+      <div ref={scrollRef} className="relative min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain">
+        <div className="relative mx-auto flex min-h-full w-full max-w-md flex-col px-5 pb-6 pt-5">
+          <div className="flex items-center justify-between">
+            <AppBrand />
 
-      <div className="relative mx-auto flex min-h-screen w-full max-w-md flex-col px-5 pb-6 pt-5">
-        <div className="flex items-center justify-between">
-          <AppBrand />
-
-          <button
-            type="button"
-            onClick={onComplete}
-            className="rounded-2xl border border-[#E9DFC9] bg-white px-4 py-2 text-[12px] font-black text-black shadow-sm active:scale-95"
-          >
-            Skip
-          </button>
-        </div>
-
-        <div className="mt-8">
-          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#C57F00]">
-            {slide.eyebrow}
-          </p>
-
-          <h1 className="mt-2 max-w-[340px] text-[29px] font-black leading-[1.03] tracking-[-0.035em] text-black">
-            {slide.title}
-          </h1>
-
-          <p className="mt-3 max-w-[345px] text-[13px] font-medium leading-5 text-[#84796A]">
-            {slide.description}
-          </p>
-        </div>
-
-        <div className="mt-6">
-          <SlideVisual type={slide.type} />
-        </div>
-
-        <div className="mt-6">
-          <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#C57F00]">
-            WHY IT MATTERS
-          </p>
-
-          <div className="mt-3 flex items-center justify-between rounded-[22px] border border-[#F0DFC0] bg-white px-4 py-4 shadow-[0_8px_22px_rgba(66,48,19,0.05)]">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FFF0B8] text-[#D38A00]">
-                {slide.type === "verified" && <UserCheck size={20} />}
-                {slide.type === "tracking" && <MapPin size={20} />}
-                {slide.type === "overview" && <Navigation size={20} />}
-                {slide.type === "guardian" && <MapPin size={20} />}
-              </div>
-
-              <div>
-                <p className="text-[13px] font-black text-black">{slide.badge}</p>
-                <p className="mt-0.5 text-[10px] text-[#8E8173]">
-                  Built into every ASAN journey
-                </p>
-              </div>
-            </div>
-
-            <ChevronRight size={18} className="text-[#C89B3C]" />
+            <button
+              type="button"
+              onClick={onComplete}
+              style={{ minHeight: 48, minWidth: 48 }} className="shrink-0 rounded-2xl border border-[#E9DFC9] bg-white px-4 py-2 text-[12px] font-black text-black shadow-sm active:scale-95"
+            >
+              Skip
+            </button>
           </div>
-        </div>
 
-        <div className="mt-6 flex items-center justify-center gap-2">
-          {slides.map((item, index) => (
-            <span
-              key={item.id}
-              className={`h-2 rounded-full transition-all duration-300 ${
-                index === currentSlide
-                  ? "w-7 bg-[#FFB400]"
-                  : "w-2 bg-[#E8DECB]"
+          <div className="mt-8">
+            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#C57F00]">
+              {slide.eyebrow}
+            </p>
+
+            <h1 className="mt-2 max-w-[340px] text-[29px] font-black leading-[1.03] tracking-[-0.035em] text-black">
+              {slide.title}
+            </h1>
+
+            <p className="mt-3 max-w-[345px] text-[13px] font-medium leading-5 text-[#84796A]">
+              {slide.description}
+            </p>
+          </div>
+
+          <div className="mt-6">
+            <SlideVisual type={slide.type} />
+          </div>
+
+          <div className="mt-6">
+            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#C57F00]">
+              WHY IT MATTERS
+            </p>
+
+            <div className="mt-3 flex items-center justify-between rounded-[22px] border border-[#F0DFC0] bg-white px-4 py-4 shadow-[0_8px_22px_rgba(66,48,19,0.05)]">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FFF0B8] text-[#D38A00]">
+                  {slide.type === "verified" && <UserCheck size={20} />}
+                  {slide.type === "tracking" && <MapPin size={20} />}
+                  {slide.type === "overview" && <Navigation size={20} />}
+                  {slide.type === "guardian" && <MapPin size={20} />}
+                </div>
+
+                <div>
+                  <p className="text-[13px] font-black text-black">{slide.badge}</p>
+                  <p className="mt-0.5 text-[10px] text-[#8E8173]">
+                    Built into every ASAN journey
+                  </p>
+                </div>
+              </div>
+
+              <ChevronRight size={18} className="text-[#C89B3C]" />
+            </div>
+          </div>
+
+          <div className="mt-6 flex items-center justify-center gap-2">
+            {slides.map((item, index) => (
+              <span
+                key={item.id}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  index === currentSlide
+                    ? "w-7 bg-[#FFB400]"
+                    : "w-2 bg-[#E8DECB]"
+                }`}
+              />
+            ))}
+          </div>
+
+          <div className="mt-6 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={back}
+              aria-label="Previous page"
+              disabled={isFirst}
+              className={`flex h-[56px] w-[56px] shrink-0 items-center justify-center rounded-[18px] border transition ${
+                isFirst
+                  ? "pointer-events-none border-transparent bg-transparent opacity-0"
+                  : "border-[#E6D7BC] bg-white text-black shadow-sm active:scale-95"
               }`}
-            />
-          ))}
-        </div>
+            >
+              <ArrowLeft size={21} />
+            </button>
 
-        <div className="mt-6 flex items-center gap-3">
-          <button
-            type="button"
-            onClick={back}
-            disabled={isFirst}
-            className={`flex h-[56px] w-[56px] shrink-0 items-center justify-center rounded-[18px] border transition ${
-              isFirst
-                ? "pointer-events-none border-transparent bg-transparent opacity-0"
-                : "border-[#E6D7BC] bg-white text-black shadow-sm active:scale-95"
-            }`}
-          >
-            <ArrowLeft size={21} />
-          </button>
-
-          <button
-            type="button"
-            onClick={next}
-            className={`flex h-[56px] flex-1 items-center rounded-[22px] border border-[#F3C04E] bg-[#FFF0BF] px-5 text-[13px] font-black text-black shadow-[0_8px_20px_rgba(201,142,19,0.10)] active:scale-[0.99] ${isLast ? "justify-between" : "justify-center gap-3"}`}
-          >
-            {isLast ? (
-              <>
-                <span className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFB400]">
-                    <Play size={17} fill="black" className="text-black" />
+            <button
+              type="button"
+              onClick={next}
+              className={`flex h-[56px] flex-1 items-center rounded-[22px] border border-[#F3C04E] bg-[#FFF0BF] px-5 text-[13px] font-black text-black shadow-[0_8px_20px_rgba(201,142,19,0.10)] active:scale-[0.99] ${isLast ? "justify-between" : "justify-center gap-3"}`}
+            >
+              {isLast ? (
+                <>
+                  <span className="flex items-center gap-3">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFB400]">
+                      <Play size={17} fill="black" className="text-black" />
+                    </span>
+                    <span>Get Started</span>
                   </span>
-                  <span>Get Started</span>
-                </span>
-                <ArrowRight size={19} className="shrink-0" />
-              </>
-            ) : (
-              <>
-                Continue
-                <ArrowRight size={18} />
-              </>
-            )}
-          </button>
+                  <ArrowRight size={19} className="shrink-0" />
+                </>
+              ) : (
+                <>
+                  Continue
+                  <ArrowRight size={18} />
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </div>
