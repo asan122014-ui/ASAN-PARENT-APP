@@ -1649,7 +1649,7 @@ function Tracking({ setTab }) {
       "
     >
       {tripEnded && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/40 px-5 backdrop-blur-sm">
+        <div className="app-scroll-dialog fixed inset-0 z-[200] flex items-center justify-center bg-black/40 px-5 backdrop-blur-sm">
           <div role="alertdialog" aria-modal="true" aria-labelledby="trip-ended-title" aria-describedby="trip-ended-description" className="w-full max-w-sm rounded-[28px] border border-[#ECD583] bg-[#FFFEFB] p-6 text-center shadow-xl">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#FFF0B9] text-[#A97300]">
               <CheckCircle2 size={26} />

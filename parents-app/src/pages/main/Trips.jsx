@@ -657,7 +657,7 @@ function Trips({
             className="
               max-h-[calc(100dvh-6rem)]
               -translate-y-5
-              sm:max-h-[90vh]
+              sm:max-h-[calc(var(--asan-layout-height)*0.90)]
               w-full
               max-w-[420px]
               overflow-y-auto

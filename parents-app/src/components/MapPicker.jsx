@@ -663,7 +663,7 @@ function MapPicker({
           top-0
           z-20
           px-4
-          pt-[max(18px,env(safe-area-inset-top))]
+          pt-[max(18px,var(--asan-inset-top,0px))]
         "
       >
         <div
@@ -843,7 +843,7 @@ function MapPicker({
           right-0
           z-20
           px-4
-          pb-[max(18px,env(safe-area-inset-bottom))]
+          pb-[max(18px,var(--asan-inset-bottom,0px))]
         "
       >
         <div

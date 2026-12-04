@@ -266,7 +266,7 @@ function GoogleLocationPicker({ mapType, initialCoords, initialAddress, onConfir
 
   return (
     <div className="fixed inset-0 z-[200] flex flex-col bg-[#FFF9EE]">
-      <div className="relative z-30 border-b border-[#E9D7A0] bg-[#FFF9EE]/95 px-4 pb-3 pt-[max(16px,env(safe-area-inset-top))] shadow-sm backdrop-blur-md">
+      <div className="relative z-30 border-b border-[#E9D7A0] bg-[#FFF9EE]/95 px-4 pb-3 pt-[max(16px,var(--asan-inset-top,0px))] shadow-sm backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-[500px] flex-col gap-3">
           <div className="flex items-center gap-3">
             <button type="button" onClick={onClose} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] border border-[#E9D7A0] bg-white text-black shadow-sm transition active:scale-95">
@@ -352,7 +352,7 @@ function GoogleLocationPicker({ mapType, initialCoords, initialAddress, onConfir
         )}
       </div>
 
-      <div className="relative z-30 border-t border-[#E9D7A0] bg-white px-4 pb-[max(18px,env(safe-area-inset-bottom))] pt-4 shadow-[0_-8px_25px_rgba(0,0,0,0.06)]">
+      <div className="relative z-30 border-t border-[#E9D7A0] bg-white px-4 pb-[max(18px,var(--asan-inset-bottom,0px))] pt-4 shadow-[0_-8px_25px_rgba(0,0,0,0.06)]">
         <div className="mx-auto w-full max-w-[500px]">
           {mapError && <div className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-semibold text-red-700">{mapError}</div>}
           <div className="flex items-start gap-3">
@@ -2651,7 +2651,7 @@ function Children({
         )}
 
         {pendingLocationPayment && (
-          <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
+          <div className="app-scroll-dialog fixed inset-0 z-[80] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
             <div className="w-full max-w-[420px] rounded-[24px] border border-[#F0DFBC] bg-[#FFFDF8] p-5 shadow-2xl">
               <p className="text-[9px] font-extrabold uppercase tracking-[1.7px] text-[#B77D00]">Payment not completed</p>
               <h2 className="mt-1 text-[21px] font-extrabold text-black">What would you like to do?</h2>
@@ -2665,8 +2665,8 @@ function Children({
         )}
 
         {locationPaymentPreview && (
-          <div className="fixed inset-0 z-[85] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
-            <div className="max-h-[90vh] w-full max-w-[440px] overflow-y-auto rounded-[24px] border border-[#F0DFBC] bg-[#FFFDF8] p-5 shadow-2xl">
+          <div className="app-scroll-dialog fixed inset-0 z-[85] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
+            <div className="max-h-[calc(var(--asan-layout-height)*0.90)] w-full max-w-[440px] overflow-y-auto rounded-[24px] border border-[#F0DFBC] bg-[#FFFDF8] p-5 shadow-2xl">
               <p className="text-[9px] font-extrabold uppercase tracking-[1.7px] text-[#B77D00]">Route price adjustment</p>
               <h2 className="mt-1 text-[21px] font-extrabold text-black">Review your updated cost</h2>
               <p className="mt-2 text-[12px] leading-5 text-zinc-600">Your current location stays active until the adjustment payment is complete.</p>
@@ -2693,7 +2693,7 @@ function Children({
         )}
 
         {locationScopeChoice && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
+          <div className="app-scroll-dialog fixed inset-0 z-[120] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
             <div className="w-full max-w-[420px] rounded-[24px] bg-[#FFFDF8] p-5 shadow-2xl">
               <h2 className="text-xl font-extrabold">Which locations are changing?</h2>
               <p className="mt-2 text-sm text-zinc-600">For both locations, select your new home first and then your school. We calculate the final route once both are selected.</p>
@@ -2706,7 +2706,7 @@ function Children({
         )}
 
         {locationChoiceType && (
-          <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
+          <div className="app-scroll-dialog fixed inset-0 z-[80] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
             <div className="w-full max-w-[420px] rounded-[24px] border border-[#F0DFBC] bg-[#FFFDF8] p-5 shadow-2xl">
               <p className="text-[9px] font-extrabold uppercase tracking-[1.7px] text-[#B77D00]">Location already updated</p>
               <h2 className="mt-1 text-[21px] font-extrabold text-black">Keep or change it again?</h2>
@@ -2719,7 +2719,7 @@ function Children({
           </div>
         )}
         {locationRequestType && (
-          <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
+          <div className="app-scroll-dialog fixed inset-0 z-[80] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
             <div className="w-full max-w-[420px] rounded-[24px] border border-[#F0DFBC] bg-[#FFFDF8] p-5 shadow-2xl">
               <div className="mb-4 flex items-start justify-between gap-3">
                 <div>
@@ -3852,7 +3852,7 @@ function AppDialog({
         justify-center
         bg-black/40
         px-4
-        pb-[max(20px,env(safe-area-inset-bottom))]
+        pb-[max(20px,var(--asan-inset-bottom,0px))]
         pt-16
         backdrop-blur-[3px]
         sm:items-center

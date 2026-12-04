@@ -305,7 +305,7 @@ function Onboarding({ onComplete }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[99990] flex flex-col overflow-hidden bg-[#FFF9EF] pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
+    <div className="fixed inset-0 z-[99990] flex flex-col overflow-hidden bg-[#FFF9EF] pt-[var(--asan-inset-top,0px)] pb-[var(--asan-inset-bottom,0px)]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <DecorativeBackground />
       </div>

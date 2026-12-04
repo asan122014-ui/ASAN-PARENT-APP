@@ -35,7 +35,8 @@ export default function BookingPayment() {
     try {
       if (verify) await API.get(`/booking-payments/${id}/status`);
       const response = await API.get(`/booking-payments/${id}`);
-      const loaded = response.data.data;
+      const loaded = response.data?.data;
+      if (!loaded?.booking) throw new Error("Booking not available");
       let locationPayments = loaded.locationPayments || [];
       if (loaded.booking?.status === "active") {
         const childIds = [...new Set([...(loaded.booking.childIds || []), loaded.booking.childId].filter(Boolean).map(String))];

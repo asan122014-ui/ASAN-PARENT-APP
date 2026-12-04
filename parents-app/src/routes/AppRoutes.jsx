@@ -1,8 +1,11 @@
+import { useLayoutEffect } from "react";
+import { scrollAppTo } from "../layout/appViewport";
 import InstituteTransport from '../components/InstituteTransport';
 import {
   Routes,
   Route,
   Navigate,
+  useLocation,
 } from "react-router-dom";
 
 import Login from "../pages/auth/Login";
@@ -20,6 +23,10 @@ import ProtectedParentRoute from "./ProtectedParentRoute";
 ========================================================= */
 
 function AppRoutes() {
+  const { pathname } = useLocation();
+  useLayoutEffect(() => {
+    scrollAppTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
   let instituteManaged = false;
   try { instituteManaged = JSON.parse(localStorage.getItem('parent') || '{}').accountSource === 'institute'; } catch {}
   return (

@@ -2422,7 +2422,7 @@ function Profile({
       {showMapPicker && (
         <div className="fixed inset-0 z-[10050] bg-[#FFFEFB]">
 
-          <div className="mx-auto flex h-[100dvh] w-full app-screen-width max-w-[475px] flex-col bg-[#FFFEFB]">
+          <div className="mx-auto flex h-[var(--asan-layout-height)] w-full app-screen-width max-w-[475px] flex-col bg-[#FFFEFB]">
 
             {/* MAP HEADER */}
 
@@ -2698,7 +2698,7 @@ function Profile({
       =================================================== */}
 
       {showEmailOtp && (
-        <div className="fixed inset-0 z-[10100] flex items-center justify-center bg-black/35 px-5 backdrop-blur-[4px]">
+        <div className="app-scroll-dialog fixed inset-0 z-[10100] flex items-center justify-center bg-black/35 px-5 backdrop-blur-[4px]">
 
           <div className="w-full max-w-[375px] overflow-hidden rounded-[27px] border border-[#EBD78F] bg-white shadow-[0_24px_70px_rgba(81,61,10,0.18)]">
 
@@ -3249,7 +3249,7 @@ function ConfirmPopup({
   onConfirm,
 }) {
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#746131]/30 px-5 backdrop-blur-[4px]">
+    <div className="app-scroll-dialog fixed inset-0 z-[120] flex items-center justify-center bg-[#746131]/30 px-5 backdrop-blur-[4px]">
 
       <div className="w-full max-w-[345px] overflow-hidden rounded-[27px] border border-[#EBD78F] bg-white shadow-[0_24px_70px_rgba(81,61,10,0.18)]">
 

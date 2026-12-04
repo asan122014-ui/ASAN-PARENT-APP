@@ -171,8 +171,8 @@ function OnboardingLayout({
           app-screen-width max-w-[475px]
           flex-col
           px-4
-          pb-[max(30px,env(safe-area-inset-bottom))]
-          pt-[max(26px,env(safe-area-inset-top))]
+          pb-[max(30px,var(--asan-inset-bottom,0px))]
+          pt-[max(26px,var(--asan-inset-top,0px))]
         "
       >
         {/* =================================================

@@ -1,0 +1,60 @@
+/* iOS draws the backdrop edge-to-edge, but all app content uses one safe frame.
+   Native Android keeps its existing WindowInsets handler and document scrolling. */
+:root {
+  --asan-layout-height: 100vh;
+  --asan-layout-height: 100dvh;
+  --asan-inset-top: env(safe-area-inset-top, 0px);
+  --asan-inset-bottom: env(safe-area-inset-bottom, 0px);
+}
+html.asan-ios-frame {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #fff9ee;
+}
+.asan-ios-frame body {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: #fff9ee;
+}
+.asan-ios-frame #root {
+  --asan-frame-top: env(safe-area-inset-top, 0px);
+  --asan-frame-bottom: env(safe-area-inset-bottom, 0px);
+  --asan-layout-height: max(0px, calc(var(--asan-visible-height, 100dvh) - var(--asan-frame-top) - var(--asan-frame-bottom)));
+  /* Nested screens must not apply the same insets a second time. */
+  --asan-inset-top: 0px;
+  --asan-inset-bottom: 0px;
+  position: fixed;
+  top: calc(var(--asan-visible-top, 0px) + var(--asan-frame-top));
+  left: env(safe-area-inset-left, 0px);
+  right: env(safe-area-inset-right, 0px);
+  width: auto;
+  height: var(--asan-layout-height);
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  contain: layout paint;
+}
+.asan-ios-frame[data-asan-keyboard] #root { --asan-frame-bottom: 0px; }
+.asan-ios-frame #asan-app-scroll {
+  height: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-padding-block: 16px;
+  overscroll-behavior: none;
+}
+.asan-ios-frame .min-h-screen { min-height: var(--asan-layout-height); }
+.asan-ios-frame .h-screen { height: var(--asan-layout-height); }
+.asan-ios-frame .w-screen { width: 100%; }
+/* Centered sheets must scroll on short screens or above the keyboard. */
+.app-scroll-dialog { padding-block: 12px; }
+.app-scroll-dialog > :first-child {
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}

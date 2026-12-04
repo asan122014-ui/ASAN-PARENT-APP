@@ -1,3 +1,4 @@
+import { scrollAppTo } from "../../layout/appViewport";
 import InstituteTransport from '../../components/InstituteTransport';
 import { useLocation } from "react-router-dom";
 import {
@@ -182,7 +183,7 @@ function MainScreen() {
       () => {
         /* Window scroll */
 
-        window.scrollTo({
+        scrollAppTo({
           top: 0,
           left: 0,
           behavior: "instant",
@@ -307,7 +308,7 @@ function MainScreen() {
             scroll that page back to the top.
           */
 
-          window.scrollTo({
+          scrollAppTo({
             top: 0,
             left: 0,
             behavior: "smooth",
@@ -583,7 +584,7 @@ function MainScreen() {
           currentTab ===
           "home"
         ) {
-          window.scrollTo({
+          scrollAppTo({
             top: 0,
             left: 0,
             behavior: "smooth",
@@ -662,7 +663,7 @@ function MainScreen() {
           "home"
         );
 
-        window.scrollTo({
+        scrollAppTo({
           top: 0,
           left: 0,
           behavior: "instant",
@@ -716,7 +717,7 @@ function MainScreen() {
           "home"
         );
 
-        window.scrollTo({
+        scrollAppTo({
           top: 0,
           left: 0,
           behavior: "instant",
