@@ -132,11 +132,10 @@ const getStoredLocation =
     driver
   ) => {
     const source =
-      driver?.lastLocation ||
-      driver?.location;
+      driver?.lastLocation;
 
-    const coordinates =
-      source?.coordinates;
+    if (!source) return null;
+    const coordinates = source.coordinates;
 
     const lat =
       source?.lat ??
@@ -148,6 +147,7 @@ const getStoredLocation =
       source?.longitude ??
       coordinates?.[0];
 
+    if (lat == null || lng == null) return null;
     const parsedLat =
       Number(lat);
 
@@ -402,6 +402,8 @@ function Tracking({ setTab }) {
   const lastRouteKey = useRef("");
   const routeRequestId = useRef(0);
 
+  const markerAnimation = useRef(0);
+  const trackingRequest = useRef(0);
   const prevPositionRef =
     useRef(null);
 
@@ -601,6 +603,20 @@ function Tracking({ setTab }) {
      FETCH DRIVER + CHILDREN
   ======================================================= */
 
+  const clearDriverPosition = useCallback(() => {
+    markerAnimation.current++;
+    prevPositionRef.current = null;
+    setPosition(null);
+    setSmoothPosition(null);
+    setHeading(0);
+  }, []);
+
+  useEffect(() => {
+    trackingRequest.current++;
+    clearDriverPosition();
+    return () => { trackingRequest.current++; };
+  }, [driverId, parentId, clearDriverPosition]);
+
   const fetchTrackingData =
     useCallback(
       async () => {
@@ -612,6 +628,7 @@ function Tracking({ setTab }) {
           return;
         }
 
+        const request = ++trackingRequest.current;
         try {
           const [
             driverResponse,
@@ -631,6 +648,7 @@ function Tracking({ setTab }) {
               ),
             ]);
 
+          if (request !== trackingRequest.current) return;
           const driverData =
             driverResponse
               .data
@@ -691,6 +709,8 @@ function Tracking({ setTab }) {
               prevPositionRef.current =
                 storedLocation;
             }
+          } else {
+            clearDriverPosition();
           }
 
           const childData =
@@ -722,6 +742,9 @@ function Tracking({ setTab }) {
         } catch (
           error
         ) {
+          if (request !== trackingRequest.current) return;
+          const status = error?.response?.status;
+          if ([401, 403, 404, 409].includes(status)) clearDriverPosition();
           console.error(
             "Tracking fetch error:",
             error
@@ -731,10 +754,7 @@ function Tracking({ setTab }) {
           );
         }
       },
-      [
-        driverId,
-        parentId,
-      ]
+      [driverId, parentId, clearDriverPosition]
     );
 
   useEffect(() => {
@@ -787,6 +807,7 @@ function Tracking({ setTab }) {
       start,
       end
     ) => {
+      const animation = ++markerAnimation.current;
       let startTime =
         null;
 
@@ -794,6 +815,7 @@ function Tracking({ setTab }) {
         (
           time
         ) => {
+          if (animation !== markerAnimation.current) return;
           if (
             !startTime
           ) {
@@ -951,6 +973,7 @@ function Tracking({ setTab }) {
       (
         data
       ) => {
+        if (data?.driverId !== driverId) return;
         if (
           data?.lat ==
             null ||
