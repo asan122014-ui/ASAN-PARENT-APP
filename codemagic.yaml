@@ -1,0 +1,41 @@
+workflows:
+  parent-ios-simulator:
+    name: ASAN Parent iOS Simulator
+    instance_type: mac_mini_m2
+    max_build_duration: 35
+    working_directory: parents-app
+    environment:
+      node: 22
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Install dependencies and build React
+        script: |
+          set -e
+          npm ci --legacy-peer-deps
+          CAPACITOR_VERSION="$(node -p "require('./node_modules/@capacitor/core/package.json').version")"
+          npm install --no-save --package-lock=false --legacy-peer-deps "@capacitor/ios@$CAPACITOR_VERSION"
+          npm run build
+      - name: Prepare the Capacitor iOS project
+        script: |
+          set -e
+          if [ ! -d ios/App/App.xcodeproj ]; then
+            npx cap add ios --packagemanager CocoaPods
+          fi
+          npx cap sync ios
+      - name: Compile an unsigned iOS Simulator app
+        script: |
+          set -e
+          xcodebuild build \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$CM_BUILD_DIR/parent-ios-build" \
+            CODE_SIGNING_ALLOWED=NO
+          ditto -c -k --keepParent \
+            "$CM_BUILD_DIR/parent-ios-build/Build/Products/Debug-iphonesimulator/App.app" \
+            "$CM_BUILD_DIR/asan-parent-ios-simulator.zip"
+    artifacts:
+      - $CM_BUILD_DIR/asan-parent-ios-simulator.zip

@@ -1,6 +1,7 @@
 // src/components/Onboarding.jsx
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import parentRouteMap from "../assets/parent-route-map.png";
 import liveJourneyMap from "../assets/live-journey-map.png";
 import {
@@ -304,13 +305,13 @@ function Onboarding({ onComplete }) {
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-[99990] flex flex-col overflow-hidden bg-[#FFF9EF] pt-[var(--asan-inset-top,0px)] pb-[var(--asan-inset-bottom,0px)]">
+  return createPortal(
+    <div className="fixed inset-0 z-[99990] grid grid-rows-[minmax(0,1fr)_auto] overflow-hidden bg-[#FFF9EF] pt-[var(--asan-inset-top,0px)] pb-[var(--asan-inset-bottom,0px)]">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <DecorativeBackground />
       </div>
-      <div ref={scrollRef} className="relative min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain">
-        <div className="relative mx-auto flex min-h-full w-full max-w-md flex-col px-5 pb-6 pt-5">
+      <div ref={scrollRef} className="relative min-h-0 min-w-0 overflow-x-hidden overflow-y-auto overscroll-y-contain touch-pan-y">
+        <main className="relative mx-auto w-full max-w-md px-5 pb-5 pt-5">
           <div className="flex items-center justify-between">
             <AppBrand />
 
@@ -367,7 +368,12 @@ function Onboarding({ onComplete }) {
             </div>
           </div>
 
-          <div className="mt-6 flex items-center justify-center gap-2">
+        </main>
+      </div>
+
+      <footer className="relative min-w-0 border-t border-[#E9DFC9] bg-[#FFF9EF]">
+        <div className="mx-auto w-full max-w-md px-5 pb-3 pt-2.5">
+          <div className="flex items-center justify-center gap-2" aria-label={`Page ${currentSlide + 1} of ${slides.length}`}>
             {slides.map((item, index) => (
               <span
                 key={item.id}
@@ -380,20 +386,17 @@ function Onboarding({ onComplete }) {
             ))}
           </div>
 
-          <div className="mt-6 flex items-center gap-3">
-            <button
-              type="button"
-              onClick={back}
-              aria-label="Previous page"
-              disabled={isFirst}
-              className={`flex h-[56px] w-[56px] shrink-0 items-center justify-center rounded-[18px] border transition ${
-                isFirst
-                  ? "pointer-events-none border-transparent bg-transparent opacity-0"
-                  : "border-[#E6D7BC] bg-white text-black shadow-sm active:scale-95"
-              }`}
-            >
-              <ArrowLeft size={21} />
-            </button>
+          <nav className="mt-2.5 flex items-center gap-3" aria-label="Introduction navigation">
+            {!isFirst && (
+              <button
+                type="button"
+                onClick={back}
+                aria-label="Previous page"
+                className="flex h-[56px] w-[56px] shrink-0 items-center justify-center rounded-[18px] border border-[#E6D7BC] bg-white text-black shadow-sm transition active:scale-95"
+              >
+                <ArrowLeft size={21} aria-hidden="true" />
+              </button>
+            )}
 
             <button
               type="button"
@@ -412,15 +415,17 @@ function Onboarding({ onComplete }) {
                 </>
               ) : (
                 <>
-                  Continue
-                  <ArrowRight size={18} />
+                  Next
+                  <ArrowRight size={18} aria-hidden="true" />
                 </>
               )}
             </button>
-          </div>
+          </nav>
         </div>
-      </div>
-    </div>
+      </footer>
+    </div>,
+    // Keep onboarding scroll separate from the app's iOS scroll host.
+    document.getElementById("root")
   );
 }
 
