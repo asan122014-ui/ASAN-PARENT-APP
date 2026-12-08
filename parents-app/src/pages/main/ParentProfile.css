@@ -73,15 +73,35 @@
 .parent-profile__count { margin-inline-start: auto; padding-inline: 8px; border-radius: 10px; background: #ffefb4; font-size: .875rem; }
 .parent-profile__drivers ul { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 12px 12px; }
 .parent-profile__drivers li { border: 1px solid var(--profile-border); border-radius: 9px; padding: 4px 8px; font-size: .875rem; overflow-wrap: anywhere; }
-.parent-profile__account-actions { text-align: center; padding: 2px 0 6px; }
+.parent-profile__account-actions {
+  overflow: hidden;
+  border-top: 3px solid #f3ce46;
+  text-align: center;
+}
+.parent-profile__actions-main {
+  padding: 14px;
+  background: linear-gradient(135deg, #fff4ce 0, #fffcf4 72%);
+}
+.parent-profile__actions-heading { display: flex; align-items: center; gap: 10px; text-align: start; }
+.parent-profile__actions-heading h2 { font-size: 1.2rem; font-weight: 800; letter-spacing: -.025em; }
+.parent-profile__actions-heading .parent-profile__tile { background: #ffeaa0; border: 1px solid #efda8c; }
 .parent-profile__sign-out, .parent-profile__delete-account {
   display: flex; width: fit-content; max-width: 100%; align-items: center; justify-content: center;
-  gap: 8px; min-height: 46px; margin-inline: auto; padding: 8px 18px;
+  gap: 8px; min-height: 44px; margin-inline: auto; padding: 8px 16px;
   border-radius: 11px; font-weight: 800; line-height: 1.35;
 }
-.parent-profile__sign-out { margin-top: 12px; border: 1px solid var(--profile-border); background: var(--profile-card); color: var(--profile-ink); }
-.parent-profile__delete-account { margin-top: 8px; color: #9b342b; }
-@media (hover: hover) { .parent-profile__delete-account:hover { background: #fff1ed; } }
+.parent-profile__sign-out {
+  min-width: min(100%, 158px); margin-top: 12px;
+  background: #29251e; color: #fffdf6;
+}
+.parent-profile__sign-out svg, .parent-profile__delete-account svg { flex: none; }
+.parent-profile__actions-danger { padding: 5px 10px 11px; border-top: 1px solid #f0dfd7; background: #fff5f2; }
+.parent-profile__delete-account { color: #942d24; }
+.parent-profile__actions-danger p { margin-top: -1px; font-size: .875rem; color: #71493e; }
+@media (hover: hover) {
+  .parent-profile__sign-out:hover { background: #463d2d; }
+  .parent-profile__delete-account:hover { background: #fce6e0; }
+}
 .parent-profile__notice, .parent-profile__error { border: 1px solid; border-radius: 11px; padding: 9px 11px; font-size: .9375rem; overflow-wrap: anywhere; }
 .parent-profile__notice { margin-top: 10px; border-color: #cedfc9; background: #f2f9ef; color: #275438; }
 .parent-profile__error { border-color: #e6c0b7; background: #fff2ef; color: #842b21; }
@@ -119,6 +139,6 @@
 .parent-profile-dialog--map > div { position: absolute; }
 @media (hover: hover) {
   .parent-profile__primary:not(:disabled):hover { background: #f2c900; }
-  .parent-profile__row:not(:disabled):hover, .parent-profile__sign-out:hover, .parent-profile__drivers summary:hover { background: #fff6df; }
+  .parent-profile__row:not(:disabled):hover, .parent-profile__drivers summary:hover { background: #fff6df; }
 }
 @media (max-height: 480px) { .parent-profile-dialog:not(.parent-profile-dialog--map) { max-height: calc(100dvh - 12px); } }
