@@ -16,26 +16,22 @@ export function formatBillingHistoryDate(date) {
   return parsed.date ? dateFormatter.format(parsed.timestamp) : "Date unavailable";
 }
 
-export function billingHistory(invoices, paidBookings, paidLocationChanges, filter = "All") {
-  const selected = invoices
-    .filter(invoice => filter === "All" || invoice.status === filter)
-    .map(record => ({
-      type: "invoice", record,
-      ...firstValidDate(record.status === "Paid" ? record.paidAt : null, record.createdAt),
-    }));
+export function billingHistory(invoices, paidBookings, paidLocationChanges) {
+  const entries = invoices.map(record => ({
+    type: "invoice", record,
+    ...firstValidDate(record.status === "Paid" ? record.paidAt : null, record.createdAt),
+  }));
 
-  if (filter === "All" || filter === "Paid") {
-    for (const record of paidBookings) {
-      const paymentDate = record.couponAppliedAt
-        ? firstValidDate(record.couponAppliedAt, record.paymentId?.paidAt, record.paidAt)
-        : firstValidDate(record.paymentId?.paidAt, record.paidAt);
-      selected.push({ type: "ride", record, ...paymentDate });
-    }
-    for (const record of paidLocationChanges) {
-      selected.push({ type: "location", record, ...firstValidDate(record.paidAt) });
-    }
+  for (const record of paidBookings) {
+    const paymentDate = record.couponAppliedAt
+      ? firstValidDate(record.couponAppliedAt, record.paymentId?.paidAt, record.paidAt)
+      : firstValidDate(record.paymentId?.paidAt, record.paidAt);
+    entries.push({ type: "ride", record, ...paymentDate });
+  }
+  for (const record of paidLocationChanges) {
+    entries.push({ type: "location", record, ...firstValidDate(record.paidAt) });
   }
 
   // Stable ties preserve source order, and unknown dates stay below dated records.
-  return selected.sort((a, b) => a.timestamp === b.timestamp ? 0 : b.timestamp - a.timestamp);
+  return entries.sort((a, b) => a.timestamp === b.timestamp ? 0 : b.timestamp - a.timestamp);
 }

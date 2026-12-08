@@ -47,12 +47,6 @@ const Billing = () => {
 
   const [loading, setLoading] = useState(true);
   const [
-    filterStatus,
-    setFilterStatus,
-  ] =
-    useState("All");
-
-  const [
     error,
     setError,
   ] =
@@ -259,10 +253,10 @@ const Billing = () => {
     );
 
   /* =======================================================
-     FILTER
+     HISTORY
   ======================================================= */
 
-  const history = billingHistory(normalizedInvoices, paidBookings, paidLocationChanges, filterStatus);
+  const history = billingHistory(normalizedInvoices, paidBookings, paidLocationChanges);
   const historyCount = history.length;
 
   /* =======================================================
@@ -285,43 +279,6 @@ const Billing = () => {
         "Overdue"
     ) ||
     null;
-
-  /* =======================================================
-     COUNTS
-  ======================================================= */
-
-  const statusCounts =
-    {
-      All:
-        normalizedInvoices.length + paidBookings.length + paidLocationChanges.length,
-
-      Pending:
-        normalizedInvoices.filter(
-          (
-            invoice
-          ) =>
-            invoice.status ===
-            "Pending"
-        ).length,
-
-      Paid:
-        normalizedInvoices.filter(
-          (
-            invoice
-          ) =>
-            invoice.status ===
-            "Paid"
-        ).length + paidBookings.length + paidLocationChanges.length,
-
-      Overdue:
-        normalizedInvoices.filter(
-          (
-            invoice
-          ) =>
-            invoice.status ===
-            "Overdue"
-        ).length,
-    };
 
   if (loading) {
     return (
@@ -359,7 +316,7 @@ const Billing = () => {
 
           <section className="parent-billing__section" aria-labelledby="billing-summary-title">
             <h2 id="billing-summary-title">Billing Summary</h2>
-            {error && statusCounts.All === 0 ? (
+            {error && historyCount === 0 ? (
               <p className="parent-billing__note">Paid total is unavailable.</p>
             ) : (
               <>
@@ -383,25 +340,13 @@ const Billing = () => {
               <h2 id="billing-history-title">Invoice &amp; Payment History</h2>
               <span className="parent-billing__count">{historyCount}</span>
             </div>
-            <div className="parent-billing__filters" role="group" aria-label="Filter billing history">
-              {["All", "Pending", "Paid", "Overdue"].map((status) => (
-                <button className="parent-billing__filter" key={status} type="button"
-                  aria-pressed={filterStatus === status} onClick={() => setFilterStatus(status)}>
-                  <span>{status}</span>
-                  <small>{statusCounts[status]}</small>
-                </button>
-              ))}
-            </div>
-
             {historyCount === 0 ? (
               <div className="parent-billing__empty">
                 <span aria-hidden="true"><ReceiptText size={24} /></span>
-                <h3>{error ? "No records available to show" : statusCounts.All === 0 ? "No invoices or receipts yet" : "No matching records"}</h3>
+                <h3>{error ? "No records available to show" : "No invoices or receipts yet"}</h3>
                 <p>{error
                   ? "Try refreshing to check for missing records."
-                  : statusCounts.All === 0
-                    ? "Monthly invoices and paid ride receipts will appear here once available."
-                    : "Try a different filter to see more billing records."}</p>
+                  : "Monthly invoices and paid ride receipts will appear here once available."}</p>
               </div>
             ) : (
               <div className="parent-billing__history" aria-label="Invoices and payments, newest first">
