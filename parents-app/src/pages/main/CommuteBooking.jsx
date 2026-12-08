@@ -46,7 +46,7 @@ export default function CommuteBooking({ mode }) {
   const childRider = !office && rider === "child";
   const selectedChild = children.find((child) => String(child._id) === childId);
 
-  const otherRider = rider === "other";
+  const otherRider = office && rider === "other";
   const planLabel = period === "weekly" ? "weekly" : "monthly";
   const distance = commuteDistance(routeEstimate?.distanceMeters, direction);
   const retryRoute = () => { setRouteLoading(true); setRouteError(""); setRouteRefresh((value) => value + 1); };
@@ -170,8 +170,8 @@ export default function CommuteBooking({ mode }) {
           <form className="commute-booking__form" onSubmit={handleReview}>
             <fieldset className="commute-booking__group">
               <legend>Who's riding?</legend>
-              <div className="commute-booking__choices commute-booking__riders" data-count={office ? 2 : 3}>
-                {(office ? [["me", "You"], ["other", "For others"]] : [["me", "Me"], ["child", "My child"], ["other", "For others"]]).map(([value, label]) => (
+              <div className="commute-booking__choices">
+                {(office ? [["me", "You"], ["other", "For others"]] : [["me", "Me"], ["child", "My child"]]).map(([value, label]) => (
                   <Toggle key={value} active={rider === value} onClick={() => chooseRider(value)}>{label}</Toggle>
                 ))}
               </div>
