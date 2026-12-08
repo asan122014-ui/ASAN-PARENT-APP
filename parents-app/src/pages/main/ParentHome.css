@@ -41,7 +41,7 @@
 .parent-home .parent-home__booking-route { background: #f7f4ec; font-size: 11px; line-height: 1.45; }
 .parent-home__header button:focus-visible, .parent-home__main :is(button, a):focus-visible { outline: 2px solid #151515; outline-offset: 2px; }
 
-/* Dashboard layout: time-sensitive ride details take priority over booking. */
+/* Dashboard layout and the School live trip section. */
 .parent-home__logo { width: clamp(142px, 49vw, 196px); }
 .parent-home__location {
   display: flex; align-items: center; gap: 8px; margin-top: 13px; min-height: 38px;
@@ -51,7 +51,8 @@
 .parent-home__location svg { flex: none; color: #171717; }
 .parent-home__location span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .parent-home__main { margin-top: 14px; }
-.parent-home__overview { display: grid; gap: 10px; margin-bottom: 20px; }
+.parent-home__overview { display: grid; gap: 10px; margin-top: 20px; }
+.parent-home__overview > .parent-home__title { margin-bottom: 0; }
 .parent-home .parent-home__summary {
   display: flex; align-items: center; gap: 10px; padding: 12px; color: #50483f;
   font-size: 13px; font-weight: 650;
@@ -60,7 +61,7 @@
   flex: 0 0 36px; width: 36px; height: 36px; display: grid; place-items: center;
   border-radius: 10px; background: #fff1be; color: #6b5100; object-fit: cover;
 }
-.parent-home__summary h2, .parent-home__live h2 {
+.parent-home__summary h3, .parent-home__live h3 {
   color: #171717; margin: 0; font-size: 17px; font-weight: 800; line-height: 1.25; letter-spacing: -.025em;
 }
 .parent-home__summary p { margin: 3px 0 0; line-height: 1.4; overflow-wrap: anywhere; }

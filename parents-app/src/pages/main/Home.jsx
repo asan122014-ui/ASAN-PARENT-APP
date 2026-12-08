@@ -1395,7 +1395,6 @@ function Home({
   const pendingBooking = bookingOverview?.find((booking) => booking.status !== "active");
   const homeAddress = typeof parent?.address === "string" ? parent.address.trim() : "";
   const bookingType = RIDE_TYPES.find((option) => option.id === selectedRideType);
-  const hasRideOverview = loading || liveRideGroups.length > 0 || liveTrip || scheduledBooking || pendingBooking || hasAssignedDriver;
   const pickupTime = formatPickupTime(scheduledBooking?.route?.pickupTime);
 
   async function saveHomeLocation() {
@@ -1471,33 +1470,6 @@ function Home({
         </header>
 
         <main className="parent-home__main" aria-label="Parent dashboard">
-          {selectedRideType === "school" && hasRideOverview && <section className="parent-home__overview" aria-label="Ride overview">
-            {liveRideGroups.length > 0 ? liveRideGroups.map((group) => (
-              <LiveRideCard key={group.driverId} childrenOnRide={group.children} onTrack={() => openDriverTracking(group.driverId)} />
-            )) : liveTrip ? (
-              <LiveRideCard childrenOnRide={[{ trip: liveTrip, child: liveTrip.child }]} onTrack={hasAssignedDriver ? () => openDriverTracking() : undefined} />
-            ) : loading ? (
-              <div className="parent-home__ride-card parent-home__summary" role="status"><Clock3 size={19} aria-hidden="true" /> Checking your ride status…</div>
-            ) : scheduledBooking ? (
-              <div className="parent-home__ride-card parent-home__summary">
-                <span className="parent-home__summary-icon"><Clock3 size={19} aria-hidden="true" /></span>
-                <div><h2>{pickupTime ? "Scheduled pickup" : "School ride scheduled"}</h2>
-                  <p>{[pickupTime, scheduledBooking.children?.[0]?.school || scheduledBooking.child?.school].filter(Boolean).join(" · ") || "View your ride details below."}</p>
-                </div>
-              </div>
-            ) : pendingBooking ? (
-              <div className="parent-home__ride-card parent-home__summary">
-                <span className="parent-home__summary-icon"><Clock3 size={19} aria-hidden="true" /></span>
-                <div><h2>{getBookingStatus(pendingBooking).title}</h2><p>{getBookingStatus(pendingBooking).detail}</p></div>
-              </div>
-            ) : (
-              <div className="parent-home__ride-card parent-home__summary">
-                {driverPhoto ? <img className="parent-home__driver-photo" src={driverPhoto} alt="" /> : <span className="parent-home__summary-icon"><Car size={19} aria-hidden="true" /></span>}
-                <div><h2>No live ride right now</h2><p>{[driverName || "Driver assigned", vehicleNumber].filter(Boolean).join(" · ")}</p></div>
-              </div>
-            )}
-          </section>}
-
           <section className="parent-home__booking-picker" aria-labelledby="monthly-ride-title">
             <h2 id="monthly-ride-title" className="parent-home__title">Book a monthly ride</h2>
             <div className="parent-home__ride-types" role="group" aria-label="Ride type">
@@ -1517,6 +1489,34 @@ function Home({
           {selectedRideType === "school" ? <CurrentBookings onBookingsChange={setBookingOverview} /> : (
             <CommuteTracker key={selectedRideType} mode={selectedRideType} label={bookingType.label} />
           )}
+
+          {selectedRideType === "school" && <section className="parent-home__overview" aria-labelledby="school-live-trip-title">
+            <h2 id="school-live-trip-title" className="parent-home__title">Live trip</h2>
+            {liveRideGroups.length > 0 ? liveRideGroups.map((group) => (
+              <LiveRideCard key={group.driverId} childrenOnRide={group.children} onTrack={() => openDriverTracking(group.driverId)} />
+            )) : liveTrip ? (
+              <LiveRideCard childrenOnRide={[{ trip: liveTrip, child: liveTrip.child }]} onTrack={hasAssignedDriver ? () => openDriverTracking() : undefined} />
+            ) : loading ? (
+              <div className="parent-home__ride-card parent-home__summary" role="status"><Clock3 size={19} aria-hidden="true" /> Checking your ride status…</div>
+            ) : scheduledBooking ? (
+              <div className="parent-home__ride-card parent-home__summary">
+                <span className="parent-home__summary-icon"><Clock3 size={19} aria-hidden="true" /></span>
+                <div><h3>{pickupTime ? "Scheduled pickup" : "School ride scheduled"}</h3>
+                  <p>{[pickupTime, scheduledBooking.children?.[0]?.school || scheduledBooking.child?.school].filter(Boolean).join(" · ") || "Your trip will appear here when it starts."}</p>
+                </div>
+              </div>
+            ) : pendingBooking ? (
+              <div className="parent-home__ride-card parent-home__summary">
+                <span className="parent-home__summary-icon"><Clock3 size={19} aria-hidden="true" /></span>
+                <div><h3>{getBookingStatus(pendingBooking).title}</h3><p>{getBookingStatus(pendingBooking).detail}</p></div>
+              </div>
+            ) : (
+              <div className="parent-home__ride-card parent-home__summary">
+                {driverPhoto ? <img className="parent-home__driver-photo" src={driverPhoto} alt="" /> : <span className="parent-home__summary-icon"><Car size={19} aria-hidden="true" /></span>}
+                <div><h3>No live ride right now</h3><p>{hasAssignedDriver ? [driverName || "Driver assigned", vehicleNumber].filter(Boolean).join(" · ") : "Your school trip will appear here when it starts."}</p></div>
+              </div>
+            )}
+          </section>}
         </main>
       </div>
     </div>
@@ -1544,7 +1544,7 @@ function isChildOnLiveRide(trip) {
 function LiveRideCard({ childrenOnRide, onTrack }) {
   return <article className="parent-home__ride-card parent-home__live">
     <header className="parent-home__live-header">
-      <h2>Live school ride</h2>
+      <h3>Live school ride</h3>
       <span className="parent-home__live-pill">Live</span>
     </header>
     {childrenOnRide.map(({ trip, child }, index) => {
