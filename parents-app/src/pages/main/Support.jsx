@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { ArrowLeft, ChevronRight, Clock, HelpCircle, Mail, MessageCircle, Phone, Send } from "lucide-react";
-import BrandLogo from "../../components/BrandLogo";
 import "./ParentSupport.css";
 
 const SUPPORT_PHONE =
@@ -55,15 +54,12 @@ function Support({ setTab, setPreviousTab }) {
 
   return (
     <div className="parent-support">
-      <div className="parent-support__shell app-screen-width">
+      <div className="parent-support__shell">
         <header className="parent-support__header">
-          <div className="parent-support__top">
-            <button type="button" className="parent-support__back" onClick={goBack} aria-label="Back to Profile">
-              <ArrowLeft size={19} aria-hidden="true" />
-            </button>
-            <BrandLogo className="parent-support__logo" />
-          </div>
-          <h1>Help &amp; Support</h1>
+          <button type="button" className="parent-support__back" onClick={goBack} aria-label="Back to Profile">
+            <ArrowLeft size={20} aria-hidden="true" />
+          </button>
+          <h1>Help &amp; support</h1>
           <p>Get help with rides, notifications or your Parent account.</p>
         </header>
 
@@ -72,14 +68,14 @@ function Support({ setTab, setPreviousTab }) {
             <h2 id="support-contact-title">Contact support</h2>
             <div className="parent-support__card">
               <a className="parent-support__row" href={`tel:${SUPPORT_PHONE}`}>
-                <RowContents icon={Phone} title="Call Support" subtitle={SUPPORT_PHONE_DISPLAY} />
+                <RowContents icon={Phone} title="Call support" subtitle={SUPPORT_PHONE_DISPLAY} />
               </a>
               <a className="parent-support__row" href={`mailto:${SUPPORT_EMAIL}`}>
-                <RowContents icon={Mail} title="Email Support" subtitle={SUPPORT_EMAIL} />
+                <RowContents icon={Mail} title="Email support" subtitle={SUPPORT_EMAIL} />
               </a>
               <button type="button" className="parent-support__row" aria-expanded={showDraft}
-                aria-controls="support-draft" onClick={() => setShowDraft(!showDraft)}>
-                <RowContents icon={MessageCircle} title="Write to Support" subtitle="Prepare a message to send by email" />
+                aria-controls="support-draft" onClick={() => setShowDraft((open) => !open)}>
+                <RowContents icon={MessageCircle} title="Draft an email" subtitle="Write your message here before opening your email app" />
               </button>
               <div id="support-draft" hidden={!showDraft} className="parent-support__draft">
                 <label htmlFor="support-message">Describe your issue</label>
@@ -104,7 +100,7 @@ function Support({ setTab, setPreviousTab }) {
               {faqs.map(({ question, answer }, index) => (
                 <div className="parent-support__faq" key={question}>
                   <button className="parent-support__row" type="button" aria-expanded={activeFaq === index}
-                    aria-controls={`support-faq-${index}`} onClick={() => setActiveFaq(activeFaq === index ? null : index)}>
+                    aria-controls={`support-faq-${index}`} onClick={() => setActiveFaq((current) => current === index ? null : index)}>
                     <RowContents icon={HelpCircle} title={question} />
                   </button>
                   <div className="parent-support__answer" id={`support-faq-${index}`} hidden={activeFaq !== index}><p>{answer}</p></div>
@@ -126,7 +122,8 @@ function Support({ setTab, setPreviousTab }) {
   );
 }
 
-function RowContents({ icon: Icon, title, subtitle }) {
+function RowContents(props) {
+  const { icon: Icon, title, subtitle } = props;
   return (
     <>
       <span className="parent-support__icon" aria-hidden="true"><Icon size={18} /></span>
