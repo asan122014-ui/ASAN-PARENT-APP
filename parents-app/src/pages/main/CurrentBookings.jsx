@@ -57,13 +57,13 @@ function CurrentBookings({ onBookingsChange } = {}) {
   };
 
   return (
-    <section className="mt-6 rounded-[25px] border border-[#EBDCA9] bg-white p-4 shadow-[0_12px_32px_rgba(101,76,17,0.06)]" aria-label="Current bookings">
+    <section className="parent-home__bookings mt-6 rounded-[25px] border border-[#EBDCA9] bg-white p-4 shadow-[0_12px_32px_rgba(101,76,17,0.06)]" aria-label="Your rides">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-[9px] font-extrabold uppercase tracking-[1.6px] text-[#B77D00]">Booking tracker</p>
-          <h2 className="mt-1 text-[19px] font-extrabold text-black">Your current bookings</h2>
+          <p className="text-[9px] font-extrabold uppercase tracking-[1.6px] text-[#B77D00]">Bookings & renewals</p>
+          <h2 className="parent-home__booking-title mt-1 text-[19px] font-extrabold text-black">Your rides</h2>
         </div>
-        <button type="button" onClick={() => loadBookings(true)} disabled={refreshing} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#EFE4D0] bg-[#FFF9EE] text-[#8C6A18] disabled:opacity-50" aria-label="Refresh booking status">
+        <button type="button" onClick={() => loadBookings(true)} disabled={refreshing} className="parent-home__booking-refresh flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#EFE4D0] bg-[#FFF9EE] text-[#8C6A18] disabled:opacity-50" aria-label="Refresh booking status">
           <RefreshCw size={15} className={refreshing ? "animate-spin" : ""} />
         </button>
       </div>
@@ -89,8 +89,8 @@ function CurrentBookings({ onBookingsChange } = {}) {
             const childNames = (booking.children?.length ? booking.children : [child]).map((item) => item?.name).filter(Boolean).join(", ");
             const cancellable = canCancelStatuses.has(booking.status) && booking.driverRequestId?.status !== "Cancelled";
             return (
-              <article key={booking._id} className="overflow-hidden rounded-[19px] border border-[#EFE4D0] bg-[#FFFDF8]">
-                <div className="h-1 bg-[#FFB400]" />
+              <article key={booking._id} className="parent-home__booking-entry overflow-hidden rounded-[19px] border border-[#EFE4D0] bg-[#FFFDF8]">
+
                 <div className="p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -101,8 +101,8 @@ function CurrentBookings({ onBookingsChange } = {}) {
                       {status.tone === "green" ? <CheckCircle2 size={12} /> : <Clock3 size={12} />}{status.title}
                     </span>
                   </div>
-                  <p className="mt-2 text-[10px] leading-4 text-[#756B5F]">{status.detail}</p>
-                  <div className="mt-3 space-y-1.5 rounded-[13px] bg-[#FFF8E8] p-3 text-[9px] leading-4 text-[#51483B]">
+                  <p className="parent-home__booking-detail mt-2 text-[10px] leading-4 text-[#756B5F]">{status.detail}</p>
+                  <div className="parent-home__booking-route mt-3 space-y-1.5 rounded-[13px] bg-[#FFF8E8] p-3 text-[9px] leading-4 text-[#51483B]">
                     <p className="truncate"><b>Home:</b> {booking.route?.pickup || "—"}{booking.route?.pickupTime ? ` · ${booking.route.pickupTime}` : ""}</p>
                     <p className="truncate"><b>School:</b> {booking.route?.dropoff || "—"}{booking.route?.schoolPickupTime ? ` · ${booking.route.schoolPickupTime}` : ""}</p>
                     <div className="flex items-center justify-between gap-2 border-t border-[#EFE4D0] pt-2 text-[#817669]">

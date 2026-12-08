@@ -1,0 +1,120 @@
+.parent-home {
+  position: relative;
+  min-height: var(--asan-layout-height, 100dvh);
+  overflow: hidden;
+  padding-bottom: calc(104px + var(--asan-inset-bottom, 0px));
+  background: linear-gradient(180deg, #fbf5e8 0, #fffdf8 230px, #fffdf8 100%);
+  color: #171717;
+  font-family: "ASAN Onboarding Manrope", "Segoe UI", sans-serif;
+}
+.parent-home__shell { width: min(100%, 475px); margin-inline: auto; }
+.parent-home__header, .parent-home__main { padding-inline: clamp(16px, 5vw, 24px); }
+.parent-home__header { padding-top: calc(18px + var(--asan-inset-top, 0px)); }
+.parent-home__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.parent-home__logo { width: min(52vw, 190px); height: auto; }
+.parent-home__notifications, .parent-home .parent-home__booking-refresh {
+  position: relative; display: grid; place-items: center; flex: 0 0 44px;
+  width: 44px; height: 44px; border: 1px solid #e7d9bc; border-radius: 12px;
+  background: #fffaf0; color: #171717;
+}
+.parent-home__badge { position: absolute; top: -5px; inset-inline-end: -5px; min-width: 19px; min-height: 19px; display: grid; place-items: center; padding-inline: 3px; border: 2px solid #fff8e9; border-radius: 999px; background: #ffd400; font-size: 9px; font-weight: 800; }
+.parent-home__greeting { margin-top: 20px; }
+.parent-home__greeting h1 { margin: 0; font-size: clamp(24px, 7.4vw, 32px); line-height: 1.13; letter-spacing: -.045em; font-weight: 800; overflow-wrap: anywhere; }
+.parent-home__greeting p { margin: 6px 0 0; color: #534c40; font-size: 13px; line-height: 1.45; }
+.parent-home__book { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 62px; margin-top: 16px; padding: 10px 14px; border-radius: 15px; background: #ffd400; color: #171400; text-align: start; }
+.parent-home__book strong, .parent-home__book small { display: block; }
+.parent-home__book strong { font-size: 15px; font-weight: 800; line-height: 1.25; }
+.parent-home__book small { margin-top: 3px; font-size: 12px; line-height: 1.35; color: #493b06; }
+.parent-home__book svg { flex: none; }
+.parent-home__main { margin-top: 22px; }
+.parent-home__title { margin: 0 0 10px; }
+.parent-home__title, .parent-home .parent-home__booking-title { color: #171717; font-size: clamp(19px, 5.6vw, 23px); font-weight: 800; line-height: 1.22; letter-spacing: -.03em; }
+.parent-home .parent-home__ride-card, .parent-home .parent-home__bookings {
+  border: 1px solid #e9dfce; border-radius: 16px; background: #fffdfa; box-shadow: 0 5px 16px #6549180b;
+}
+.parent-home .parent-home__ride-title { font-size: clamp(19px, 6vw, 24px); letter-spacing: -.035em; line-height: 1.23; }
+.parent-home .parent-home__ride-description { font-size: 13px; line-height: 1.5; color: #565049; }
+.parent-home .parent-home__bookings { margin-top: 16px; }
+.parent-home .parent-home__booking-entry { border-color: #eae0ce; border-radius: 13px; background: #fff; }
+.parent-home .parent-home__booking-entry h3 { font-size: 15px; overflow-wrap: anywhere; white-space: normal; }
+.parent-home .parent-home__booking-detail { font-size: 12px; line-height: 1.5; color: #5b5248; }
+.parent-home .parent-home__booking-route { background: #f7f4ec; font-size: 11px; line-height: 1.45; }
+.parent-home__header button:focus-visible, .parent-home__main :is(button, a):focus-visible { outline: 2px solid #151515; outline-offset: 2px; }
+
+/* Dashboard layout: time-sensitive ride details take priority over booking. */
+.parent-home__logo { width: clamp(142px, 49vw, 196px); }
+.parent-home__location {
+  display: flex; align-items: center; gap: 8px; margin-top: 13px; min-height: 38px;
+  padding: 7px 11px; border: 1px solid #ebe2d2; border-radius: 12px;
+  background: #f4f0e8; color: #4c453c; font-size: 12px; font-weight: 700;
+}
+.parent-home__location svg { flex: none; color: #171717; }
+.parent-home__location span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.parent-home__main { margin-top: 14px; }
+.parent-home__overview { display: grid; gap: 10px; margin-bottom: 20px; }
+.parent-home .parent-home__summary {
+  display: flex; align-items: center; gap: 10px; padding: 12px; color: #50483f;
+  font-size: 13px; font-weight: 650;
+}
+.parent-home__summary-icon, .parent-home__driver-photo {
+  flex: 0 0 36px; width: 36px; height: 36px; display: grid; place-items: center;
+  border-radius: 10px; background: #fff1be; color: #6b5100; object-fit: cover;
+}
+.parent-home__summary h2, .parent-home__live h2 {
+  color: #171717; margin: 0; font-size: 17px; font-weight: 800; line-height: 1.25; letter-spacing: -.025em;
+}
+.parent-home__summary p { margin: 3px 0 0; line-height: 1.4; overflow-wrap: anywhere; }
+.parent-home .parent-home__live { padding: 14px; border-color: #b9d8a9; background: #f6faef; }
+.parent-home__live-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.parent-home__live-pill {
+  display: inline-flex; align-items: center; gap: 5px; border-radius: 20px; padding: 3px 8px;
+  background: #e5f2d9; color: #24542e; font-size: 11px; font-weight: 800;
+}
+.parent-home__live-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #438032; }
+.parent-home__live-rider + .parent-home__live-rider { margin-top: 13px; padding-top: 10px; border-top: 1px solid #dce8d3; }
+.parent-home__live-name { margin: 5px 0 0; font-size: 13px; line-height: 1.45; color: #43513c; font-weight: 700; overflow-wrap: anywhere; }
+.parent-home__timeline {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 12px 0 0; list-style: none;
+  padding: 0; color: #4c5748; font-size: 11px; font-weight: 700; text-align: center;
+}
+.parent-home__timeline li { display: grid; position: relative; gap: 4px; justify-items: center; }
+.parent-home__timeline li:not(:last-child)::after {
+  content: ""; position: absolute; top: 9px; left: 50%; width: 100%; height: 3px; background: #cfd9c8;
+}
+.parent-home__timeline li[data-done=true]::after { background: #4e893f; }
+.parent-home__timeline li > span {
+  position: relative; z-index: 1; display: grid; place-items: center; height: 20px; width: 20px;
+  border-radius: 50%; background: #f6faef; border: 2px solid #a6b49f;
+}
+.parent-home__timeline li[aria-current=step] > span { border: 3px solid #438032; }
+.parent-home__timeline li[data-done=true] > span { background: #438032; border-color: #438032; color: white; }
+.parent-home__eta { margin-top: 10px; font-weight: 800; font-size: 13px; }
+.parent-home__track {
+  display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 44px;
+  margin-top: 12px; border: 1px solid #7ca873; border-radius: 10px; color: #234c2f; background: #fffdfa;
+  font-size: 13px; font-weight: 800;
+}
+.parent-home__ride-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.parent-home__ride-types button {
+  position: relative; display: grid; justify-items: center; align-content: center; min-height: 69px; gap: 5px;
+  border: 1px solid #e3dbcd; border-radius: 13px; padding: 7px 3px; background: #fffdf9;
+  font-size: 13px; font-weight: 800; line-height: 1.2;
+}
+.parent-home__ride-types button[aria-pressed=true] { background: #fff0a7; border-color: #b88f12; }
+.parent-home__type-check { position: absolute; top: 6px; right: 6px; }
+.parent-home__book {
+  min-height: 48px; margin-top: 9px; display: grid; grid-template-columns: 19px 1fr 19px; text-align: center;
+  font-size: 15px; font-weight: 800; border-radius: 12px;
+}
+.parent-home__book span { grid-column: 2; }
+.parent-home .parent-home__bookings { margin-top: 20px; }
+.parent-home__location-button { width: 100%; text-align: left; min-height: 44px; }
+.parent-home__location-button span { flex: 1; }
+.parent-home__location-review { margin-top: 8px; padding: 12px; border-radius: 12px; border: 1px solid #e7d9bc; background: #fffaf0; font-size: 13px; }
+.parent-home__location-review p { margin-top: 4px; overflow-wrap: anywhere; }
+.parent-home__location-review div { display: flex; gap: 8px; justify-content: end; margin-top: 8px; }
+.parent-home__location-review button { min-height: 42px; padding: 0 12px; border: 1px solid #e7d9bc; border-radius: 9px; font-weight: 800; }
+.parent-home__location-review button:last-child { background: #ffd400; color: #171717; }
+.parent-home__location-error, .parent-home__location-success { margin-top: 7px; padding: 8px 10px; border-radius: 8px; font-size: 12px; }
+.parent-home__location-error { background: #fff0ef; color: #8e241c; }
+.parent-home__location-success { background: #e8f4e4; color: #205038; }

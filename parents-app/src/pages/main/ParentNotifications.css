@@ -1,0 +1,53 @@
+.parent-notifications {
+  box-sizing: border-box; min-height: var(--asan-layout-height, 100dvh);
+  padding: calc(18px + var(--asan-inset-top, 0px)) clamp(16px, 5vw, 24px) calc(28px + var(--asan-inset-bottom, 0px));
+  background: linear-gradient(180deg, #ffedbc 0, #fff7e6 190px, #fffcf6 415px);
+  color: #171717; font-family: "ASAN Onboarding Manrope", "Segoe UI", sans-serif;
+}
+.parent-notifications__shell { width: min(100%, 435px); margin-inline: auto; }
+.parent-notifications__top { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: center; }
+.parent-notifications__logo { width: min(100%, 178px); height: auto; justify-self: center; }
+.parent-notifications__control {
+  width: 44px; height: 44px; display: grid; place-items: center;
+  border: 1px solid #e7d9bc; border-radius: 12px; background: #fffaf0; color: #171717;
+}
+.parent-notifications__control:disabled { opacity: .6; }
+.parent-notifications h1 {
+  margin: 19px 0 0; font-size: clamp(26px, 8vw, 34px); font-weight: 800; line-height: 1.12; letter-spacing: -.045em;
+}
+.parent-notifications__intro { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: #534c40; }
+.parent-notifications__content { margin-top: 20px; }
+.parent-notifications__feed { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px 12px; margin-bottom: 14px; }
+.parent-notifications__feed h2, .parent-notifications__state h2 { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 800; letter-spacing: -.025em; }
+.parent-notifications__read-all, .parent-notifications__retry {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding-inline: 12px; border-radius: 10px; background: #ffd400; color: #171400;
+  font-size: 12px; font-weight: 800;
+}
+.parent-notifications__groups { display: grid; gap: 18px; }
+.parent-notifications__group h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 7px; font-size: 13px; font-weight: 800; }
+.parent-notifications__group h3 span { min-width: 20px; padding: 2px 6px; border-radius: 999px; text-align: center; background: #f2ead9; color: #554733; font-size: 10px; }
+.parent-notifications__list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.parent-notifications__item, .parent-notifications__state {
+  border: 1px solid #e9dfce; border-radius: 15px; background: #fffdfa; box-shadow: 0 4px 13px #6549180a;
+}
+.parent-notifications__item { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 11px; text-align: start; }
+.parent-notifications__item[data-unread="true"] { border-color: #edcb60; background: #fff9e5; }
+.parent-notifications__item-icon { width: 38px; height: 38px; flex: none; display: grid; place-items: center; border: 1px solid #efdfb3; border-radius: 11px; }
+.parent-notifications__item-body { min-width: 0; flex: 1; }
+.parent-notifications__item-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 6px; }
+.parent-notifications__item-top strong { min-width: 0; overflow-wrap: anywhere; font-size: 14px; font-weight: 800; line-height: 1.35; }
+.parent-notifications__time { flex: none; color: #645946; font-size: 11px; }
+.parent-notifications__message { display: block; margin-top: 4px; color: #514a3f; font-size: 12px; line-height: 1.48; overflow-wrap: anywhere; }
+.parent-notifications__meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.parent-notifications__child, .parent-notifications__new { display: inline-flex; align-items: center; gap: 4px; min-width: 0; overflow-wrap: anywhere; border-radius: 999px; padding: 3px 7px; font-size: 10px; color: #55442a; }
+.parent-notifications__child { background: #f2ead9; }
+.parent-notifications__child svg { flex: none; }
+.parent-notifications__new { background: #ffe58a; font-weight: 800; }
+.parent-notifications__state { padding: 27px 15px; text-align: center; }
+.parent-notifications__state-icon { display: grid; place-items: center; margin: 0 auto 11px; width: 48px; height: 48px; border-radius: 14px; background: #fff0b5; }
+.parent-notifications__state-icon--error { color: #861a13; background: #fff0ef; }
+.parent-notifications__state p { margin: 6px 0 0; font-size: 13px; color: #514a3f; }
+.parent-notifications__retry { margin-top: 13px; }
+.parent-notifications button:focus-visible { outline: 2px solid #151515; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .parent-notifications .animate-spin { animation: none; } }

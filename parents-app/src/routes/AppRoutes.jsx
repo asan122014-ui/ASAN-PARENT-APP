@@ -14,6 +14,7 @@ import TripDetails from "../pages/main/TripDetails";
 import MainScreen from "../pages/main/MainScreen";
 import InvoiceDetails from "../pages/main/InvoiceDetails";
 import BookRide from "../pages/main/BookRide";
+import CommuteBooking from "../pages/main/CommuteBooking";
 import BookingPayment from "../pages/main/BookingPayment";
 
 import ProtectedParentRoute from "./ProtectedParentRoute";
@@ -22,13 +23,23 @@ import ProtectedParentRoute from "./ProtectedParentRoute";
    APP ROUTES
 ========================================================= */
 
+function RideEntry() {
+  let instituteManaged = false;
+  try { instituteManaged = JSON.parse(localStorage.getItem('parent') || '{}').accountSource === 'institute'; } catch {}
+  return instituteManaged ? <InstituteTransport /> : <BookRide />;
+}
+
+function CommuteEntry({ mode }) {
+  let instituteManaged = false;
+  try { instituteManaged = JSON.parse(localStorage.getItem('parent') || '{}').accountSource === 'institute'; } catch {}
+  return instituteManaged ? <Navigate to="/app" replace /> : <CommuteBooking key={mode} mode={mode} />;
+}
+
 function AppRoutes() {
   const { pathname } = useLocation();
   useLayoutEffect(() => {
     scrollAppTo({ top: 0, left: 0, behavior: "instant" });
   }, [pathname]);
-  let instituteManaged = false;
-  try { instituteManaged = JSON.parse(localStorage.getItem('parent') || '{}').accountSource === 'institute'; } catch {}
   return (
     <Routes>
       <Route path="/booking-payment/:id" element={<ProtectedParentRoute><BookingPayment /></ProtectedParentRoute>} />
@@ -61,10 +72,12 @@ function AppRoutes() {
         path="/book-ride"
         element={
           <ProtectedParentRoute>
-            {instituteManaged ? <InstituteTransport /> : <BookRide />}
+            <RideEntry />
           </ProtectedParentRoute>
         }
       />
+      <Route path="/book-office" element={<ProtectedParentRoute><CommuteEntry mode="office" /></ProtectedParentRoute>} />
+      <Route path="/book-tuition" element={<ProtectedParentRoute><CommuteEntry mode="tuition" /></ProtectedParentRoute>} />
       <Route
         path="/tracking"
         element={

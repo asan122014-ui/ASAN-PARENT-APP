@@ -33,6 +33,9 @@ const GOOGLE_MAP_LIBRARIES = [
 function MapPicker({
   initialLatitude = 17.385,
   initialLongitude = 78.486,
+  preferInitialLocation = false,
+  title = "Search for a location",
+  confirmationHint = "Use this as your home location",
 
   onConfirm,
   onBack,
@@ -100,10 +103,10 @@ function MapPicker({
       return;
     }
 
-    if (!navigator.geolocation) {
+    if (preferInitialLocation || !navigator.geolocation) {
       initializeMap(
-        Number(initialLatitude) || 17.385,
-        Number(initialLongitude) || 78.486
+        Number.isFinite(Number(initialLatitude)) ? Number(initialLatitude) : 17.385,
+        Number.isFinite(Number(initialLongitude)) ? Number(initialLongitude) : 78.486
       );
 
       setLocatingUser(false);
@@ -136,8 +139,8 @@ function MapPicker({
         );
 
         initializeMap(
-          Number(initialLatitude) || 17.385,
-          Number(initialLongitude) || 78.486
+          Number.isFinite(Number(initialLatitude)) ? Number(initialLatitude) : 17.385,
+          Number.isFinite(Number(initialLongitude)) ? Number(initialLongitude) : 78.486
         );
 
         setLocatingUser(false);
@@ -733,7 +736,7 @@ function MapPicker({
                   "
                 />
 
-                <input
+                <input aria-label={title}
                   type="text"
                   value={search}
                   onChange={
@@ -992,7 +995,7 @@ function MapPicker({
                     text-black/55
                   "
                 >
-                  Use this as your home location
+                  {confirmationHint}
                 </p>
               </div>
 
