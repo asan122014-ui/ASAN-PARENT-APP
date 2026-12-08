@@ -74,6 +74,8 @@
   .commute-booking__tuition-time > svg { display: none; }
 }
 .commute-booking__footer { margin-top: 7px; }
+.commute-booking__receipt > p:not(.commute-booking__flag) { margin: 10px 0 18px; line-height: 1.55; }
+.commute-booking__edit { display: block; width: 100%; min-height: 44px; margin-top: 7px; font-weight: 800; text-decoration: underline; }
 .commute-booking__cta {
   width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 49px; padding: 8px 12px;
   border-radius: 12px; background: #ffd400; color: #171400; font-size: 15px; font-weight: 800;

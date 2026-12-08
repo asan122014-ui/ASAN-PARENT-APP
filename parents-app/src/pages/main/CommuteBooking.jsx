@@ -24,6 +24,12 @@ export default function CommuteBooking({ mode }) {
   const [parent] = useState(getParent);
   const [rider, setRider] = useState("me");
   const [childId, setChildId] = useState("");
+  const [childName, setChildName] = useState("");
+  const [childAge, setChildAge] = useState("");
+  const [requestAvailability, setRequestAvailability] = useState("loading");
+  const [requestStatus, setRequestStatus] = useState("");
+  const [requestBusy, setRequestBusy] = useState(false);
+  const requestController = useRef(null);
   const [children, setChildren] = useState([]);
   const [childrenState, setChildrenState] = useState("idle");
   const [retry, setRetry] = useState(0);
@@ -53,6 +59,19 @@ export default function CommuteBooking({ mode }) {
   const titleRef = useRef(null);
   const daysRef = useRef(null);
   const childRider = !office && rider === "child";
+  const newChild = childRider && childId === "new-child";
+  useEffect(() => () => requestController.current?.abort(), []);
+  useEffect(() => {
+    if (!reviewing) return;
+    const controller = new AbortController();
+    setRequestAvailability("loading");
+    API.get("/bookings/commute-request/availability", { signal: controller.signal, timeout: 7500 })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) setRequestAvailability(data?.data?.available === true ? "ready" : "unavailable");
+      })
+      .catch(() => { if (!controller.signal.aborted) setRequestAvailability("unavailable"); });
+    return () => controller.abort();
+  }, [reviewing]);
   const selectedChild = children.find((child) => String(child._id) === childId);
 
   const otherRider = office && rider === "other";
@@ -95,7 +114,7 @@ export default function CommuteBooking({ mode }) {
   useEffect(() => {
     scrollAppTo({ top: 0, behavior: "instant" });
     titleRef.current?.focus({ preventScroll: true });
-  }, [reviewing, mapTarget]);
+  }, [reviewing, mapTarget, requestStatus]);
 
   useEffect(() => {
     if (!childRider) return;
@@ -123,8 +142,12 @@ export default function CommuteBooking({ mode }) {
   async function handleReview(event) {
     event.preventDefault();
     if (quoteController.current) return;
-    if (childRider && (childrenState !== "ready" || !selectedChild)) {
+    if (childRider && !newChild && (childrenState !== "ready" || !selectedChild)) {
       setError("Choose a saved child or switch to Me.");
+      return;
+    }
+    if (newChild && (!childName.trim() || !Number.isInteger(Number(childAge)) || Number(childAge) < 1 || Number(childAge) > 17)) {
+      setError("Enter the child’s name and age (1 to 17).");
       return;
     }
     if (otherRider && !otherName.trim()) { setError("Enter the rider's name."); return; }
@@ -168,6 +191,46 @@ export default function CommuteBooking({ mode }) {
     }
   }
 
+  async function sendRideRequest() {
+    if (requestAvailability !== "ready" || requestController.current || !fare) return;
+    const controller = new AbortController();
+    requestController.current = controller;
+    setRequestBusy(true);
+    setError("");
+    try {
+      const { data } = await API.post("/bookings/commute-request", {
+        mode, period, direction, vehicleType, startDate, days,
+        rider: newChild ? "new-child" : rider,
+        childId: childRider && !newChild ? childId : undefined,
+        riderName: newChild ? childName.trim() : otherRider ? otherName.trim() : undefined,
+        riderAge: newChild ? Number(childAge) : undefined,
+        pickup: pickup.address, destination: destination.address,
+        pickupCoordinates: pickup.point, dropoffCoordinates: destination.point,
+        pickupTime: office ? pickupTime : time24(tuitionPickup),
+        returnTime: direction === "return" ? (office ? returnTime : time24(tuitionReturn)) : null,
+        reviewedTotalPaise: Math.round(fare.quote.total * 100),
+      }, { signal: controller.signal, timeout: 25000 });
+      if (!data?.success || !data.data?.requestId || !["Pending", "Assigned", "Rejected", "Cancelled"].includes(data.data.status)) {
+        throw new Error("Request receipt missing.");
+      }
+      if (!controller.signal.aborted) setRequestStatus(data.data.status);
+    } catch (failure) {
+      if (controller.signal.aborted) return;
+      const response = failure?.response;
+      if (response?.status === 409 && Number.isFinite(response.data?.data?.quote?.total)) setFare(response.data.data);
+      setError(response?.data?.message || "Couldn’t confirm your request. Try again; the same ride won’t be sent twice.");
+    } finally {
+      if (requestController.current === controller) requestController.current = null;
+      if (!controller.signal.aborted) setRequestBusy(false);
+    }
+  }
+
+  function editRideDetails() {
+    if (requestBusy) return;
+    setError("");
+    setReviewing(false);
+  }
+
   if (mapTarget) {
     const pin = mapTarget === "pickup" ? pickup : destination;
     const mapLabel = mapTarget === "pickup" ? "pickup location" : destinationLabel.toLowerCase();
@@ -180,19 +243,28 @@ export default function CommuteBooking({ mode }) {
     <main className="commute-booking">
       <div className="commute-booking__shell">
         <header className="commute-booking__header">
-          {reviewing ? (
-            <button type="button" className="commute-booking__back" aria-label="Back to ride details" onClick={() => setReviewing(false)}><ArrowLeft size={20} aria-hidden="true" /></button>
+          {reviewing && !requestStatus ? (
+            <button type="button" className="commute-booking__back" aria-label="Back to ride details" disabled={requestBusy} onClick={editRideDetails}><ArrowLeft size={20} aria-hidden="true" /></button>
           ) : (
             <Link to="/app" className="commute-booking__back" aria-label="Back to dashboard"><ArrowLeft size={20} aria-hidden="true" /></Link>
           )}
-          <h1 tabIndex={-1} ref={titleRef}>{reviewing ? "Review " + planLabel + " ride" : title}</h1>
+          <h1 tabIndex={-1} ref={titleRef}>{requestStatus ? "Ride request" : reviewing ? "Review " + planLabel + " ride" : title}</h1>
         </header>
-        {reviewing ? (
+        {requestStatus ? (
+          <section className="commute-booking__review commute-booking__receipt" role="status">
+            <p className="commute-booking__flag">{office ? "Office ride" : "Tuition ride"}</p>
+            <h2>{requestStatus === "Pending" ? "Request sent" : requestStatus === "Assigned" ? "Driver found" : "Request closed"}</h2>
+            <p>{requestStatus === "Pending" ? "We’re looking for a driver and will let you know in Notifications when we find one."
+              : requestStatus === "Assigned" ? "A driver has agreed to your request. Check Notifications for the update."
+              : "This request is no longer open. Contact support if you’d like help."}</p>
+            <Link to="/app" className="commute-booking__cta">Back to Home</Link>
+          </section>
+        ) : reviewing ? (
           <section className="commute-booking__review">
             <p className="commute-booking__flag">{office ? "Office ride" : "Tuition ride"}</p>
-            <h2>Your weekly ride</h2>
+            <h2>Your {planLabel} ride</h2>
             <dl>
-              <div><dt>Rider</dt><dd>{childRider ? selectedChild?.name : otherRider ? otherName.trim() : "You"}</dd></div>
+              <div><dt>Rider</dt><dd>{newChild ? childName.trim() : childRider ? selectedChild?.name : otherRider ? otherName.trim() : "You"}</dd></div>
               <div><dt>Pickup</dt><dd>{pickup.address}</dd></div>
               <div><dt>{destinationLabel}</dt><dd>{destination.address}</dd></div>
               <div><dt>{office ? "Workdays" : "Class days"}</dt><dd>{DAYS.filter((day) => days.includes(day)).join(", ")}</dd></div>
@@ -214,9 +286,13 @@ export default function CommuteBooking({ mode }) {
                 <div><dt>Platform fee ({Math.round(fare.quote.platformFeeRate * 100)}%)</dt><dd>{money(fare.quote.platformFee)}</dd></div>
                 <div className="commute-booking__fare-total"><dt>{fare.period === "weekly" ? "Weekly" : "Monthly"} total</dt><dd>{money(fare.quote.total)}</dd></div>
               </dl>
-              <p>Same rates, fee, and rounding as School rides. No booking or charge has been made.</p>
+              <p>Same fare rules as School rides. Sending a request doesn’t charge you or confirm a driver.</p>
             </section>
-            <button type="button" onClick={() => setReviewing(false)} className="commute-booking__cta">Edit ride details</button>
+            {requestAvailability === "ready" ? (
+              <button type="button" onClick={sendRideRequest} disabled={requestBusy} className="commute-booking__cta">{requestBusy ? "Sending request…" : "Book ride"} <ArrowRight size={18} aria-hidden="true" /></button>
+            ) : <p role="status" className="commute-booking__notice">{requestAvailability === "loading" ? "Checking driver request availability…" : "Driver requests aren’t available right now. You can still review the fare."}</p>}
+            {error && <p role="alert" className="commute-booking__error">{error}</p>}
+            <button type="button" onClick={editRideDetails} disabled={requestBusy} className="commute-booking__edit">Edit ride details</button>
           </section>
         ) : (
           <form className="commute-booking__form" onSubmit={handleReview} aria-busy={quoteLoading}>
@@ -234,16 +310,17 @@ export default function CommuteBooking({ mode }) {
                 <input required maxLength={100} value={otherName} onChange={(event) => setOtherName(event.target.value)} placeholder="Enter rider name" />
               </span>
             </label>}
-            {childRider && (childrenState === "ready" && children.length > 0 ? (
+            {childRider && <>
               <RideChoiceField label="Choose your child" name="tuition-child" icon={UserRound} value={childId}
-                options={children.map((child) => ({ value: String(child._id), label: child.name }))}
+                options={[...children.map((child) => ({ value: String(child._id), label: child.name })), { value: "new-child", label: "+ Add a new child" }]}
                 onChange={(value) => { setChildId(value); setError(""); }} stacked />
-            ) : (
-              <div className="commute-booking__notice" role="status">
-                {childrenState === "error" ? <><span>Couldn’t load your saved children.</span><button type="button" onClick={() => setRetry((n) => n + 1)}>Try again</button></>
-                  : childrenState === "ready" ? <span>No saved children. Add a child in the Children tab first.</span> : <span>Loading your saved children…</span>}
-              </div>
-            ))}
+              {childrenState === "error" && <div className="commute-booking__notice" role="status"><span>Couldn’t load saved children.</span><button type="button" onClick={() => setRetry((n) => n + 1)}>Try again</button></div>}
+              {childrenState === "loading" && <div className="commute-booking__notice" role="status">Loading saved children…</div>}
+              {newChild && <>
+                <label className="commute-booking__field"><UserRound size={19} aria-hidden="true" /><span><span>Child’s name</span><input required maxLength={100} value={childName} onChange={(event) => setChildName(event.target.value)} placeholder="Enter full name" /></span></label>
+                <label className="commute-booking__field"><span><span>Child’s age</span><input type="number" min="1" max="17" step="1" required value={childAge} onChange={(event) => setChildAge(event.target.value)} placeholder="Enter age" /></span></label>
+              </>}
+            </>}
             <MapField label="Pickup" icon={MapPin} pin={pickup} onSelect={() => setMapTarget("pickup")} />
             <MapField label={destinationLabel} icon={DestinationIcon} pin={destination} onSelect={() => setMapTarget("destination")} />
             {office ? <fieldset className="commute-booking__group">
@@ -372,6 +449,10 @@ function TuitionTimeField({ label, value, onChange }) {
       </span>
     </div>
   );
+}
+
+function time24({ hour, minute, period }) {
+  return String(Number(hour) % 12 + (period === "PM" ? 12 : 0)).padStart(2, "0") + ":" + minute;
 }
 
 function tuitionTimeLabel({ hour, minute, period }) {
