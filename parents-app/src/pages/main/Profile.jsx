@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, ChevronRight, Headphones, IdCard, KeyRound, LogOut, Mail, MapPin, Pencil, Phone, ShieldCheck, Trash2, User, X } from "lucide-react";
+import { Bell, ChevronRight, Headphones, IdCard, LogOut, Mail, MapPin, Pencil, Phone, ShieldCheck, Trash2, User, X } from "lucide-react";
 import BrandLogo from "../../components/BrandLogo";
 import MapPicker from "../../components/MapPicker";
 import { API, clearAccessToken } from "../../api/api";
@@ -337,21 +337,20 @@ function Profile({ setTab, onDeleteAccount }) {
           </div>
         </section>
 
-        <section className="parent-profile__section parent-profile__account-actions parent-profile__card" aria-labelledby="profile-account-actions">
-          <div className="parent-profile__actions-main">
-            <header className="parent-profile__actions-heading">
-              <span className="parent-profile__tile"><KeyRound size={19} aria-hidden="true" /></span>
-              <h2 id="profile-account-actions">Account actions</h2>
-            </header>
-            <button type="button" className="parent-profile__sign-out" onClick={() => open("logout")}>
-              <LogOut size={18} aria-hidden="true" /> Sign out
-            </button>
-          </div>
-          <div className="parent-profile__actions-danger">
-            <button type="button" className="parent-profile__delete-account" onClick={onDeleteAccount} aria-describedby="profile-delete-note">
-              <Trash2 size={17} aria-hidden="true" /> Delete account
-            </button>
-            <p id="profile-delete-note">This can’t be undone.</p>
+        <section className="parent-profile__section" aria-labelledby="profile-account-actions">
+          <h2 id="profile-account-actions">Account actions</h2>
+          <div className="parent-profile__card parent-profile__account-actions">
+            <div className="parent-profile__actions-main">
+              <button type="button" className="parent-profile__sign-out" onClick={() => open("logout")}>
+                <LogOut size={18} aria-hidden="true" /> Sign out
+              </button>
+            </div>
+            <div className="parent-profile__actions-danger">
+              <button type="button" className="parent-profile__delete-account" onClick={onDeleteAccount} aria-describedby="profile-delete-note">
+                <Trash2 size={17} aria-hidden="true" /> Delete account
+              </button>
+              <p id="profile-delete-note">This can’t be undone.</p>
+            </div>
           </div>
         </section>
       </div>
