@@ -38,3 +38,25 @@
 .parent-book-ride__spinner { display: block; width: 40px; height: 40px; border: 4px solid #eee2c4; border-top-color: #ffd400; border-right-color: #967100; border-radius: 50%; animation: parent-book-ride-spin .85s linear infinite; }
 @keyframes parent-book-ride-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .parent-book-ride__spinner { animation: none; } }
+
+.parent-book-ride__calculate {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 18px;
+  align-items: center;
+  column-gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 20px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #ffd400;
+  color: #171400;
+  text-align: center;
+  font-size: .9375rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.parent-book-ride__calculate > span { grid-area: 1 / 2; overflow-wrap: anywhere; }
+.parent-book-ride__calculate > svg { grid-area: 1 / 3; }
+.parent-book-ride__calculate:disabled { opacity: .6; cursor: default; }
+@media (hover: hover) { .parent-book-ride__calculate:not(:disabled):hover { background: #f1c900; } }
