@@ -58,14 +58,16 @@ function StudentCard({ child, driver, detailed, navigate, openInvoice }) {
     {trackingMessage && <p className="ip-error" role="status">{trackingMessage}</p>}
   </article>;
 }
-export function InstituteTransportView({ data, error, loading, updatedAt, refresh, setTab, view = 'home', openInvoice = id => window.location.assign(`/invoice/${encodeURIComponent(id)}`) }) {
+export function InstituteTransportView({ data, error, loading, updatedAt, refresh, setTab, view = 'home', embedded = false, openInvoice = id => window.location.assign(`/invoice/${encodeURIComponent(id)}`) }) {
   const childrenView = view === 'children';
   const children = data?.children || [];
   const assigned = new Set(children.map(child => child.assignedRouteName).filter(Boolean)).size;
   const navigate = tab => setTab ? setTab(tab) : window.location.assign(`/app?tab=${tab}`);
-  return <main className="institute-parent"><div className="ip-screen">
+  const Container = embedded ? 'section' : 'main';
+  const Heading = embedded ? 'h2' : 'h1';
+  return <Container className={embedded ? "parent-trips__institute" : "institute-parent"}><div className="ip-screen">
     <header className="ip-header"><div className="ip-brand"><Building2 size={22} /><div><span>ASAN RIDES</span><p>Institute transport</p></div></div><div className="ip-header-actions"><button aria-label="Refresh transport" disabled={loading} onClick={refresh}><RefreshCw size={19} className={loading ? 'ip-spinning' : ''} /></button><button aria-label="Notifications" onClick={() => navigate('notifications')}><Bell size={21} /></button></div></header>
-    <section className="ip-hero"><div className="ip-eyebrow">{childrenView ? 'YOUR FAMILY' : 'SCHOOL DAYS, SIMPLIFIED'}</div><h1>{childrenView ? 'Your children.' : <>Their journey.<br />Your peace of mind.</>}</h1><p className="ip-hero-copy">{childrenView ? 'Pickup plans and transport details, all in one place.' : 'Stay connected to your child’s everyday school journey.'}</p><div className="ip-institute"><Building2 size={17} /><span>{data?.instituteName || 'Your institute'}</span></div><div className="ip-hero-bottom"><span><UsersRound size={17} />{data ? `${children.length} ${children.length === 1 ? 'child' : 'children'} enrolled` : 'Loading family details'}</span>{data && <span><span className={`ip-dot ${assigned ? 'ip-dot-green' : ''}`} />{assigned ? `${assigned} ${assigned === 1 ? 'route assigned' : 'routes assigned'}` : 'Setup in progress'}</span>}</div></section>
+    <section className="ip-hero"><div className="ip-eyebrow">{childrenView ? 'YOUR FAMILY' : 'SCHOOL DAYS, SIMPLIFIED'}</div><Heading>{childrenView ? 'Your children' : <>Their journey.<br />Your peace of mind.</>}</Heading><p className="ip-hero-copy">{childrenView ? 'Pickup plans and transport details, all in one place.' : 'Stay connected to your child’s everyday school journey.'}</p><div className="ip-institute"><Building2 size={17} /><span>{data?.instituteName || 'Your institute'}</span></div><div className="ip-hero-bottom"><span><UsersRound size={17} />{data ? `${children.length} ${children.length === 1 ? 'child' : 'children'} enrolled` : 'Loading family details'}</span>{data && <span><span className={`ip-dot ${assigned ? 'ip-dot-green' : ''}`} />{assigned ? `${assigned} ${assigned === 1 ? 'route assigned' : 'routes assigned'}` : 'Setup in progress'}</span>}</div></section>
     {!childrenView && <nav className="ip-shortcuts" aria-label="Transport shortcuts">{[{label:'Children',tab:'children',Icon:UsersRound},{label:'Billing',tab:'billing',Icon:ReceiptText},{label:'Ride history',tab:'trips',Icon:Clock3}].map(({label,tab,Icon}) => <button key={tab} onClick={() => navigate(tab)}><span>{createElement(Icon,{size:22})}</span>{label}<ChevronRight size={15} /></button>)}</nav>}
     {error && <div role="alert" className="ip-error"><p>{error}</p><button disabled={loading} onClick={refresh}>Try again</button></div>}
     {!data && !error && <div role="status" className="ip-loading">Loading your family’s transport details…</div>}
@@ -74,10 +76,10 @@ export function InstituteTransportView({ data, error, loading, updatedAt, refres
     </section>}
     <aside className="ip-managed-note"><Building2 size={20} /><div><strong>Managed by your institute</strong><p>Need to change a pickup, route or student detail? Contact your transport coordinator.</p></div></aside>
     {updatedAt && <p className="ip-updated" role="status">Last updated {updatedAt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</p>}
-  </div></main>;
+  </div></Container>;
 }
-export default function InstituteTransport({ setTab, view = 'home' }) {
+export default function InstituteTransport({ setTab, view = 'home', embedded = false }) {
   const transport = useInstituteTransport(API, '/institute-app/parent');
   const navigate = useNavigate();
-  return <InstituteTransportView {...transport} setTab={setTab} view={view} openInvoice={id => navigate(`/invoice/${encodeURIComponent(id)}`)} />;
+  return <InstituteTransportView {...transport} setTab={setTab} view={view} embedded={embedded} openInvoice={id => navigate(`/invoice/${encodeURIComponent(id)}`)} />;
 }

@@ -2049,13 +2049,6 @@ function Profile({
             />
 
             <Divider />
-            <SettingItem
-              icon={<User size={20} />}
-              title="Children"
-              subtitle="View and manage your child profiles"
-              onClick={() => setTab?.("children")}
-            />
-            <Divider />
 
             <SettingItem
               icon={

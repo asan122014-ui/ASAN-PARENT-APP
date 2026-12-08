@@ -27,7 +27,7 @@ import {
   X,
 } from "lucide-react";
 
-import BottomNav from "../../components/layout/BottomNav";
+import { Link } from "react-router-dom";
 import { API } from "../../api/api";
 import { GoogleMap, useJsApiLoader } from "@react-google-maps/api";
 
@@ -386,9 +386,8 @@ function GoogleLocationPicker({ mapType, initialCoords, initialAddress, onConfir
   );
 }
 
-function Children({
-  setTab,
-}) {
+function Children() {
+  const [childrenLoadError, setChildrenLoadError] = useState(false);
   /* =======================================================
      STATE
   ======================================================= */
@@ -647,6 +646,7 @@ function Children({
   const fetchChildren =
     async () => {
       try {
+        setChildrenLoadError(false);
         setFetching(
           true
         );
@@ -703,26 +703,7 @@ function Children({
       } catch (
         err
       ) {
-        console.error(
-          "Fetch children error:",
-          err?.response
-            ?.data ||
-            err
-        );
-
-        showMessage({
-          type:
-            "error",
-
-          title:
-            "Unable to Load Children",
-
-          message:
-            err?.response
-              ?.data
-              ?.message ||
-            "We couldn't load your children's information. Please try again.",
-        });
+        setChildrenLoadError(true);
       } finally {
         setFetching(
           false
@@ -1823,19 +1804,10 @@ function Children({
   ) {
     return (
       <>
-        <div
-          className="
-            flex
-            min-h-screen
-            justify-center
-            bg-[#FFF9EE]
-          "
-        >
+        <div className="parent-trips__child-form">
           <div
             className="
-              min-h-screen
               w-full
-              app-screen-width max-w-[475px]
               pb-6
             "
           >
@@ -1845,15 +1817,10 @@ function Children({
 
             <div
               className="
-                sticky
-                top-0
-                z-30
+                parent-trips__child-form-bar
                 border-b
-                border-[#F0E7CD]
-                bg-[#FFFCF4]/95
                 px-4
-                py-4
-                backdrop-blur-xl
+                py-3
               "
             >
               <button
@@ -2761,319 +2728,37 @@ function Children({
 
   return (
     <>
-      <div
-        className="
-          relative
-          flex
-          min-h-screen
-          justify-center
-          overflow-hidden
-          bg-[#FFF9EE]
-          pb-28
-        "
-      >
-        {/* =================================================
-            BACKGROUND
-        ================================================= */}
-
-        <div
-          className="
-            pointer-events-none
-            absolute
-            inset-0
-            overflow-hidden
-          "
-        >
-          <div
-            className="
-              absolute
-              -right-[110px]
-              -top-[80px]
-              h-[270px]
-              w-[270px]
-              rounded-full
-              bg-[#FFF0B5]
-              opacity-60
-            "
-          />
-
-          <div
-            className="
-              absolute
-              -left-[130px]
-              top-[400px]
-              h-[260px]
-              w-[260px]
-              rounded-full
-              bg-[#FFF5D8]
-            "
-          />
+      <section className="parent-trips__content" aria-labelledby="trips-children-title">
+        <div className="parent-trips__title-row">
+          <div><h2 id="trips-children-title">Your children</h2><p>School details and pickup schedules</p></div>
+          <span className="parent-trips__icon"><Users size={19} aria-hidden="true" /></span>
         </div>
-
-        <div
-          className="
-            relative
-            z-10
-            w-full
-            app-screen-width max-w-[475px]
-          "
-        >
-          {/* =================================================
-              HEADER
-          ================================================= */}
-
-          <header
-            className="
-              px-5
-              pb-5
-              pt-7
-            "
-          >
-            <div
-              className="
-                mb-2
-                flex
-                items-center
-                gap-2
-              "
-            >
-              <span
-                className="
-                  text-[9px]
-                  font-extrabold
-                  uppercase
-                  tracking-[1.7px]
-                  text-[#B77D00]
-                "
-              >
-                MY CHILDREN
-              </span>
-
-              <div
-                className="
-                  h-[3px]
-                  w-7
-                  rounded-full
-                  bg-[#FFB000]
-                "
-              />
-            </div>
-
-            <div
-              className="
-                flex
-                items-end
-                justify-between
-                gap-3
-              "
-            >
-              <div>
-                <h1
-                  className="
-                    text-[27px]
-                    font-extrabold
-                    tracking-[-0.6px]
-                    text-black
-                  "
-                >
-                  Child Management
-                </h1>
-
-                <p
-                  className="
-                    mt-1.5
-                    text-[11px]
-                    leading-5
-                    text-zinc-500
-                  "
-                >
-                  Manage your children,
-                  school details and ride
-                  schedules.
-                </p>
-              </div>
-
-              {children.length >
-                0 && (
-                <div
-                  className="
-                    flex
-                    h-[47px]
-                    min-w-[47px]
-                    items-center
-                    justify-center
-                    rounded-[15px]
-                    border
-                    border-[#ECD991]
-                    bg-[#FFF6D6]
-                    px-3
-                  "
-                >
-                  <span
-                    className="
-                      text-[15px]
-                      font-extrabold
-                      text-black
-                    "
-                  >
-                    {
-                      children.length
-                    }
-                  </span>
-                </div>
-              )}
-            </div>
-          </header>
-
-          {/* =================================================
-              CONTENT
-          ================================================= */}
-
-          <main
-            className="
-              px-4
-            "
-          >
-            {fetching ? (
-              <div
-                className="
-                  rounded-[24px]
-                  border
-                  border-[#F0E2B4]
-                  bg-white
-                  p-7
-                  text-center
-                  shadow-[0_10px_30px_rgba(95,72,16,0.06)]
-                "
-              >
-                <div
-                  className="
-                    mx-auto
-                    h-9
-                    w-9
-                    animate-spin
-                    rounded-full
-                    border-[3px]
-                    border-[#FFE49A]
-                    border-t-[#FFB000]
-                  "
-                />
-
-                <p
-                  className="
-                    mt-4
-                    text-[12px]
-                    font-semibold
-                    text-zinc-500
-                  "
-                >
-                  Loading children...
-                </p>
-              </div>
-            ) : children.length ===
-              0 ? (
-              <div
-                className="
-                  rounded-[26px]
-                  border
-                  border-[#F0D682]
-                  bg-white
-                  p-8
-                  text-center
-                  shadow-[0_12px_32px_rgba(92,69,10,0.07)]
-                "
-              >
-                <div
-                  className="
-                    mx-auto
-                    flex
-                    h-[72px]
-                    w-[72px]
-                    items-center
-                    justify-center
-                    rounded-[22px]
-                    bg-[#FFF4CF]
-                    text-[#B77D00]
-                  "
-                >
-                  <User
-                    size={31}
-                  />
-                </div>
-
-                <h2
-                  className="
-                    mt-5
-                    text-[18px]
-                    font-extrabold
-                    text-black
-                  "
-                >
-                  No children added yet
-                </h2>
-
-                <p
-                  className="
-                    mx-auto
-                    mt-2
-                    max-w-[260px]
-                    text-[11px]
-                    leading-5
-                    text-zinc-500
-                  "
-                >
-                  To add your child and manage their school rides, use Book a ride from the Home screen.
-                </p>
-
-              </div>
-            ) : (
-              <div
-                className="
-                  space-y-3
-                "
-              >
-                {children.map(
-                  (
-                    child,
-                    index
-                  ) => (
-                    <ChildCard
-                      key={
-                        child._id ||
-                        index
-                      }
-                      child={
-                        child
-                      }
-                      index={
-                        index
-                      }
-                      onEdit={() =>
-                        handleEdit(
-                          child
-                        )
-                      }
-                      onDelete={() =>
-                        handleDelete(
-                          child._id
-                        )
-                      }
-                    />
-                  )
-                )}
-
-              </div>
-            )}
-          </main>
-        </div>
-
-        <BottomNav
-          active="children"
-          setActive={
-            setTab
-          }
-        />
-      </div>
+        {fetching ? (
+          <div className="parent-trips__state" role="status">
+            <Loader2 className="parent-trips__spinner" size={24} aria-hidden="true" /><p>Loading children…</p>
+          </div>
+        ) : childrenLoadError ? (
+          <div className="parent-trips__state parent-trips__error" role="alert">
+            <CircleAlert size={23} aria-hidden="true" /><h3>Couldn't load children</h3>
+            <p>Check your connection and try again.</p>
+            <button type="button" className="parent-trips__action" onClick={fetchChildren}>Try again</button>
+          </div>
+        ) : children.length === 0 ? (
+          <div className="parent-trips__state">
+            <span className="parent-trips__icon"><User size={21} aria-hidden="true" /></span>
+            <h3>No children added yet</h3>
+            <p>Add your child's details when you book their first school ride.</p>
+            <Link to="/book-ride" className="parent-trips__action parent-trips__action--brand">Book a school ride</Link>
+          </div>
+        ) : (
+          <div className="parent-trips__list">
+            {children.map((child, index) => (
+              <ChildCard key={child._id || index} child={child} index={index}
+                onEdit={() => handleEdit(child)} onDelete={() => handleDelete(child._id)} />
+            ))}
+          </div>
+        )}
+      </section>
 
       <AppDialog
         dialog={
@@ -3103,23 +2788,7 @@ function ChildCard({
   onDelete,
 }) {
   return (
-    <div
-      className="
-        overflow-hidden
-        rounded-[24px]
-        border
-        border-[#EFE6CD]
-        bg-white
-        shadow-[0_10px_30px_rgba(79,61,14,0.065)]
-      "
-    >
-      <div
-        className="
-          h-[4px]
-          w-full
-          bg-[#FFB000]
-        "
-      />
+    <article className="parent-trips__child-card">
 
       <div
         className="
@@ -3246,6 +2915,7 @@ function ChildCard({
                     onEdit
                   }
                   className="
+                    parent-trips__child-action
                     flex
                     h-9
                     items-center
@@ -3416,10 +3086,9 @@ function ChildCard({
           <div
             className="
               mt-4
-              rounded-[16px]
+              parent-trips__child-address
+              rounded-[12px]
               border
-              border-[#F1E4BA]
-              bg-[#FFFCF2]
               px-3
               py-3
             "
@@ -3495,7 +3164,7 @@ function ChildCard({
           </div>
         )}
       </div>
-    </div>
+    </article>
   );
 }
 

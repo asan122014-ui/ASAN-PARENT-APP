@@ -849,6 +849,13 @@ function MainScreen() {
 
   let instituteManaged = false;
   try { instituteManaged = JSON.parse(localStorage.getItem('parent') || '{}').accountSource === 'institute'; } catch {}
+  const tripsScreen = (
+    <Trips showChildren={tab === "children"} onViewChange={changeTab}>
+      <div className="parent-trips__family">
+        {instituteManaged ? <InstituteTransport setTab={changeTab} view="children" embedded /> : <Children />}
+      </div>
+    </Trips>
+  );
   const screens = {
     home: (
       instituteManaged ? <InstituteTransport setTab={changeTab} /> : <Home
@@ -872,27 +879,8 @@ function MainScreen() {
       />
     ),
 
-    trips: (
-      <Trips
-        setTab={
-          changeTab
-        }
-        setPreviousTab={
-          updatePreviousTab
-        }
-      />
-    ),
-
-    children: (
-      instituteManaged ? <InstituteTransport setTab={changeTab} view="children" /> : <Children
-        setTab={
-          changeTab
-        }
-        setPreviousTab={
-          updatePreviousTab
-        }
-      />
-    ),
+    trips: tripsScreen,
+    children: tripsScreen,
 
     billing: (
       <Billing
@@ -1028,9 +1016,7 @@ function MainScreen() {
           initial={false}
         >
           <motion.div
-            key={
-              tab
-            }
+            key={tab === "children" ? "trips" : tab}
             initial={{
               opacity: 0,
               y: 10,

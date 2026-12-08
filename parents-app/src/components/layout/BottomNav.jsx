@@ -74,7 +74,7 @@ function useKeyboardVisibility() {
 
 export default function BottomNav({ active, setActive }) {
   const keyboardOpen = useKeyboardVisibility();
-  const activeItem = active === "children" ? "profile" : active;
+  const activeItem = active === "children" ? "trips" : active;
 
   if (keyboardOpen) return null;
 

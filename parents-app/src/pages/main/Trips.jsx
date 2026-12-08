@@ -1,1444 +1,247 @@
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
-
-import {
-  AlertCircle,
-  CalendarDays,
-  ChevronRight,
-  CheckCircle2,
-  Clock,
-  FileText,
-  Loader2,
-  MapPin,
-  Navigation,
-  Route,
-  User,
-  X,
-  Car,
-  Image,
+  AlertCircle, CalendarDays, Car, CheckCircle2, ChevronRight,
+  Clock3, Image as ImageIcon, Loader2, MapPin, Navigation, Route, User, UsersRound, X,
 } from "lucide-react";
-
-import {
-  API,
-} from "../../api/api";
+import { API } from "../../api/api";
 import BrandLogo from "../../components/BrandLogo";
 import "./ParentTrips.css";
 
-
-/* =========================================================
-   MAIN
-========================================================= */
-
-function Trips({
-}) {
-  /* =======================================================
-     STATE
-  ======================================================= */
-
-  const [
-    trips,
-    setTrips,
-  ] =
-    useState([]);
-
-  const [
-    loading,
-    setLoading,
-  ] =
-    useState(true);
-  const [loadError, setLoadError] = useState(false);
-
-  const [
-    selectedTrip,
-    setSelectedTrip,
-  ] =
-    useState(null);
-
-  const [
-    photoLocation,
-    setPhotoLocation,
-  ] =
-    useState(
-      "Loading..."
-    );
-
-  /* =======================================================
-     PARENT
-  ======================================================= */
-
-  let parent = {};
-
-  try {
-    parent =
-      JSON.parse(
-        localStorage.getItem(
-          "parent"
-        )
-      ) || {};
-  } catch {
-    parent = {};
-  }
-
-  const parentId =
-    parent?._id;
-
-  /* =======================================================
-     FETCH TRIPS
-  ======================================================= */
-
-  useEffect(() => {
-    if (
-      parentId
-    ) {
-      fetchTrips();
-    } else {
-      setLoading(
-        false
-      );
-    }
-  }, [
-    parentId,
-  ]);
-
-  const fetchTrips =
-    async () => {
-      try {
-        setLoading(
-          true
-        );
-
-        setLoadError(false);
-        /*
-          BACKEND:
-
-          GET
-          /api/trip/parent/:parentId
-        */
-
-        const res =
-          await API.get(
-            `/trip/parent/${parentId}`
-          );
-
-        const data =
-          Array.isArray(
-            res.data?.data
-          )
-            ? res.data.data
-            : [];
-
-        const sorted =
-          [
-            ...data,
-          ].sort(
-            (
-              a,
-              b
-            ) =>
-              new Date(
-                b.startTime ||
-                  b.createdAt ||
-                  0
-              ) -
-              new Date(
-                a.startTime ||
-                  a.createdAt ||
-                  0
-              )
-          );
-
-        setTrips(
-          sorted
-        );
-      } catch (
-        err
-      ) {
-        setLoadError(true);
-        console.error(
-          "Trips fetch error:",
-
-          err?.response
-            ?.data ||
-            err
-        );
-      } finally {
-        setLoading(
-          false
-        );
-      }
-    };
-
-  /* =======================================================
-     REVERSE GEOCODING
-  ======================================================= */
-
-  const getAddressFromCoords =
-    async (
-      lat,
-      lng
-    ) => {
-      try {
-        const res =
-          await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
-          );
-
-        const data =
-          await res.json();
-
-        return (
-          data?.display_name ||
-          "Location not available"
-        );
-      } catch (
-        err
-      ) {
-        console.error(
-          "Geocoding error:",
-          err
-        );
-
-        return "Location not available";
-      }
-    };
-
-  /* =======================================================
-     PHOTO LOCATION
-  ======================================================= */
-
-  useEffect(() => {
-    if (
-      !selectedTrip
-    ) {
-      return;
-    }
-
-    const verification =
-      getVerification(
-        selectedTrip
-      );
-
-    if (
-      verification
-        ?.latitude !=
-        null &&
-      verification
-        ?.longitude !=
-        null
-    ) {
-      setPhotoLocation(
-        "Loading..."
-      );
-
-      getAddressFromCoords(
-        verification.latitude,
-        verification.longitude
-      )
-        .then(
-          setPhotoLocation
-        )
-        .catch(
-          () =>
-            setPhotoLocation(
-              "Location not available"
-            )
-        );
-    } else {
-      setPhotoLocation(
-        "Location not available"
-      );
-    }
-  }, [
-    selectedTrip,
-  ]);
-
-  /* =======================================================
-     COMPLETED TRIPS
-  ======================================================= */
-
-  const historyTrips =
-    useMemo(
-      () =>
-        trips.filter(
-          (
-            trip
-          ) =>
-            String(
-              trip.status ||
-                ""
-            )
-              .trim()
-              .toLowerCase() ===
-            "completed"
-        ),
-
-      [
-        trips,
-      ]
-    );
-
-  /* =======================================================
-     STATS
-  ======================================================= */
-
-  const totalCompleted =
-    historyTrips.length;
-
-  const morningTrips =
-    historyTrips.filter(
-      (
-        trip
-      ) =>
-        trip.tripType ===
-        "morning"
-    ).length;
-
-  const afternoonTrips =
-    historyTrips.filter(
-      (
-        trip
-      ) =>
-        trip.tripType ===
-        "afternoon"
-    ).length;
-
-  /* =======================================================
-     UI
-  ======================================================= */
-
+export default function Trips({ showChildren, onViewChange, children }) {
   return (
     <div className="parent-trips">
       <div className="parent-trips__shell app-screen-width">
         <header className="parent-trips__header">
           <BrandLogo className="parent-trips__logo" />
           <div className="parent-trips__heading">
-            <div>
-              <h1>Ride History</h1>
-              <p>Review your child’s completed school rides.</p>
-            </div>
-            <span className="parent-trips__heading-icon" aria-hidden="true"><Route size={22} /></span>
+            <div><h1>Trips</h1><p>Ride history and child profiles</p></div>
+            <span className="parent-trips__icon parent-trips__icon--brand"><Route size={20} aria-hidden="true" /></span>
           </div>
         </header>
 
-        <section className="parent-trips__stats" aria-label="Ride summary">
-          <StatBox value={loading || loadError ? "—" : totalCompleted} label="Completed" />
-          <StatBox value={loading || loadError ? "—" : morningTrips} label="Morning" />
-          <StatBox value={loading || loadError ? "—" : afternoonTrips} label="Afternoon" />
-        </section>
+        <div className="parent-trips__switch" role="group" aria-label="Trips sections">
+          <button type="button" aria-pressed={!showChildren} onClick={() => onViewChange("trips")}>
+            <Clock3 size={17} aria-hidden="true" /> Ride history
+          </button>
+          <button type="button" aria-pressed={showChildren} onClick={() => onViewChange("children")}>
+            <UsersRound size={17} aria-hidden="true" /> Children
+          </button>
+        </div>
 
-        <main className="parent-trips__history" aria-labelledby="recent-rides-title" aria-busy={loading}>
-          <h2 id="recent-rides-title">Recent Rides</h2>
-          {loading ? (
-            <div className="parent-trips__list" role="status">
-              <span className="sr-only">Loading ride history</span>
-              <div aria-hidden="true"><Skeleton /></div>
-              <div aria-hidden="true"><Skeleton /></div>
-            </div>
-          ) : loadError ? (
-            <div className="parent-trips__state parent-trips__error" role="alert">
-              <AlertCircle size={24} aria-hidden="true" />
-              <h3>Couldn’t load ride history</h3>
-              <p>Check your connection and try again.</p>
-              <button className="parent-trips__retry" type="button" onClick={fetchTrips}>Try again</button>
-            </div>
-          ) : historyTrips.length === 0 ? (
-            <EmptyState />
-          ) : (
-            <div className="parent-trips__list">
-              {historyTrips.map((trip, index) => (
-                <TripCard key={trip._id || index} trip={trip} onDetails={() => setSelectedTrip(trip)} />
-              ))}
-            </div>
-          )}
+        <main aria-label={showChildren ? "Children" : "Ride history"}>
+          {showChildren ? children : <TripHistory />}
         </main>
       </div>
-      {/* =================================================
-          TRIP DETAILS MODAL
-      ================================================= */}
-
-      {selectedTrip && (
-        <div
-          className="
-            fixed
-            inset-0
-            z-[120]
-            flex
-            items-center
-            justify-center
-            bg-[#6E6037]/30
-            p-4
-            backdrop-blur-[4px]
-          "
-          onClick={() =>
-            setSelectedTrip(
-              null
-            )
-          }
-        >
-          <div
-            onClick={(
-              event
-            ) =>
-              event.stopPropagation()
-            }
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="parent-trip-details-title"
-            className="
-              parent-trips__dialog
-              max-h-[calc(100dvh-6rem)]
-              -translate-y-5
-              sm:max-h-[90vh]
-              w-full
-              max-w-[420px]
-              overflow-y-auto
-              rounded-[28px]
-              border
-              border-[#ECD583]
-              bg-[#FFFEFB]
-              shadow-[0_24px_70px_rgba(89,68,11,0.18)]
-            "
-          >
-            {/* =================================================
-                MODAL HEADER
-            ================================================= */}
-
-            <div
-              className="
-                parent-trips__dialog-header
-                relative
-                overflow-hidden
-                border-b
-                border-[#EFE0AE]
-                bg-[#FFF8DF]
-                px-5
-                pb-5
-                pt-5
-              "
-            >
-              <div
-                className="
-                  absolute
-                  -right-12
-                  -top-14
-                  h-36
-                  w-36
-                  rounded-full
-                  bg-[#FFDF7A]
-                  opacity-40
-                "
-              />
-
-              <div
-                className="
-                  relative
-                  z-10
-                  flex
-                  items-start
-                  justify-between
-                  gap-4
-                "
-              >
-                <div>
-                  <div
-                    className="
-                      mb-2
-                      flex
-                      items-center
-                      gap-2
-                    "
-                  >
-                    <FileText
-                      size={
-                        13
-                      }
-                      className="
-                        text-[#C68800]
-                      "
-                    />
-
-                    <span
-                      className="
-                        text-[9px]
-                        font-extrabold
-                        uppercase
-                        tracking-[1.5px]
-                        text-[#B77D00]
-                      "
-                    >
-                      Ride Summary
-                    </span>
-                  </div>
-
-                  <h2
-                    id="parent-trip-details-title"
-                    className="
-                      text-[23px]
-                      font-extrabold
-                      text-black
-                    "
-                  >
-                    Trip Details
-                  </h2>
-
-                  <p
-                    className="
-                      parent-trips__dialog-subtitle
-                      mt-1
-                      text-[10px]
-                      text-zinc-500
-                    "
-                  >
-                    Complete ride
-                    information and
-                    verification.
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setSelectedTrip(
-                      null
-                    )
-                  }
-                  aria-label="Close trip details"
-                  className="
-                    parent-trips__dialog-close
-                    flex
-                    h-10
-                    w-10
-                    shrink-0
-                    items-center
-                    justify-center
-                    rounded-[13px]
-                    border
-                    border-[#EAD68E]
-                    bg-white
-                    text-black
-                    transition
-                    hover:bg-[#FFF0BB]
-                  "
-                >
-                  <X
-                    size={
-                      19
-                    }
-                  />
-                </button>
-              </div>
-            </div>
-
-            {/* =================================================
-                BODY
-            ================================================= */}
-
-            <div
-              className="
-                p-5
-              "
-            >
-              {/* =================================================
-                  DRIVER
-              ================================================= */}
-
-              <div
-                className="
-                  flex
-                  items-center
-                  gap-3
-                  rounded-[18px]
-                  border
-                  border-[#EDDA98]
-                  bg-[#FFF9E7]
-                  p-4
-                "
-              >
-                <div
-                  className="
-                    flex
-                    h-12
-                    w-12
-                    shrink-0
-                    items-center
-                    justify-center
-                    overflow-hidden
-                    rounded-[15px]
-                    bg-[#FFE8A1]
-                    text-black
-                  "
-                >
-                  {selectedTrip
-                    ?.driver
-                    ?.profilePhoto ? (
-                    <img
-                      src={
-                        selectedTrip
-                          .driver
-                          .profilePhoto
-                      }
-                      alt="Driver"
-                      className="
-                        h-full
-                        w-full
-                        object-cover
-                      "
-                    />
-                  ) : (
-                    <User
-                      size={
-                        22
-                      }
-                    />
-                  )}
-                </div>
-
-                <div
-                  className="
-                    min-w-0
-                    flex-1
-                  "
-                >
-                  <p
-                    className="
-                      truncate
-                      text-[15px]
-                      font-bold
-                      text-black
-                    "
-                  >
-                    {getDriverName(
-                      selectedTrip
-                    )}
-                  </p>
-
-                  <p
-                    className="
-                      mt-[2px]
-                      truncate
-                      text-[10px]
-                      text-zinc-500
-                    "
-                  >
-                    {selectedTrip
-                      .childName ||
-                      selectedTrip
-                        .child
-                        ?.name ||
-                      "Student"}
-                  </p>
-                </div>
-
-                <StatusBadge />
-              </div>
-
-              {/* =================================================
-                  BASIC INFO
-              ================================================= */}
-
-              <div
-                className="
-                  mt-4
-                  grid
-                  grid-cols-2
-                  gap-3
-                "
-              >
-                <InfoTile
-                  label="Date"
-                  value={formatDate(
-                    selectedTrip
-                      .startTime ||
-                      selectedTrip
-                        .createdAt
-                  )}
-                  icon={
-                    <CalendarDays
-                      size={
-                        17
-                      }
-                    />
-                  }
-                />
-
-                <InfoTile
-                  label="Time"
-                  value={formatTime(
-                    selectedTrip
-                      .startTime ||
-                      selectedTrip
-                        .createdAt
-                  )}
-                  icon={
-                    <Clock
-                      size={
-                        17
-                      }
-                    />
-                  }
-                />
-
-                <InfoTile
-                  label="Trip Type"
-                  value={
-                    selectedTrip
-                      .tripType
-                      ? capitalize(
-                          selectedTrip
-                            .tripType
-                        )
-                      : "N/A"
-                  }
-                  icon={
-                    <Car
-                      size={
-                        17
-                      }
-                    />
-                  }
-                />
-
-                <InfoTile
-                  label="Distance"
-                  value={getDistance(
-                    selectedTrip
-                  )}
-                  icon={
-                    <Navigation
-                      size={
-                        17
-                      }
-                    />
-                  }
-                />
-              </div>
-
-              {/* =================================================
-                  ROUTE
-              ================================================= */}
-
-              <div
-                className="
-                  mt-5
-                  rounded-[18px]
-                  border
-                  border-[#EDDEAE]
-                  bg-white
-                  p-4
-                "
-              >
-                <div
-                  className="
-                    mb-4
-                    flex
-                    items-center
-                    gap-2
-                  "
-                >
-                  <Route
-                    size={
-                      16
-                    }
-                    className="
-                      text-[#C98C00]
-                    "
-                  />
-
-                  <p
-                    className="
-                      text-[13px]
-                      font-bold
-                      text-black
-                    "
-                  >
-                    Route Details
-                  </p>
-                </div>
-
-                <RouteDetailRow
-                  type="pickup"
-                  label="Pickup"
-                  location={getPickupLocation(
-                    selectedTrip
-                  )}
-                />
-
-                <div
-                  className="
-                    ml-[7px]
-                    h-7
-                    w-[2px]
-                    bg-[#FFB400]
-                  "
-                />
-
-                <RouteDetailRow
-                  type="drop"
-                  label="Drop-off"
-                  location={getDropLocation(
-                    selectedTrip
-                  )}
-                />
-              </div>
-
-              {/* =================================================
-                  PHOTO
-              ================================================= */}
-
-              <VerificationPhoto
-                trip={
-                  selectedTrip
-                }
-              />
-
-              {/* =================================================
-                  PHOTO LOCATION
-              ================================================= */}
-
-              <PhotoLocation
-                trip={
-                  selectedTrip
-                }
-                photoLocation={
-                  photoLocation
-                }
-              />
-
-              {/* =================================================
-                  CLOSE
-              ================================================= */}
-
-              <button
-                type="button"
-                onClick={() =>
-                  setSelectedTrip(
-                    null
-                  )
-                }
-                className="
-                  parent-trips__dialog-done
-                  mt-5
-                  flex
-                  h-[50px]
-                  w-full
-                  items-center
-                  justify-center
-                  rounded-[14px]
-                  bg-[#FFB400]
-                  text-[13px]
-                  font-bold
-                  text-black
-                  transition
-                  hover:bg-[#F3A900]
-                  active:scale-[0.99]
-                "
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
 
-/* =========================================================
-   STAT BOX
-========================================================= */
+const NO_TRIPS = [];
 
-function StatBox({ value, label }) {
+function TripHistory() {
+  const [result, setResult] = useState(null);
+  const [retry, setRetry] = useState(0);
+  const [selectedTrip, setSelectedTrip] = useState(null);
+
+  let parentId;
+  try { parentId = JSON.parse(localStorage.getItem("parent") || "{}")?._id; } catch { /* No cached parent. */ }
+
+  useEffect(() => {
+    if (!parentId) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    API.get(`/trip/parent/${parentId}`, { signal }).then(({ data }) => {
+      if (!signal.aborted) setResult({ parentId, retry, trips: Array.isArray(data?.data) ? data.data : NO_TRIPS });
+    }).catch(() => {
+      if (!signal.aborted) setResult({ parentId, retry, failed: true });
+    });
+    return () => controller.abort();
+  }, [parentId, retry]);
+
+  const current = result?.parentId === parentId && result?.retry === retry ? result : null;
+  const loading = Boolean(parentId && !current);
+  const loadError = current?.failed === true;
+  const trips = current?.trips || NO_TRIPS;
+  const history = useMemo(() => trips
+    .filter(trip => String(trip.status || "").trim().toLowerCase() === "completed")
+    .sort((a, b) => new Date(b.startTime || b.createdAt || 0) - new Date(a.startTime || a.createdAt || 0)), [trips]);
+
   return (
-    <div className="parent-trips__stat">
-      <strong>{value}</strong>
-      <span>{label}</span>
-    </div>
+    <section className="parent-trips__content" aria-labelledby="recent-rides-title">
+      <h2 id="recent-rides-title">Recent rides</h2>
+      <dl className="parent-trips__stats" aria-label="Ride summary">
+        <Stat label="Completed" value={history.length} pending={loading || loadError} />
+        <Stat label="Morning" value={history.filter(trip => trip.tripType === "morning").length} pending={loading || loadError} />
+        <Stat label="Afternoon" value={history.filter(trip => trip.tripType === "afternoon").length} pending={loading || loadError} />
+      </dl>
+
+      {loading ? (
+        <div className="parent-trips__state" role="status">
+          <Loader2 className="parent-trips__spinner" size={25} aria-hidden="true" />
+          <p>Loading ride history…</p>
+        </div>
+      ) : loadError ? (
+        <div className="parent-trips__state parent-trips__error" role="alert">
+          <AlertCircle size={24} aria-hidden="true" />
+          <h3>Couldn't load ride history</h3><p>Check your connection and try again.</p>
+          <button className="parent-trips__action" type="button" onClick={() => setRetry(value => value + 1)}>Try again</button>
+        </div>
+      ) : history.length === 0 ? (
+        <div className="parent-trips__state">
+          <span className="parent-trips__icon" aria-hidden="true"><Route size={22} /></span>
+          <h3>No completed rides yet</h3>
+          <p>Your school rides will appear here once they're completed.</p>
+        </div>
+      ) : (
+        <div className="parent-trips__list">
+          {history.map((trip, index) => (
+            <TripCard key={trip._id || index} trip={trip} onDetails={() => setSelectedTrip(trip)} />
+          ))}
+        </div>
+      )}
+
+      {selectedTrip && <RideDetails trip={selectedTrip} onDismiss={() => setSelectedTrip(null)} />}
+    </section>
   );
+}
+
+function Stat({ label, value, pending }) {
+  return <div className="parent-trips__stat"><dt>{label}</dt><dd>{pending ? "—" : value}</dd></div>;
+}
+
+function tripTypeLabel(trip) {
+  return trip.tripType ? `${capitalize(trip.tripType)} ride` : "School ride";
 }
 
 function TripCard({ trip, onDetails }) {
-  const tripDate = trip.startTime || trip.createdAt;
-  const driverName = getDriverName(trip);
-  const pickupTime = trip.pickupTime || trip.startTime;
-  const dropTime = trip.dropTime || trip.endTime || trip.completedAt;
-
+  const date = trip.startTime || trip.createdAt;
   return (
     <article className="parent-trips__card">
-      <div className="parent-trips__card-header">
-        <span className="parent-trips__date-icon" aria-hidden="true"><CalendarDays size={17} /></span>
-        <div className="parent-trips__card-date">
-          <h3>{formatDate(tripDate)}</h3>
-          <p>{trip.tripType ? `${capitalize(trip.tripType)} Ride` : "School Ride"}</p>
-        </div>
+      <header className="parent-trips__row">
+        <span className="parent-trips__icon"><CalendarDays size={18} aria-hidden="true" /></span>
+        <div className="parent-trips__row-text"><h3>{formatDate(date)}</h3><p>{tripTypeLabel(trip)}</p></div>
         <StatusBadge />
+      </header>
+      <RideStops trip={trip} compact />
+      <div className="parent-trips__row parent-trips__driver">
+        <DriverAvatar trip={trip} />
+        <div className="parent-trips__row-text"><p>Driver</p><strong>{getDriverName(trip)}</strong></div>
+        <div className="parent-trips__distance"><p>Distance</p><strong>{getDistance(trip)}</strong></div>
       </div>
-
-      <div className="parent-trips__stops">
-        <TripRouteLine type="pickup" label="Pickup" location={getPickupLocation(trip)} time={formatTime(pickupTime)} />
-        <TripRouteLine type="drop" label="Drop-off" location={getDropLocation(trip)} time={formatTime(dropTime)} />
-      </div>
-
-      <div className="parent-trips__driver">
-        <span className="parent-trips__avatar" aria-hidden="true">
-          {trip.driver?.profilePhoto ? <img src={trip.driver.profilePhoto} alt="" loading="lazy" /> : <User size={17} />}
-        </span>
-        <div className="parent-trips__driver-name"><span>Driver</span><strong>{driverName}</strong></div>
-        <div className="parent-trips__distance"><span>Distance</span><strong>{getDistance(trip)}</strong></div>
-      </div>
-
-      <button className="parent-trips__details" type="button" onClick={onDetails}>
+      <button className="parent-trips__action" type="button" onClick={onDetails}>
         View trip details <ChevronRight size={17} aria-hidden="true" />
       </button>
     </article>
   );
 }
 
+function DriverAvatar({ trip }) {
+  return <span className="parent-trips__icon" aria-hidden="true">
+    {trip.driver?.profilePhoto ? <img src={trip.driver.profilePhoto} alt="" loading="lazy" /> : <User size={18} />}
+  </span>;
+}
+
 function StatusBadge() {
-  return (
-    <span className="parent-trips__status">
-      <CheckCircle2 size={14} aria-hidden="true" /> Completed
-    </span>
-  );
+  return <span className="parent-trips__status"><CheckCircle2 size={13} aria-hidden="true" /> Completed</span>;
 }
 
-function TripRouteLine({ type, label, location, time }) {
-  return (
-    <div className="parent-trips__stop">
-      <span className={`parent-trips__dot parent-trips__dot--${type}`} aria-hidden="true" />
-      <div className="parent-trips__stop-address">
-        <strong>{label}</strong>
-        <p>{truncateAddress(location, 48)}</p>
-      </div>
-      <span className="parent-trips__stop-time">{time}</span>
-    </div>
-  );
+function RideStops({ trip, compact = false }) {
+  const stops = [
+    { label: "Pickup", location: getPickupLocation(trip), time: trip.pickupTime || trip.startTime },
+    { label: "Drop-off", location: getDropLocation(trip), time: trip.dropTime || trip.endTime || trip.completedAt },
+  ];
+  return <ol className="parent-trips__stops" aria-label="Ride route" data-compact={compact}>
+    {stops.map(({ label, location, time }) => <li className="parent-trips__stop" key={label}>
+      <span className="parent-trips__dot" aria-hidden="true" />
+      <div><strong>{label}</strong><p>{String(location)}</p></div>
+      <span className="parent-trips__stop-time">{formatTime(time)}</span>
+    </li>)}
+  </ol>;
 }
 
-/* =========================================================
-   INFO TILE
-========================================================= */
+function RideDetails({ trip, onDismiss }) {
+  const dialog = useRef(null);
+  const [photoLocation, setPhotoLocation] = useState("");
+  const verification = getVerification(trip);
+  const lat = verification?.latitude;
+  const lng = verification?.longitude;
+  const coordinatesAvailable = lat != null && lng != null && lat !== "" && lng !== ""
+    && Number.isFinite(Number(lat)) && Math.abs(Number(lat)) <= 90
+    && Number.isFinite(Number(lng)) && Math.abs(Number(lng)) <= 180;
+  const label = trip.tripType === "morning" ? "Morning drop photo" : "Afternoon pickup photo";
+  const date = trip.startTime || trip.createdAt;
+  const fields = [
+    { label: "Date", value: formatDate(date), icon: <CalendarDays size={15} aria-hidden="true" /> },
+    { label: "Time", value: formatTime(date), icon: <Clock3 size={15} aria-hidden="true" /> },
+    { label: "Trip type", value: tripTypeLabel(trip), icon: <Car size={15} aria-hidden="true" /> },
+    { label: "Distance", value: getDistance(trip), icon: <Navigation size={15} aria-hidden="true" /> },
+  ];
 
-function InfoTile({
-  label,
-  value,
-  icon,
-}) {
-  return (
-    <div
-      className="
-        rounded-[17px]
-        border
-        border-[#EFE0AD]
-        bg-[#FFF9E7]
-        p-3
-      "
-    >
-      <div
-        className="
-          flex
-          items-center
-          gap-2
-          text-[#C78A00]
-        "
-      >
-        {
-          icon
-        }
+  useEffect(() => {
+    const element = dialog.current;
+    element.showModal();
+    return () => element.close();
+  }, []);
 
-        <span
-          className="
-            text-[9px]
-            font-bold
-          "
-        >
-          {
-            label
-          }
-        </span>
-      </div>
+  function closeOnBackdrop(event) {
+    if (event.target !== event.currentTarget) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+      onDismiss();
+    }
+  }
 
-      <p
-        className="
-          mt-2
-          text-[11px]
-          font-semibold
-          text-black
-        "
-      >
-        {
-          value
-        }
-      </p>
-    </div>
-  );
-}
-
-/* =========================================================
-   ROUTE DETAIL
-========================================================= */
-
-function RouteDetailRow({
-  type,
-  label,
-  location,
-}) {
-  const pickup =
-    type ===
-    "pickup";
-
-  return (
-    <div
-      className="
-        flex
-        items-start
-        gap-3
-      "
-    >
-      <div
-        className={`
-          mt-[2px]
-          h-[15px]
-          w-[15px]
-          shrink-0
-          rounded-full
-          border-2
-
-          ${
-            pickup
-              ? "border-[#FFB400] bg-[#FFB400]"
-              : "border-[#C58A00] bg-[#FFF1C2]"
-          }
-        `}
-      />
-
-      <div>
-        <p
-          className="
-            text-[9px]
-            font-bold
-            uppercase
-            tracking-[1px]
-            text-[#B77D00]
-          "
-        >
-          {
-            label
-          }
-        </p>
-
-        <p
-          className="
-            mt-1
-            text-[11px]
-            leading-5
-            text-zinc-600
-          "
-        >
-          {
-            location
-          }
-        </p>
-      </div>
-    </div>
-  );
-}
-
-/* =========================================================
-   VERIFICATION PHOTO
-========================================================= */
-
-function VerificationPhoto({
-  trip,
-}) {
-  const verification =
-    getVerification(
-      trip
-    );
-
-  const label =
-    trip.tripType ===
-    "morning"
-      ? "Morning Drop Photo"
-      : "Afternoon Pickup Photo";
-
-  return (
-    <div
-      className="
-        mt-5
-      "
-    >
-      <div
-        className="
-          mb-2
-          flex
-          items-center
-          gap-2
-        "
-      >
-        <Image
-          size={
-            15
-          }
-          className="
-            text-[#C98D00]
-          "
-        />
-
-        <p
-          className="
-            text-[12px]
-            font-bold
-            text-black
-          "
-        >
-          {
-            label
-          }
-        </p>
-      </div>
-
-      {verification
-        ?.imageUrl ? (
-        <img
-          src={
-            verification.imageUrl
-          }
-          alt={
-            label
-          }
-          className="
-            h-[190px]
-            w-full
-            rounded-[18px]
-            border
-            border-[#EEDB9C]
-            object-cover
-          "
-        />
-      ) : (
-        <div
-          className="
-            flex
-            h-[150px]
-            w-full
-            flex-col
-            items-center
-            justify-center
-            rounded-[18px]
-            border
-            border-[#EEDFAE]
-            bg-[#FFF9E8]
-          "
-        >
-          <Image
-            size={
-              27
-            }
-            className="
-              text-[#D3B45A]
-            "
-          />
-
-          <p
-            className="
-              mt-2
-              text-[10px]
-              text-zinc-400
-            "
-          >
-            No photo available
-          </p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* =========================================================
-   PHOTO LOCATION
-========================================================= */
-
-function PhotoLocation({
-  trip,
-  photoLocation,
-}) {
-  const verification =
-    getVerification(
-      trip
-    );
-
-  if (
-    verification
-      ?.latitude ==
-      null ||
-    verification
-      ?.longitude ==
-      null
-  ) {
-    return null;
+  async function loadPhotoLocation() {
+    setPhotoLocation("Loading location…");
+    try {
+      const query = new URLSearchParams({ format: "json", lat, lon: lng });
+      const response = await fetch(`https://nominatim.openstreetmap.org/reverse?${query}`);
+      const result = await response.json();
+      setPhotoLocation(result.display_name || "Location not available");
+    } catch {
+      setPhotoLocation("Location not available");
+    }
   }
 
   return (
-    <div
-      className="
-        mt-4
-        rounded-[18px]
-        border
-        border-[#EDDA9C]
-        bg-[#FFF9E7]
-        p-4
-      "
-    >
-      <div
-        className="
-          flex
-          items-center
-          gap-2
-        "
-      >
-        <MapPin
-          size={
-            15
-          }
-          className="
-            text-[#C98C00]
-          "
-        />
-
-        <p
-          className="
-            text-[11px]
-            font-bold
-            text-black
-          "
-        >
-          Photo Captured At
-        </p>
-      </div>
-
-      <div
-        className="
-          mt-2
-        "
-      >
-        {photoLocation ===
-        "Loading..." ? (
-          <div
-            className="
-              flex
-              items-center
-              gap-2
-            "
-          >
-            <Loader2
-              size={
-                15
-              }
-              className="
-                animate-spin
-                text-[#FFB400]
-              "
-            />
-
-            <span
-              className="
-                text-[10px]
-                text-zinc-500
-              "
-            >
-              Loading location...
-            </span>
-          </div>
-        ) : (
-          <p
-            className="
-              text-[10px]
-              leading-5
-              text-zinc-600
-            "
-          >
-            {
-              photoLocation
-            }
-          </p>
-        )}
-      </div>
-
-      <a
-        href={`https://www.google.com/maps?q=${verification.latitude},${verification.longitude}`}
-        target="_blank"
-        rel="noreferrer"
-        className="
-          mt-3
-          inline-flex
-          items-center
-          gap-1.5
-          text-[10px]
-          font-bold
-          text-[#AD7700]
-        "
-      >
-        <MapPin
-          size={
-            13
-          }
-        />
-
-        View Location
-      </a>
-    </div>
-  );
-}
-
-/* =========================================================
-   EMPTY STATE
-========================================================= */
-
-function EmptyState() {
-  return (
-    <div className="parent-trips__state">
-      <span className="parent-trips__empty-icon" aria-hidden="true"><Route size={27} /></span>
-      <h3>No completed rides yet</h3>
-      <p>Your school rides will appear here once they’re completed.</p>
-    </div>
-  );
-}
-
-/* =========================================================
-   SKELETON
-========================================================= */
-
-function Skeleton() {
-  return (
-    <div
-      className="
-        rounded-[24px]
-        border
-        border-[#F0E3B9]
-        bg-white
-        p-4
-      "
-    >
-      <div
-        className="
-          flex
-          items-center
-          justify-between
-        "
-      >
-        <div
-          className="
-            h-4
-            w-28
-            animate-pulse
-            rounded
-            bg-[#FFF1BC]
-          "
-        />
-
-        <div
-          className="
-            h-5
-            w-20
-            animate-pulse
-            rounded-full
-            bg-[#FFF4D3]
-          "
-        />
-      </div>
-
-      <div
-        className="
-          mt-5
-          flex
-          items-center
-          gap-3
-        "
-      >
-        <div
-          className="
-            h-14
-            w-14
-            animate-pulse
-            rounded-[17px]
-            bg-[#FFF1BC]
-          "
-        />
-
-        <div
-          className="
-            flex-1
-          "
-        >
-          <div
-            className="
-              h-4
-              w-28
-              animate-pulse
-              rounded
-              bg-[#F0E8D7]
-            "
-          />
-
-          <div
-            className="
-              mt-2
-              h-3
-              w-16
-              animate-pulse
-              rounded
-              bg-[#FFF1BC]
-            "
-          />
+    <dialog ref={dialog} className="parent-trips__dialog" aria-labelledby="parent-trip-details-title"
+      onCancel={event => { event.preventDefault(); onDismiss(); }} onClick={closeOnBackdrop}>
+      <header className="parent-trips__dialog-header">
+        <div><p>Ride summary</p><h2 id="parent-trip-details-title">Trip details</h2></div>
+        <button type="button" autoFocus className="parent-trips__icon-button" aria-label="Close trip details" onClick={onDismiss}><X size={20} /></button>
+      </header>
+      <div className="parent-trips__dialog-body">
+        <div className="parent-trips__row">
+          <DriverAvatar trip={trip} />
+          <div className="parent-trips__row-text"><strong>{getDriverName(trip)}</strong>
+            <p>{trip.childName || trip.child?.name || "Student"}</p></div>
+          <StatusBadge />
         </div>
+        <dl className="parent-trips__fields">
+          {fields.map(({ label, value, icon }) => <div key={label}>
+            <dt>{icon} {label}</dt><dd>{value}</dd>
+          </div>)}
+        </dl>
+        <section className="parent-trips__detail-section"><h3>Route details</h3><RideStops trip={trip} /></section>
+        <section className="parent-trips__detail-section">
+          <h3>{label}</h3>
+          {verification?.imageUrl
+            ? <img className="parent-trips__proof" src={verification.imageUrl} alt={label} />
+            : <div className="parent-trips__proof-empty"><ImageIcon size={21} aria-hidden="true" /> No photo available</div>}
+          {coordinatesAvailable && <div className="parent-trips__photo-location">
+            <h4>Photo location</h4>
+            {photoLocation ? <p role="status">{photoLocation}</p> : (
+              <button type="button" className="parent-trips__text-button" onClick={loadPhotoLocation}>Show address</button>
+            )}
+            <a className="parent-trips__text-button" href={`https://www.google.com/maps?q=${Number(lat)},${Number(lng)}`}
+              target="_blank" rel="noreferrer"><MapPin size={15} aria-hidden="true" /> View on map</a>
+          </div>}
+        </section>
+        <button type="button" className="parent-trips__action parent-trips__action--brand" onClick={onDismiss}>Done</button>
       </div>
-
-      <div
-        className="
-          mt-5
-          h-[105px]
-          animate-pulse
-          rounded-[18px]
-          bg-[#FFFDF7]
-        "
-      />
-
-      <div
-        className="
-          mt-4
-          grid
-          grid-cols-2
-          gap-3
-        "
-      >
-        <div
-          className="
-            h-11
-            animate-pulse
-            rounded-xl
-            bg-[#F2ECDD]
-          "
-        />
-
-        <div
-          className="
-            h-11
-            animate-pulse
-            rounded-xl
-            bg-[#FFF1BC]
-          "
-        />
-      </div>
-    </div>
+    </dialog>
   );
 }
-
-/* =========================================================
-   HELPERS
-========================================================= */
 
 function getDriverName(
   trip
@@ -1552,38 +355,6 @@ function getDistance(
     )
     ? text
     : `${text} km`;
-}
-
-/* =========================================================
-   TRUNCATE
-========================================================= */
-
-function truncateAddress(
-  address,
-  maxLength = 60
-) {
-  if (
-    !address
-  ) {
-    return "-";
-  }
-
-  const text =
-    String(
-      address
-    );
-
-  if (
-    text.length <=
-    maxLength
-  ) {
-    return text;
-  }
-
-  return `${text.slice(
-    0,
-    maxLength
-  )}...`;
 }
 
 /* =========================================================
@@ -1734,5 +505,3 @@ function capitalize(
     )
   );
 }
-
-export default Trips;
