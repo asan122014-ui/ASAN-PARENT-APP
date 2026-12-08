@@ -7,7 +7,7 @@
   box-sizing: border-box;
   width: min(calc(100% - 24px), 451px);
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2px;
   padding: 6px;
   border: 1px solid #e9dfce;
@@ -32,7 +32,7 @@
   font-weight: 650;
   line-height: 1.1;
 }
-.parent-bottom-nav__item[aria-current="page"] { color: #171400; font-weight: 800; }
+.parent-bottom-nav__item[aria-current="page"] { background: #ffd400; color: #171400; font-weight: 800; }
 .parent-bottom-nav__icon {
   display: grid;
   place-items: center;
@@ -40,8 +40,10 @@
   height: 27px;
   border-radius: 9px;
 }
-.parent-bottom-nav__item[aria-current="page"] .parent-bottom-nav__icon { background: #ffd400; }
 .parent-bottom-nav .parent-bottom-nav__item:focus-visible { outline: 2px solid #151515; outline-offset: -2px; }
 @media (hover: hover) {
   .parent-bottom-nav__item:not([aria-current]):hover { background: #fff2d4; }
+}
+@media (max-width: 475px) {
+  .parent-bottom-nav { inset-block-end: 0; width: 100%; padding-block-end: calc(6px + var(--asan-inset-bottom, 0px)); border-radius: 0; border-inline: 0; border-block-end: 0; background: #fffdfa; }
 }

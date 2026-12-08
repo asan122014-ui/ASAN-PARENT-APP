@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BriefcaseBusiness, Check, ChevronDown, ChevronRight, Clock3, GraduationCap, MapPin, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, Car, Check, ChevronDown, ChevronRight, Clock3, GraduationCap, MapPin, UserRound } from "lucide-react";
 import { Link } from "react-router-dom";
 import { API } from "../../api/api";
 import MapPicker from "../../components/MapPicker";
+import { calculateCommuteQuote, CommuteQuoteInputError } from "../../utils/commuteFarePreview";
 import { commuteDistance, formatRouteKm, mapLocation, parentHomePoint } from "../../utils/commuteDistance";
 import "./ParentCommuteBooking.css";
 import { scrollAppTo } from "../../layout/appViewport";
@@ -41,6 +42,12 @@ export default function CommuteBooking({ mode }) {
   const [returnTime, setReturnTime] = useState("");
   const [error, setError] = useState("");
   const [reviewing, setReviewing] = useState(false);
+  const [startDate, setStartDate] = useState(indiaToday);
+  const [vehicleType, setVehicleType] = useState("AUTO");
+  const [quoteLoading, setQuoteLoading] = useState(false);
+  const [fare, setFare] = useState(null);
+  const quoteController = useRef(null);
+  useEffect(() => () => quoteController.current?.abort(), []);
   const titleRef = useRef(null);
   const daysRef = useRef(null);
   const childRider = !office && rider === "child";
@@ -110,24 +117,54 @@ export default function CommuteBooking({ mode }) {
     setRider(value);
   }
 
-  function handleReview(event) {
+
+  async function handleReview(event) {
     event.preventDefault();
+    if (quoteController.current) return;
     if (childRider && (childrenState !== "ready" || !selectedChild)) {
       setError("Choose a saved child or switch to Me.");
       return;
     }
-    if (otherRider && !otherName.trim()) { setError("Enter the the rider name."); return; }
+    if (otherRider && !otherName.trim()) { setError("Enter the rider's name."); return; }
     if (!pickup?.point || !destination?.point) { setError("Confirm both locations on the map."); return; }
-    if (routeLoading || !distance) { setError(routeLoading ? "Wait for the road distance to finish calculating." : "Calculate the road distance before reviewing."); return; }
     if (!days.length) {
       setError("Choose at least one day for your ride.");
       daysRef.current?.focus();
       return;
     }
+    const controller = new AbortController();
+    quoteController.current = controller;
+    setQuoteLoading(true);
+    setFare(null);
     setError("");
-    setReviewing(true);
+    try {
+      const input = {
+        mode, period, direction, vehicleType, startDate, days,
+        pickupCoordinates: pickup.point, dropoffCoordinates: destination.point,
+      };
+      let estimate;
+      try {
+        const { data } = await API.post("/bookings/commute-quote", input, { signal: controller.signal, timeout: 16000 });
+        if (data?.success !== true) throw new Error("No fare was returned.");
+        estimate = data.data;
+      } catch (failure) {
+        if (failure?.response?.status !== 404 || !routeEstimate?.distanceMeters || controller.signal.aborted) throw failure;
+        estimate = await calculateCommuteQuote(input, async () => routeEstimate);
+      }
+      if (controller.signal.aborted) return;
+      if (!Number.isFinite(estimate?.quote?.total)) throw new Error("No fare was returned.");
+      setFare(estimate);
+      setReviewing(true);
+    } catch (failure) {
+      if (!controller.signal.aborted) {
+        const status = failure?.response?.status;
+        setError(status === 404 ? "Fares are not available yet. Try again shortly." : failure?.response?.data?.message || (failure instanceof CommuteQuoteInputError ? failure.message : "Couldn't calculate the fare. Try again."));
+      }
+    } finally {
+      if (quoteController.current === controller) quoteController.current = null;
+      if (!controller.signal.aborted) setQuoteLoading(false);
+    }
   }
-
 
   if (mapTarget) {
     const pin = mapTarget === "pickup" ? pickup : destination;
@@ -158,16 +195,30 @@ export default function CommuteBooking({ mode }) {
               <div><dt>{destinationLabel}</dt><dd>{destination.address}</dd></div>
               <div><dt>{office ? "Workdays" : "Class days"}</dt><dd>{DAYS.filter((day) => days.includes(day)).join(", ")}</dd></div>
               <div><dt>Booking period</dt><dd>{period === "weekly" ? "Weekly" : "Monthly"}</dd></div>
-              <div><dt>Distance per ride day</dt><dd>{formatRouteKm(distance.dailyMeters)}{direction === "return" ? " (pickup + return)" : " (one-way)"}</dd></div>
+              <div><dt>Start date</dt><dd>{dateLabel(fare.startDate)}</dd></div>
+              <div><dt>Through</dt><dd>{dateLabel(fare.lastDate)}</dd></div>
+              <div><dt>Ride days</dt><dd>{fare.workingDays}</dd></div>
+              <div><dt>Vehicle</dt><dd>{fare.quote.vehicleType === "VAN" ? "Van" : "Auto"}</dd></div>
+              <div><dt>Distance per ride day</dt><dd>{formatRouteKm(fare.route.dailyDistanceMeters)}{direction === "return" ? " (pickup + return)" : " (one-way)"}</dd></div>
               <div><dt>Trip type</dt><dd>{direction === "return" ? "Return" : "One-way"}</dd></div>
               <div><dt>Pickup time</dt><dd>{formatTime(pickupTime)}</dd></div>
               {direction === "return" && <div><dt>Return time</dt><dd>{formatTime(returnTime)}</dd></div>}
             </dl>
-            <div className="commute-booking__notice"><strong>Pricing isn’t available yet.</strong><span>No booking has been placed.</span></div>
+            <section className="commute-booking__fare" aria-label="Fare breakdown">
+              <h3>Fare estimate</h3>
+              <dl>
+                <div><dt>Fare per kilometre</dt><dd>{money(fare.quote.ratePerKm)} / km</dd></div>
+                <div><dt>Transport charge</dt><dd>{money(fare.quote.distanceCharge)}</dd></div>
+                <div><dt>Platform fee ({Math.round(fare.quote.platformFeeRate * 100)}%)</dt><dd>{money(fare.quote.platformFee)}</dd></div>
+                <div className="commute-booking__fare-total"><dt>{fare.period === "weekly" ? "Weekly" : "Monthly"} total</dt><dd>{money(fare.quote.total)}</dd></div>
+              </dl>
+              <p>Same rates, fee, and rounding as School rides. No booking or charge has been made.</p>
+            </section>
             <button type="button" onClick={() => setReviewing(false)} className="commute-booking__cta">Edit ride details</button>
           </section>
         ) : (
-          <form className="commute-booking__form" onSubmit={handleReview}>
+          <form className="commute-booking__form" onSubmit={handleReview} aria-busy={quoteLoading}>
+            <fieldset className="commute-booking__quote-inputs" disabled={quoteLoading}>
             <fieldset className="commute-booking__group">
               <legend>Who's riding?</legend>
               <div className="commute-booking__choices">
@@ -232,11 +283,21 @@ export default function CommuteBooking({ mode }) {
               <TimeField label="Pickup time" value={pickupTime} onChange={setPickupTime} />
               {direction === "return" && <TimeField label="Return time" value={returnTime} onChange={setReturnTime} />}
             </div>
+            <div className="commute-booking__times">
+              <label className="commute-booking__field"><CalendarDays size={19} aria-hidden="true" />
+                <span><span>Start date</span><input type="date" required min={indiaToday()} value={startDate} onChange={(event) => setStartDate(event.target.value)} /></span>
+              </label>
+              <label className="commute-booking__field"><Car size={19} aria-hidden="true" />
+                <span><span>Vehicle</span><select value={vehicleType} onChange={(event) => setVehicleType(event.target.value)}><option value="AUTO">Auto</option><option value="VAN">Van</option></select></span>
+                <ChevronDown size={16} className="commute-booking__chevron" aria-hidden="true" />
+              </label>
+            </div>
             {error && <p role="alert" className="commute-booking__error">{error}</p>}
             <footer className="commute-booking__footer">
-              <button type="submit" className="commute-booking__cta">Review {planLabel} ride <ArrowRight size={18} aria-hidden="true" /></button>
-              <p>Preview only. Booking and payment are not open yet.</p>
+              <button type="submit" className="commute-booking__cta" disabled={routeLoading}>{quoteLoading ? "Calculating fare..." : "Review " + planLabel + " price"} <ArrowRight size={18} aria-hidden="true" /></button>
+              <p>Fare estimate only. No payment or booking is made.</p>
             </footer>
+            </fieldset>
           </form>
         )}
       </div>
@@ -261,6 +322,10 @@ function TimeField({ label, value, onChange }) {
     <span><span>{label}</span><input type="time" value={value} onChange={(event) => onChange(event.target.value)} required /></span>
   </label>;
 }
+
+const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format;
+const indiaToday = () => new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
+const dateLabel = (value) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(value + "T00:00:00Z"));
 
 function formatTime(value) {
   const [hour, minute] = value.split(":").map(Number);

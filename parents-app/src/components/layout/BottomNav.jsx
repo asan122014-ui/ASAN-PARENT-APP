@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
-import { CircleUserRound, Clock, House, ReceiptText, UsersRound } from "lucide-react";
+import { Car, CircleUserRound, CreditCard, House } from "lucide-react";
 import { isKeyboardVisible } from "./keyboardVisibility.mjs";
 import "./BottomNav.css";
 
 const ITEMS = [
   { key: "home", icon: House, label: "Home" },
-  { key: "trips", icon: Clock, label: "Trips" },
-  { key: "children", icon: UsersRound, label: "Children" },
-  { key: "billing", icon: ReceiptText, label: "Billing" },
+  { key: "trips", icon: Car, label: "Trips" },
+  { key: "billing", icon: CreditCard, label: "Payments" },
   { key: "profile", icon: CircleUserRound, label: "Profile" },
 ];
 
@@ -75,6 +74,7 @@ function useKeyboardVisibility() {
 
 export default function BottomNav({ active, setActive }) {
   const keyboardOpen = useKeyboardVisibility();
+  const activeItem = active === "children" ? "profile" : active;
 
   if (keyboardOpen) return null;
 
@@ -85,10 +85,10 @@ export default function BottomNav({ active, setActive }) {
           key={key}
           type="button"
           className="parent-bottom-nav__item"
-          aria-current={active === key ? "page" : undefined}
+          aria-current={activeItem === key ? "page" : undefined}
           onClick={() => setActive?.(key)}
         >
-          <span className="parent-bottom-nav__icon" aria-hidden="true"><Icon size={20} strokeWidth={active === key ? 2.3 : 1.85} /></span>
+          <span className="parent-bottom-nav__icon" aria-hidden="true"><Icon size={20} strokeWidth={activeItem === key ? 2.3 : 1.85} /></span>
           <span>{label}</span>
         </button>
       ))}
