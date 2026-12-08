@@ -295,34 +295,47 @@ export default function CommuteBooking({ mode }) {
           </section>
         ) : reviewing ? (
           <section className="commute-booking__review">
-            <p className="commute-booking__flag">{office ? "Office ride" : "Tuition ride"}</p>
-            <h2>Your {planLabel} ride</h2>
-            <dl>
-              <div><dt>Rider</dt><dd>{newChild ? childName.trim() : childRider ? selectedChild?.name : otherRider ? otherName.trim() : "You"}</dd></div>
-              {otherRider && <div><dt>Rider phone</dt><dd>{normalizeRiderPhone(otherPhone)}</dd></div>}
-              <div><dt>Pickup</dt><dd>{pickup.address}</dd></div>
-              <div><dt>{destinationLabel}</dt><dd>{destination.address}</dd></div>
-              <div><dt>{office ? "Workdays" : "Class days"}</dt><dd>{DAYS.filter((day) => days.includes(day)).join(", ")}</dd></div>
-              <div><dt>Booking period</dt><dd>{period === "weekly" ? "Weekly" : "Monthly"}</dd></div>
-              <div><dt>Start date</dt><dd>{dateLabel(fare.startDate)}</dd></div>
-              <div><dt>Through</dt><dd>{dateLabel(fare.lastDate)}</dd></div>
-              <div><dt>Ride days</dt><dd>{fare.workingDays}</dd></div>
-              <div><dt>Vehicle</dt><dd>{fare.quote.vehicleType === "VAN" ? "Van" : "Auto"}</dd></div>
-              <div><dt>Distance per ride day</dt><dd>{formatRouteKm(fare.route.dailyDistanceMeters)}{direction === "return" ? " (pickup + return)" : " (one-way)"}</dd></div>
-              <div><dt>Trip type</dt><dd>{direction === "return" ? "Return" : "One-way"}</dd></div>
-              <div><dt>Pickup time</dt><dd>{timeLabel(pickupTime)}</dd></div>
-              {direction === "return" && <div><dt>Return time</dt><dd>{timeLabel(returnTime)}</dd></div>}
-            </dl>
-            <section className="commute-booking__fare" aria-label="Fare breakdown">
-              <h3>Fare estimate</h3>
+            {office ? (
+            <>
+              <p className="commute-booking__flag">Office ride</p>
+              <section className="commute-booking__fare commute-booking__fare--summary" aria-labelledby="office-fare-title">
+                <h2 id="office-fare-title">Estimated {planLabel} total</h2>
+                <p className="commute-booking__total-amount">{money(fare.quote.total)}</p>
+                <p className="commute-booking__duration">
+                  <span>Booking duration</span>
+                  <strong><time dateTime={fare.startDate}>{dateLabel(fare.startDate)}</time> to <time dateTime={fare.lastDate}>{dateLabel(fare.lastDate)}</time></strong>
+                </p>
+              </section>
+            </>
+            ) : <>
+              <p className="commute-booking__flag">Tuition ride</p>
+              <h2>Your {planLabel} ride</h2>
               <dl>
-                <div><dt>Fare per kilometre</dt><dd>{money(fare.quote.ratePerKm)} / km</dd></div>
-                <div><dt>Transport charge</dt><dd>{money(fare.quote.distanceCharge)}</dd></div>
-                <div><dt>Platform fee ({Math.round(fare.quote.platformFeeRate * 100)}%)</dt><dd>{money(fare.quote.platformFee)}</dd></div>
-                <div className="commute-booking__fare-total"><dt>{fare.period === "weekly" ? "Weekly" : "Monthly"} total</dt><dd>{money(fare.quote.total)}</dd></div>
+                <div><dt>Rider</dt><dd>{newChild ? childName.trim() : selectedChild?.name}</dd></div>
+                <div><dt>Pickup</dt><dd>{pickup.address}</dd></div>
+                <div><dt>{destinationLabel}</dt><dd>{destination.address}</dd></div>
+                <div><dt>Class days</dt><dd>{DAYS.filter((day) => days.includes(day)).join(", ")}</dd></div>
+                <div><dt>Booking period</dt><dd>{period === "weekly" ? "Weekly" : "Monthly"}</dd></div>
+                <div><dt>Start date</dt><dd>{dateLabel(fare.startDate)}</dd></div>
+                <div><dt>Through</dt><dd>{dateLabel(fare.lastDate)}</dd></div>
+                <div><dt>Ride days</dt><dd>{fare.workingDays}</dd></div>
+                <div><dt>Vehicle</dt><dd>{fare.quote.vehicleType === "VAN" ? "Van" : "Auto"}</dd></div>
+                <div><dt>Distance per ride day</dt><dd>{formatRouteKm(fare.route.dailyDistanceMeters)}{direction === "return" ? " (pickup + return)" : " (one-way)"}</dd></div>
+                <div><dt>Trip type</dt><dd>{direction === "return" ? "Return" : "One-way"}</dd></div>
+                <div><dt>Pickup time</dt><dd>{timeLabel(pickupTime)}</dd></div>
+                {direction === "return" && <div><dt>Return time</dt><dd>{timeLabel(returnTime)}</dd></div>}
               </dl>
-              <p>Same fare rules as School rides. Sending a request doesn’t charge you or confirm a driver.</p>
-            </section>
+              <section className="commute-booking__fare" aria-label="Fare breakdown">
+                <h3>Fare estimate</h3>
+                <dl>
+                  <div><dt>Fare per kilometre</dt><dd>{money(fare.quote.ratePerKm)} / km</dd></div>
+                  <div><dt>Transport charge</dt><dd>{money(fare.quote.distanceCharge)}</dd></div>
+                  <div><dt>Platform fee ({Math.round(fare.quote.platformFeeRate * 100)}%)</dt><dd>{money(fare.quote.platformFee)}</dd></div>
+                  <div className="commute-booking__fare-total"><dt>{fare.period === "weekly" ? "Weekly" : "Monthly"} total</dt><dd>{money(fare.quote.total)}</dd></div>
+                </dl>
+                <p>Same fare rules as School rides. Sending a request doesn’t charge you or confirm a driver.</p>
+              </section>
+            </>}
             {requestAvailability === "ready" ? (
               <button type="button" onClick={sendRideRequest} disabled={requestBusy} className="commute-booking__cta">{requestBusy ? "Sending request…" : "Book ride"} <ArrowRight size={18} aria-hidden="true" /></button>
             ) : <p role="status" className="commute-booking__notice">{requestAvailability === "loading" ? "Checking driver request availability…" : "Driver requests aren’t available right now. You can still review the fare."}</p>}
