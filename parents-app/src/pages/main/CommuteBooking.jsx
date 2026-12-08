@@ -58,7 +58,7 @@ export default function CommuteBooking({ mode }) {
   useEffect(() => () => quoteController.current?.abort(), []);
   const titleRef = useRef(null);
   const daysRef = useRef(null);
-  const childRider = !office && rider === "child";
+  const childRider = !office;
   const newChild = childRider && childId === "new-child";
   useEffect(() => () => requestController.current?.abort(), []);
   useEffect(() => {
@@ -143,7 +143,7 @@ export default function CommuteBooking({ mode }) {
     event.preventDefault();
     if (quoteController.current) return;
     if (childRider && !newChild && (childrenState !== "ready" || !selectedChild)) {
-      setError("Choose a saved child or switch to Me.");
+      setError("Choose a saved child or add a new child.");
       return;
     }
     if (newChild && (!childName.trim() || !Number.isInteger(Number(childAge)) || Number(childAge) < 1 || Number(childAge) > 17)) {
@@ -200,7 +200,7 @@ export default function CommuteBooking({ mode }) {
     try {
       const { data } = await API.post("/bookings/commute-request", {
         mode, period, direction, vehicleType, startDate, days,
-        rider: newChild ? "new-child" : rider,
+        rider: newChild ? "new-child" : childRider ? "child" : rider,
         childId: childRider && !newChild ? childId : undefined,
         riderName: newChild ? childName.trim() : otherRider ? otherName.trim() : undefined,
         riderAge: newChild ? Number(childAge) : undefined,
@@ -297,14 +297,14 @@ export default function CommuteBooking({ mode }) {
         ) : (
           <form className="commute-booking__form" onSubmit={handleReview} aria-busy={quoteLoading}>
             <fieldset className="commute-booking__quote-inputs" disabled={quoteLoading}>
-            <fieldset className="commute-booking__group">
+            {office && <fieldset className="commute-booking__group">
               <legend>Who's riding?</legend>
               <div className="commute-booking__choices">
-                {(office ? [["me", "You"], ["other", "For others"]] : [["me", "Me"], ["child", "My child"]]).map(([value, label]) => (
+                {[["me", "You"], ["other", "For others"]].map(([value, label]) => (
                   <Toggle key={value} active={rider === value} onClick={() => chooseRider(value)}>{label}</Toggle>
                 ))}
               </div>
-            </fieldset>
+            </fieldset>}
             {otherRider && <label className="commute-booking__field">
               <UserRound size={22} aria-hidden="true" /><span><span>Rider name</span>
                 <input required maxLength={100} value={otherName} onChange={(event) => setOtherName(event.target.value)} placeholder="Enter rider name" />
