@@ -44,10 +44,8 @@ export default function CommuteBooking({ mode }) {
   const [routeRefresh, setRouteRefresh] = useState(0);
   const [days, setDays] = useState(() => office ? DAYS.slice(0, 5) : []);
   const [direction, setDirection] = useState("return");
-  const [pickupTime, setPickupTime] = useState("");
-  const [returnTime, setReturnTime] = useState("");
-  const [tuitionPickup, setTuitionPickup] = useState({ hour: "", minute: "", period: "AM" });
-  const [tuitionReturn, setTuitionReturn] = useState({ hour: "", minute: "", period: "PM" });
+  const [pickupTime, setPickupTime] = useState({ hour: "", minute: "", period: "AM" });
+  const [returnTime, setReturnTime] = useState({ hour: "", minute: "", period: "PM" });
   const [error, setError] = useState("");
   const [reviewing, setReviewing] = useState(false);
   const [startDate, setStartDate] = useState(indiaToday);
@@ -206,8 +204,8 @@ export default function CommuteBooking({ mode }) {
         riderAge: newChild ? Number(childAge) : undefined,
         pickup: pickup.address, destination: destination.address,
         pickupCoordinates: pickup.point, dropoffCoordinates: destination.point,
-        pickupTime: office ? pickupTime : time24(tuitionPickup),
-        returnTime: direction === "return" ? (office ? returnTime : time24(tuitionReturn)) : null,
+        pickupTime: time24(pickupTime),
+        returnTime: direction === "return" ? time24(returnTime) : null,
         reviewedTotalPaise: Math.round(fare.quote.total * 100),
       }, { signal: controller.signal, timeout: 25000 });
       if (!data?.success || !data.data?.requestId || !["Pending", "Assigned", "Rejected", "Cancelled"].includes(data.data.status)) {
@@ -275,8 +273,8 @@ export default function CommuteBooking({ mode }) {
               <div><dt>Vehicle</dt><dd>{fare.quote.vehicleType === "VAN" ? "Van" : "Auto"}</dd></div>
               <div><dt>Distance per ride day</dt><dd>{formatRouteKm(fare.route.dailyDistanceMeters)}{direction === "return" ? " (pickup + return)" : " (one-way)"}</dd></div>
               <div><dt>Trip type</dt><dd>{direction === "return" ? "Return" : "One-way"}</dd></div>
-              <div><dt>Pickup time</dt><dd>{office ? formatTime(pickupTime) : tuitionTimeLabel(tuitionPickup)}</dd></div>
-              {direction === "return" && <div><dt>Return time</dt><dd>{office ? formatTime(returnTime) : tuitionTimeLabel(tuitionReturn)}</dd></div>}
+              <div><dt>Pickup time</dt><dd>{timeLabel(pickupTime)}</dd></div>
+              {direction === "return" && <div><dt>Return time</dt><dd>{timeLabel(returnTime)}</dd></div>}
             </dl>
             <section className="commute-booking__fare" aria-label="Fare breakdown">
               <h3>Fare estimate</h3>
@@ -354,8 +352,8 @@ export default function CommuteBooking({ mode }) {
               </> : null}
             </div>}
             <div className="commute-booking__times">
-              {office ? <TimeField label="Pickup time" value={pickupTime} onChange={setPickupTime} /> : <TuitionTimeField label="Pickup time" value={tuitionPickup} onChange={setTuitionPickup} />}
-              {direction === "return" && (office ? <TimeField label="Return time" value={returnTime} onChange={setReturnTime} /> : <TuitionTimeField label="Return time" value={tuitionReturn} onChange={setTuitionReturn} />)}
+              <RideTimeField label="Pickup time" value={pickupTime} onChange={setPickupTime} />
+              {direction === "return" && <RideTimeField label="Return time" value={returnTime} onChange={setReturnTime} />}
             </div>
             <div className="commute-booking__times">
               <label className="commute-booking__field"><CalendarDays size={19} aria-hidden="true" />
@@ -411,23 +409,17 @@ function MapField({ label, icon: Icon, pin, onSelect }) {
   </button>;
 }
 
-function TimeField({ label, value, onChange }) {
-  return <label className="commute-booking__field commute-booking__time">
-    <Clock3 size={19} aria-hidden="true" />
-    <span><span>{label}</span><input type="time" value={value} onChange={(event) => onChange(event.target.value)} required /></span>
-  </label>;
-}
 
 const HOURS = Array.from({ length: 12 }, (_, index) => String(index + 1));
 const MINUTES = Array.from({ length: 60 }, (_, index) => String(index).padStart(2, "0"));
 
-function TuitionTimeField({ label, value, onChange }) {
+function RideTimeField({ label, value, onChange }) {
   function update(key, next) {
     onChange((previous) => ({ ...previous, [key]: next }));
   }
 
   return (
-    <div className="commute-booking__field commute-booking__time commute-booking__tuition-time" role="group" aria-label={label}>
+    <div className="commute-booking__field commute-booking__time" role="group" aria-label={label}>
       <Clock3 size={19} aria-hidden="true" />
       <span>
         <span>{label}</span>
@@ -455,7 +447,7 @@ function time24({ hour, minute, period }) {
   return String(Number(hour) % 12 + (period === "PM" ? 12 : 0)).padStart(2, "0") + ":" + minute;
 }
 
-function tuitionTimeLabel({ hour, minute, period }) {
+function timeLabel({ hour, minute, period }) {
   return hour + ":" + minute + " " + period;
 }
 
@@ -463,9 +455,3 @@ function tuitionTimeLabel({ hour, minute, period }) {
 const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format;
 const indiaToday = () => new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);
 const dateLabel = (value) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(value + "T00:00:00Z"));
-
-function formatTime(value) {
-  const [hour, minute] = value.split(":").map(Number);
-  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return "";
-  return (hour % 12 || 12) + ":" + String(minute).padStart(2, "0") + (hour < 12 ? " AM" : " PM");
-}
