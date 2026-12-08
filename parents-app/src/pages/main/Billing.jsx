@@ -42,7 +42,6 @@ const Billing = () => {
     useState([]);
 
   const [paidBookings, setPaidBookings] = useState([]);
-  const [pendingBookings, setPendingBookings] = useState([]);
   const [paidLocationChanges, setPaidLocationChanges] = useState([]);
 
   const [loading, setLoading] = useState(true);
@@ -85,7 +84,6 @@ const Billing = () => {
     if (!parent?._id) {
       setInvoices([]);
       setPaidBookings([]);
-      setPendingBookings([]);
       setPaidLocationChanges([]);
       setError("Parent details not found.");
       setLoading(false);
@@ -110,9 +108,6 @@ const Billing = () => {
       setPaidBookings(rows.filter((booking) =>
         booking.paymentId?.status === "PAID" || Boolean(booking.couponAppliedAt)
       ));
-      setPendingBookings(rows.filter((booking) =>
-        booking.status === "awaiting_payment" && booking.paymentId?.status !== "PAID"
-      ));
     });
 
     const locationsTask = isInstitute ? Promise.resolve() : loadSection("location change payments", async () => {
@@ -130,7 +125,6 @@ const Billing = () => {
 
     if (isInstitute) {
       setPaidBookings([]);
-      setPendingBookings([]);
       setPaidLocationChanges([]);
     }
 
@@ -385,13 +379,13 @@ const Billing = () => {
 
           <section className="parent-billing__section" aria-labelledby="billing-summary-title">
             <h2 id="billing-summary-title">Billing Summary</h2>
-            {error && statusCounts.All === 0 && pendingBookings.length === 0 ? (
-              <p className="parent-billing__note">Billing totals are unavailable.</p>
+            {error && statusCounts.All === 0 ? (
+              <p className="parent-billing__note">Paid total is unavailable.</p>
             ) : (
               <>
-                {error && <p className="parent-billing__note">Totals reflect the records available right now.</p>}
+                {error && <p className="parent-billing__note">The paid total reflects the records available right now.</p>}
                 <SummaryCard invoices={normalizedInvoices} paidBookings={paidBookings}
-                  paidLocationChanges={paidLocationChanges} pendingBookings={pendingBookings} />
+                  paidLocationChanges={paidLocationChanges} />
               </>
             )}
           </section>
@@ -445,7 +439,6 @@ const Billing = () => {
                         <div className="min-w-0">
                           <p className="text-[8px] font-extrabold uppercase tracking-[1.2px] text-green-700">{booking.couponAppliedAt ? "Coupon applied ·" : "Payment confirmed ·"} {paidAt ? new Date(paidAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Date unavailable"}</p>
                           <p className="parent-billing__record-name mt-1 font-extrabold text-black">{childNames || "Monthly ride service"}</p>
-                          <p className="parent-billing__record-info mt-1 text-zinc-600">{booking.route?.pickup || "Home"} → {booking.route?.dropoff || child.school || "School"}</p>
                         </div>
                         <div className="shrink-0 text-right">
                           <p className="text-[14px] font-extrabold text-black">₹{Number(booking.couponAppliedAt ? 0 : booking.paymentId?.amount ?? booking.quote?.totalMonthly ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
@@ -470,7 +463,6 @@ const Billing = () => {
                         <div className="min-w-0">
                           <p className="text-[8px] font-extrabold uppercase tracking-[1.2px] text-green-700">Location change paid · {paidAt ? new Date(paidAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Date unavailable"}</p>
                           <p className="parent-billing__record-name mt-1 font-extrabold text-black">{change.childName || "Child"} · {change.locationType === "both" ? "Home and school" : change.locationType === "home" ? "Home pickup" : "School drop-off"}</p>
-                          <p className="parent-billing__record-info mt-1 text-zinc-600">{change.proposedAddress || "Updated route"}</p>
                           <p className="mt-1 text-[8px] text-zinc-500">Route: {Number(change.oldDistanceKm || 0).toFixed(2)} km → {Number(change.newDistanceKm || 0).toFixed(2)} km</p>
                         </div>
                         <div className="shrink-0 text-right">
