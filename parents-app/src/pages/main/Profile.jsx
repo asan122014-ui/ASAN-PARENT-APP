@@ -14,7 +14,6 @@ import {
   useJsApiLoader,
 } from "@react-google-maps/api";
 
-import BottomNav from "../../components/layout/BottomNav";
 
 import {
   Bell,
@@ -50,6 +49,8 @@ import {
   updateParentProfile,
   logoutParent,
 } from "../../api/parentApi";
+import BrandLogo from "../../components/BrandLogo";
+import "./ParentProfile.css";
 
 /* =========================================================
    GOOGLE MAPS
@@ -1887,383 +1888,97 @@ function Profile({
   ======================================================= */
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#F8F8F6] pb-28">
-
-      {/* BACKGROUND */}
-
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-
-        <div className="absolute -right-[130px] -top-[110px] h-[310px] w-[310px] rounded-full bg-[#FFF0B5] opacity-70" />
-
-        <div className="absolute -left-[140px] top-[560px] h-[290px] w-[290px] rounded-full bg-[#FFF5D8]" />
-
-      </div>
-
-      {/* APP */}
-
-      <div className="relative z-10 mx-auto w-full max-w-[475px]">
-
-        {/* HEADER */}
-
-        <header className="px-5 pb-5 pt-7">
-
-          <div className="mb-2 flex items-center gap-2">
-
-            <Settings
-              size={13}
-              className="text-[#C58A00]"
-            />
-
-            <span className="text-[9px] font-extrabold uppercase tracking-[1.7px] text-[#B77D00]">
-              Account
-            </span>
-
-            <div className="h-[3px] w-7 rounded-full bg-[#FFB400]" />
-
+    <div className="parent-profile">
+      <div className="parent-profile__shell app-screen-width">
+        <header className="parent-profile__header">
+          <BrandLogo className="parent-profile__logo" />
+          <div className="parent-profile__heading">
+            <div><h1>Profile &amp; Settings</h1><p>Manage your account, preferences and privacy.</p></div>
+            <span className="parent-profile__heading-icon" aria-hidden="true"><Settings size={22} /></span>
           </div>
-
-          <h1 className="text-[28px] font-extrabold tracking-[-0.7px] text-black">
-            Profile & Settings
-          </h1>
-
-          <p className="mt-1.5 text-[11px] leading-5 text-zinc-500">
-            Manage your account, preferences and privacy.
-          </p>
-
         </header>
 
-        {/* PROFILE CARD */}
+        <section className="parent-profile__identity" aria-label="Parent account" aria-busy={loadingProfile}>
+          {loadingProfile ? <ProfileSkeleton /> : (
+            <>
+              <div className="parent-profile__identity-row">
+                <span className="parent-profile__avatar" aria-hidden="true">
+                  {user?.profilePhoto ? <img src={user.profilePhoto} alt="" /> : <User size={25} />}
+                </span>
+                <div><h2>{user?.name || "Parent"}</h2><p>Parent account</p></div>
+              </div>
+              <dl className="parent-profile__contacts">
+                <div><Mail size={16} aria-hidden="true" /><dt>Email</dt><dd>{user?.email || "Not added"}</dd></div>
+                <div><Phone size={16} aria-hidden="true" /><dt>Phone</dt><dd>{formatPhone(user?.phone)}</dd></div>
+              </dl>
+              <div className={`parent-profile__drivers${driverLinked ? " parent-profile__drivers--linked" : ""}`}>
+                <span className="parent-profile__icon" aria-hidden="true">
+                  {driverLinked ? <CheckCircle2 size={18} /> : <Link2 size={18} />}
+                </span>
+                <div>
+                  <p>Saved driver ASAN IDs</p>
+                  <strong>{savedDriverIds.length ? `${savedDriverIds.length} ${savedDriverIds.length === 1 ? "driver" : "drivers"} saved` : "No drivers saved yet"}</strong>
+                  {savedDriverIds.length > 0 && (
+                    <ul className="parent-profile__driver-ids" aria-label="Saved driver IDs">
+                      {savedDriverIds.map((id) => <li key={id}>{id}</li>)}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+        </section>
 
-        <div className="px-4">
-
-          <div className="overflow-hidden rounded-[26px] border border-[#EEDB98] bg-white shadow-[0_12px_32px_rgba(78,60,11,0.07)]">
-
-            <div className="h-[5px] bg-[#FFB400]" />
-
-            <div className="p-5">
-
-              {loadingProfile ? (
-                <ProfileSkeleton />
-              ) : (
-                <>
-                  <div className="flex items-center gap-3">
-
-                    <div className="relative shrink-0">
-
-                      <div className="flex h-[64px] w-[64px] items-center justify-center rounded-[20px] border-2 border-[#FFB400] bg-white p-[3px]">
-
-                        {user?.profilePhoto ? (
-                          <img
-                            src={
-                              user.profilePhoto
-                            }
-                            alt={
-                              user?.name ||
-                              "Parent"
-                            }
-                            className="h-full w-full rounded-[15px] object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center rounded-[15px] bg-[#FFF0B8] text-black">
-
-                            <User
-                              size={29}
-                              strokeWidth={
-                                1.7
-                              }
-                            />
-
-                          </div>
-                        )}
-
-                      </div>
-
-                      <div className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-white">
-
-                        <span className="h-[14px] w-[14px] rounded-full border-2 border-white bg-green-500" />
-
-                      </div>
-
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-
-                      <h2 className="truncate text-[21px] font-extrabold text-black">
-                        {user?.name ||
-                          "Parent"}
-                      </h2>
-
-                      <p className="mt-1 text-[9px] font-medium text-zinc-400">
-                        Parent account
-                      </p>
-
-                    </div>
-
-                  </div>
-
-                  {/* EMAIL + PHONE */}
-
-                  <div className="mt-4 grid grid-cols-2 gap-2">
-
-                    <div className="flex min-w-0 items-center gap-2 rounded-[13px] border border-[#EEE3C3] bg-[#FFFDF7] px-3 py-2.5">
-
-                      <Mail
-                        size={14}
-                        className="shrink-0 text-[#C88D00]"
-                      />
-
-                      <span className="min-w-0 truncate text-[9px] text-zinc-500">
-                        {user?.email ||
-                          "Email not added"}
-                      </span>
-
-                    </div>
-
-                    <div className="flex min-w-0 items-center gap-2 rounded-[13px] border border-[#EEE3C3] bg-[#FFFDF7] px-3 py-2.5">
-
-                      <Phone
-                        size={14}
-                        className="shrink-0 text-[#C88D00]"
-                      />
-
-                      <span className="min-w-0 truncate text-[9px] text-zinc-500">
-                        {formatPhone(
-                          user?.phone
-                        )}
-                      </span>
-
-                    </div>
-
-                  </div>
-
-                  {/* DRIVER STATUS */}
-
-                  <div className={`mt-4 rounded-[17px] border px-4 py-3 ${driverLinked ? "border-green-100 bg-green-50" : "border-[#EFD994] bg-[#FFF9EA]"}`}>
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] ${driverLinked ? "bg-green-100 text-green-600" : "bg-[#FFF0B6] text-black"}`}>
-                          {driverLinked ? <CheckCircle2 size={19}/> : <Link2 size={19}/>}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-[9px] text-zinc-400">Saved driver ASAN IDs</p>
-                          <p className="mt-[2px] text-[12px] font-bold text-black">{savedDriverIds.length ? `${savedDriverIds.length} ${savedDriverIds.length === 1 ? "driver" : "drivers"} saved` : "No drivers saved yet"}</p>
-                        </div>
-                      </div>
-                    </div>
-                    {savedDriverIds.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{savedDriverIds.map((id) => <span key={id} className="inline-flex items-center rounded-full border border-green-100 bg-white px-3 py-1 text-[9px] font-bold text-zinc-700">{id}</span>)}</div>}
-                  </div>
-                </>
-              )}
-
-            </div>
-
-          </div>
-
-        </div>
-
-        {/* MANAGE PROFILE */}
-
-        <div className="mt-7 px-4">
-
-          <SectionHeader
-            title="Manage your profile"
-          />
-
+        <section className="parent-profile__group" aria-labelledby="profile-settings-title">
+          <h2 id="profile-settings-title">Manage your profile</h2>
           <OptionCard>
-
-            <SettingItem
-              icon={
-                <User
-                  size={21}
-                />
-              }
-              title="Personal Information"
-              subtitle="View and edit your account details"
-              onClick={() =>
-                setShowPersonalInfo(
-                  true
-                )
-              }
-            />
-
-            <Divider />
-
-            <SettingItem
-              icon={
-                <Bell
-                  size={21}
-                />
-              }
-              title="Notifications"
-              subtitle="View ride and safety updates"
-              onClick={
-                goToNotifications
-              }
-            />
-
-            <Divider />
-
-            <SettingItem
-              icon={
-                <ShieldCheck
-                  size={21}
-                />
-              }
-              title="Privacy"
-              subtitle="Manage privacy and your data"
-              onClick={() =>
-                setTab?.(
-                  "privacy"
-                )
-              }
-            />
-
+            <SettingItem icon={<User size={18} />} title="Personal Information"
+              subtitle="View and edit your account details" onClick={() => setShowPersonalInfo(true)} />
+            <SettingItem icon={<Bell size={18} />} title="Notifications"
+              subtitle="View ride and safety updates" onClick={goToNotifications} />
+            <SettingItem icon={<ShieldCheck size={18} />} title="Privacy"
+              subtitle="Manage privacy and your data" onClick={() => setTab?.("privacy")} />
           </OptionCard>
-
-        </div>
-
-        {/* SUPPORT */}
-
-        <div className="mt-7 px-4">
-
-          <SectionHeader
-            title="Help & Support"
-          />
-
+        </section>
+        <section className="parent-profile__group" aria-labelledby="profile-help-title">
+          <h2 id="profile-help-title">Support</h2>
           <OptionCard>
-
-            <SettingItem
-              icon={
-                <Headphones
-                  size={21}
-                />
-              }
-              title="Help & Support"
-              subtitle="Get help or contact support"
-              onClick={() =>
-                setTab?.(
-                  "support"
-                )
-              }
-            />
-
+            <SettingItem icon={<Headphones size={18} />} title="Help & Support"
+              subtitle="Get help or contact support" onClick={() => setTab?.("support")} />
           </OptionCard>
-
-        </div>
-
-        {/* ACCOUNT ACTIONS */}
-
-        <div className="mt-7 px-4">
-
-          <SectionHeader
-            title="Account Actions"
-          />
-
+        </section>
+        <section className="parent-profile__group" aria-labelledby="profile-actions-title">
+          <h2 id="profile-actions-title">Account actions</h2>
           <OptionCard>
-
-            <SettingItem
-              icon={
-                <LogOut
-                  size={21}
-                />
-              }
-              title="Logout"
-              subtitle="Sign out of your account"
-              onClick={() =>
-                setShowLogoutPopup(
-                  true
-                )
-              }
-            />
-
-            <Divider />
-
-            <SettingItem
-              icon={
-                <Trash2
-                  size={21}
-                />
-              }
-              title="Delete Account"
-              subtitle="Permanently delete your account"
-              danger
-              onClick={() =>
-                setShowDeletePopup(
-                  true
-                )
-              }
-            />
-
+            <SettingItem icon={<LogOut size={18} />} title="Sign out"
+              subtitle="End this session" onClick={() => setShowLogoutPopup(true)} />
+            <SettingItem icon={<Trash2 size={18} />} title="Delete Account"
+              subtitle="Permanently delete your account" danger onClick={() => setShowDeletePopup(true)} />
           </OptionCard>
-
-        </div>
-
-        <div className="h-8" />
-
+        </section>
       </div>
-
       {/* ===================================================
           PERSONAL INFORMATION
       =================================================== */}
 
       {showPersonalInfo && (
-        <div className="fixed inset-0 z-[9999] overflow-y-auto bg-[#FFFEFB]">
-
-          <div className="relative mx-auto min-h-screen w-full max-w-[475px] bg-[#FFFEFB] pb-8">
-
-            {/* HEADER */}
-
-            <div className="relative overflow-hidden border-b border-[#F0E0AD] bg-[#FFF8DF] px-5 pb-6 pt-7">
-
-              <div className="pointer-events-none absolute -right-[45px] -top-[55px] h-[145px] w-[145px] rounded-full bg-[#FFE28A] opacity-55" />
-
-              <div className="relative z-10 flex items-start justify-between gap-3">
-
-                <div className="min-w-0 flex-1">
-
-                  <p className="text-[9px] font-extrabold uppercase tracking-[1.5px] text-[#B77D00]">
-                    Account Details
-                  </p>
-
-                  <h2 className="mt-1 text-[23px] font-extrabold leading-tight tracking-[-0.4px] text-black">
-                    Personal Information
-                  </h2>
-
-                  <p className="mt-2 text-[10px] leading-4 text-zinc-500">
-                    Update your editable profile information.
-                  </p>
-
-                </div>
-
-                <button
-                  type="button"
-                  disabled={
-                    saving ||
-                    sendingOtp ||
-                    verifyingOtp
-                  }
-                  onClick={
-                    closePersonalInfo
-                  }
-                  className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-[14px] border border-[#E8D48D] bg-white text-black shadow-[0_5px_14px_rgba(94,70,14,0.05)] disabled:opacity-50"
-                >
-
-                  <X
-                    size={19}
-                  />
-
-                </button>
-
-              </div>
-
-            </div>
-
+        <div className="parent-profile__panel fixed inset-0 z-[9999] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="parent-profile-details-title">
+          <div className="parent-profile__panel-shell app-screen-width">
+            <header className="parent-profile__panel-header">
+              <div><h2 id="parent-profile-details-title">Personal Information</h2><p>Update your contact details and home address.</p></div>
+              <button type="button" className="parent-profile__close"
+                disabled={saving || sendingOtp || verifyingOtp}
+                onClick={closePersonalInfo} aria-label="Close personal information">
+                <X size={19} aria-hidden="true" />
+              </button>
+            </header>
             {/* FORM */}
 
-            <div className="px-5 pb-8 pt-6">
+            <div className="parent-profile__form">
 
               <FormField
                 label="Full Name"
+                fieldId="parent-profile-name"
                 icon={
                   <User
                     size={18}
@@ -2272,6 +1987,8 @@ function Profile({
               >
 
                 <input
+                  id="parent-profile-name"
+                  autoComplete="name"
                   type="text"
                   value={
                     user?.name ||
@@ -2294,6 +2011,7 @@ function Profile({
 
               <FormField
                 label="Email Address"
+                fieldId="parent-profile-email"
                 icon={
                   <Mail
                     size={18}
@@ -2303,6 +2021,9 @@ function Profile({
               >
 
                 <input
+                  id="parent-profile-email"
+                  aria-describedby="parent-profile-email-hint"
+                  autoComplete="email"
                   type="email"
                   value={
                     user?.email ||
@@ -2325,6 +2046,7 @@ function Profile({
 
               <FormField
                 label="Verified Phone Number"
+                fieldId="parent-profile-phone"
                 icon={
                   <Phone
                     size={18}
@@ -2334,6 +2056,8 @@ function Profile({
               >
 
                 <input
+                  id="parent-profile-phone"
+                  aria-describedby="parent-profile-phone-hint"
                   type="text"
                   value={
                     formatPhone(
@@ -2409,7 +2133,7 @@ function Profile({
                     : "Add a driver ASAN ID from your profile card to use it for bookings."
                 }
               >
-                <div className="profile-input min-h-[52px] bg-[#F8F7F3] text-zinc-600">
+                <div className="profile-input parent-profile__readonly">
                   {savedDriverIds.length ? savedDriverIds.join(", ") : "No driver ASAN IDs saved"}
                 </div>
               </FormField>
@@ -2423,7 +2147,7 @@ function Profile({
                 onClick={
                   handleSave
                 }
-                className="mt-2 flex h-[54px] w-full items-center justify-center gap-2 rounded-[16px] bg-[#FFB400] text-[13px] font-extrabold text-black shadow-[0_8px_20px_rgba(255,180,0,0.18)] transition hover:bg-[#F5AA00] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                className="parent-profile__save mt-2 flex h-[54px] w-full items-center justify-center gap-2 rounded-[16px] bg-[#FFB400] text-[13px] font-extrabold text-black shadow-[0_8px_20px_rgba(255,180,0,0.18)] transition hover:bg-[#F5AA00] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
               >
 
                 {saving ||
@@ -2460,7 +2184,7 @@ function Profile({
       {showMapPicker && (
         <div className="fixed inset-0 z-[10050] bg-[#FFFEFB]">
 
-          <div className="mx-auto flex h-[100dvh] w-full max-w-[475px] flex-col bg-[#FFFEFB]">
+          <div className="mx-auto flex h-[100dvh] w-full app-screen-width max-w-[475px] flex-col bg-[#FFFEFB]">
 
             {/* MAP HEADER */}
 
@@ -2987,51 +2711,6 @@ function Profile({
         />
       )}
 
-      {/* CSS */}
-
-      <style>{`
-        .profile-input {
-          width: 100%;
-          height: 52px;
-          padding-left: 46px;
-          padding-right: 14px;
-          border: 1.5px solid #E8E2D5;
-          border-radius: 14px;
-          outline: none;
-          font-size: 13px;
-          font-weight: 500;
-          color: #111111;
-          background: #FFFFFF;
-          transition: 0.2s ease;
-        }
-
-        .profile-input:focus {
-          border-color: #FFB400;
-          box-shadow: 0 0 0 3px rgba(255, 180, 0, 0.11);
-        }
-
-        .profile-input::placeholder {
-          color: #A1A1AA;
-        }
-
-        .profile-input:disabled {
-          border-color: #EAE7DF;
-        }
-      `}</style>
-
-      {/* BOTTOM NAV */}
-
-      {!showPersonalInfo &&
-        !showMapPicker &&
-        !showEmailOtp && (
-          <BottomNav
-            active="profile"
-            setActive={
-              setTab
-            }
-          />
-        )}
-
     </div>
   );
 }
@@ -3086,150 +2765,18 @@ function MapStatus({
    OPTION CARD
 ========================================================= */
 
-function OptionCard({
-  children,
-}) {
-  return (
-    <div className="overflow-hidden rounded-[22px] border border-[#EEDB9A] bg-white shadow-[0_8px_24px_rgba(81,62,13,0.045)]">
-      {children}
-    </div>
-  );
+function OptionCard({ children }) {
+  return <div className="parent-profile__options">{children}</div>;
 }
 
-/* =========================================================
-   SECTION HEADER
-========================================================= */
-
-function SectionHeader({
-  title,
-}) {
+function SettingItem({ icon, title, subtitle, onClick, danger = false }) {
   return (
-    <div className="mb-3 flex items-center justify-between px-1">
-
-      <h3 className="text-[16px] font-extrabold text-black">
-        {title}
-      </h3>
-
-      <div className="h-[3px] w-8 rounded-full bg-[#FFB400]" />
-
-    </div>
-  );
-}
-
-/* =========================================================
-   SETTING ITEM
-========================================================= */
-
-function SettingItem({
-  icon,
-  title,
-  subtitle,
-  onClick,
-  danger = false,
-}) {
-  return (
-    <button
-      type="button"
-      onClick={
-        onClick
-      }
-      className={`
-        group flex min-h-[82px] w-full
-        items-center px-4 py-3 text-left transition
-        ${
-          danger
-            ? "hover:bg-red-50/50"
-            : "hover:bg-[#FFFDF7]"
-        }
-      `}
-    >
-
-      <div
-        className={`
-          flex h-[47px] w-[47px]
-          shrink-0 items-center justify-center
-          rounded-[15px] border transition
-          ${
-            danger
-              ? "border-red-100 bg-red-50 text-red-500"
-              : "border-[#EEDB99] bg-[#FFF5D5] text-black"
-          }
-        `}
-      >
-        {icon}
-      </div>
-
-      <div className="ml-4 min-w-0 flex-1">
-
-        <h3
-          className={`
-            text-[14px] font-semibold
-            ${
-              danger
-                ? "text-red-500"
-                : "text-black"
-            }
-          `}
-        >
-          {title}
-        </h3>
-
-        <p className="mt-[3px] truncate text-[10px] text-zinc-500">
-          {subtitle}
-        </p>
-
-      </div>
-
-      <ActionArrow
-        danger={
-          danger
-        }
-      />
-
+    <button type="button" onClick={onClick}
+      className={`parent-profile__option${danger ? " parent-profile__option--danger" : ""}`}>
+      <span className="parent-profile__icon" aria-hidden="true">{icon}</span>
+      <span className="parent-profile__option-copy"><strong>{title}</strong><small>{subtitle}</small></span>
+      <ChevronRight size={16} className="parent-profile__arrow" aria-hidden="true" />
     </button>
-  );
-}
-
-/* =========================================================
-   ACTION ARROW
-========================================================= */
-
-function ActionArrow({
-  danger = false,
-}) {
-  return (
-    <div
-      className={`
-        flex h-8 w-8 items-center
-        justify-center rounded-[10px] transition
-        ${
-          danger
-            ? "bg-red-50"
-            : "bg-[#FFF9E8]"
-        }
-      `}
-    >
-
-      <ChevronRight
-        size={17}
-        className={
-          danger
-            ? "text-red-400"
-            : "text-zinc-400"
-        }
-      />
-
-    </div>
-  );
-}
-
-/* =========================================================
-   DIVIDER
-========================================================= */
-
-function Divider() {
-  return (
-    <div className="ml-[78px] h-px bg-[#F0E7D0]" />
   );
 }
 
@@ -3237,35 +2784,15 @@ function Divider() {
    FORM FIELD
 ========================================================= */
 
-function FormField({
-  label,
-  icon,
-  hint,
-  children,
-}) {
+function FormField({ label, fieldId, icon, hint, children }) {
   return (
-    <div className="mb-4">
-
-      <label className="mb-2 block text-[11px] font-semibold text-black">
-        {label}
-      </label>
-
-      <div className="relative">
-
-        <div className="absolute left-4 top-1/2 z-10 -translate-y-1/2 text-black">
-          {icon}
-        </div>
-
+    <div className="parent-profile__field">
+      {fieldId ? <label htmlFor={fieldId}>{label}</label> : <span className="parent-profile__field-label">{label}</span>}
+      <div className="parent-profile__field-control">
+        <span aria-hidden="true">{icon}</span>
         {children}
-
       </div>
-
-      {hint && (
-        <p className="mt-1.5 text-[8px] leading-4 text-zinc-400">
-          {hint}
-        </p>
-      )}
-
+      {hint && <p id={fieldId ? `${fieldId}-hint` : undefined}>{hint}</p>}
     </div>
   );
 }

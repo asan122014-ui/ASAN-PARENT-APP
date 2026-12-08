@@ -1,0 +1,268 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, BriefcaseBusiness, Check, ChevronDown, ChevronRight, Clock3, GraduationCap, MapPin, UserRound } from "lucide-react";
+import { Link } from "react-router-dom";
+import { API } from "../../api/api";
+import MapPicker from "../../components/MapPicker";
+import { commuteDistance, formatRouteKm, mapLocation, parentHomePoint } from "../../utils/commuteDistance";
+import "./ParentCommuteBooking.css";
+
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const FULL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+function getParent() {
+  try { return JSON.parse(localStorage.getItem("parent") || "{}") || {}; }
+  catch { return {}; }
+}
+
+export default function CommuteBooking({ mode }) {
+  const office = mode === "office";
+  const title = office ? "Book an office ride" : "Book a tuition ride";
+  const destinationLabel = office ? "Workplace" : "Tuition centre";
+  const DestinationIcon = office ? BriefcaseBusiness : GraduationCap;
+  const [parent] = useState(getParent);
+  const [rider, setRider] = useState("me");
+  const [childId, setChildId] = useState("");
+  const [children, setChildren] = useState([]);
+  const [childrenState, setChildrenState] = useState("idle");
+  const [retry, setRetry] = useState(0);
+  const [pickup, setPickup] = useState(() => typeof parent.address === "string" && parent.address.trim() ? { address: parent.address.trim(), point: parentHomePoint(parent) } : null);
+  const [destination, setDestination] = useState(null);
+  const [period, setPeriod] = useState("monthly");
+  const [otherName, setOtherName] = useState("");
+  const [mapTarget, setMapTarget] = useState(null);
+  const [routeEstimate, setRouteEstimate] = useState(null);
+  const [routeLoading, setRouteLoading] = useState(false);
+  const [routeError, setRouteError] = useState("");
+  const [routeRefresh, setRouteRefresh] = useState(0);
+  const [days, setDays] = useState(() => office ? DAYS.slice(0, 5) : []);
+  const [direction, setDirection] = useState("return");
+  const [pickupTime, setPickupTime] = useState("");
+  const [returnTime, setReturnTime] = useState("");
+  const [error, setError] = useState("");
+  const [reviewing, setReviewing] = useState(false);
+  const titleRef = useRef(null);
+  const daysRef = useRef(null);
+  const childRider = !office && rider === "child";
+  const selectedChild = children.find((child) => String(child._id) === childId);
+
+  const otherRider = rider === "other";
+  const planLabel = period === "weekly" ? "weekly" : "monthly";
+  const distance = commuteDistance(routeEstimate?.distanceMeters, direction);
+  const retryRoute = () => { setRouteLoading(true); setRouteError(""); setRouteRefresh((value) => value + 1); };
+
+  useEffect(() => {
+    if (!pickup?.point || !destination?.point) return;
+    const controller = new AbortController();
+    setRouteLoading(true);
+    setRouteError("");
+    API.post("/bookings/route-estimate", {
+      pickupCoordinates: pickup.point,
+      dropoffCoordinates: destination.point,
+    }, { signal: controller.signal, timeout: 15000 }).then(({ data }) => {
+      if (controller.signal.aborted) return;
+      if (!commuteDistance(data?.data?.distanceMeters, "one-way")) throw new Error("No valid driving route was found.");
+      setRouteEstimate(data.data);
+    }).catch((error) => {
+      if (!controller.signal.aborted) setRouteError(error?.response?.data?.message || error.message || "Couldn't calculate the driving route.");
+    }).finally(() => {
+      if (!controller.signal.aborted) setRouteLoading(false);
+    });
+    return () => controller.abort();
+  }, [pickup, destination, routeRefresh]);
+
+  function confirmRidePin(place) {
+    const pin = mapLocation(place);
+    setMapTarget(null);
+    if (!pin) { setError("Select a map pin with a valid address."); return; }
+    setError("");
+    setRouteEstimate(null);
+    setRouteError("");
+    setRouteLoading(Boolean(mapTarget === "pickup" ? destination?.point : pickup?.point));
+    if (mapTarget === "pickup") setPickup(pin);
+    else setDestination(pin);
+  }
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    titleRef.current?.focus({ preventScroll: true });
+  }, [reviewing, mapTarget]);
+
+  useEffect(() => {
+    if (!childRider) return;
+    if (!parent._id) { setChildrenState("error"); return; }
+    const controller = new AbortController();
+    setChildrenState("loading");
+    API.get("/children/parent/" + encodeURIComponent(parent._id), { signal: controller.signal, timeout: 10000 })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        setChildren(Array.isArray(data?.data) ? data.data.filter((child) => child?._id && child?.name) : []);
+        setChildrenState("ready");
+      })
+      .catch(() => { if (!controller.signal.aborted) setChildrenState("error"); });
+    return () => controller.abort();
+  }, [childRider, parent._id, retry]);
+
+  function chooseRider(value) {
+    setError("");
+    if (value === rider) return;
+    setChildId("");
+    setRider(value);
+  }
+
+  function handleReview(event) {
+    event.preventDefault();
+    if (childRider && (childrenState !== "ready" || !selectedChild)) {
+      setError("Choose a saved child or switch to Me.");
+      return;
+    }
+    if (otherRider && !otherName.trim()) { setError("Enter the the rider name."); return; }
+    if (!pickup?.point || !destination?.point) { setError("Confirm both locations on the map."); return; }
+    if (routeLoading || !distance) { setError(routeLoading ? "Wait for the road distance to finish calculating." : "Calculate the road distance before reviewing."); return; }
+    if (!days.length) {
+      setError("Choose at least one day for your ride.");
+      daysRef.current?.focus();
+      return;
+    }
+    setError("");
+    setReviewing(true);
+  }
+
+
+  if (mapTarget) {
+    const pin = mapTarget === "pickup" ? pickup : destination;
+    const mapLabel = mapTarget === "pickup" ? "pickup location" : destinationLabel.toLowerCase();
+    const center = pin?.point || pickup?.point || parentHomePoint(parent);
+    return <MapPicker title={"Choose " + mapLabel} initialLatitude={center?.lat} initialLongitude={center?.lng}
+      preferInitialLocation confirmationHint={"Use this pin for your " + mapLabel} onBack={() => setMapTarget(null)} onConfirm={confirmRidePin} />;
+  }
+
+  return (
+    <main className="commute-booking">
+      <div className="commute-booking__shell">
+        <header className="commute-booking__header">
+          {reviewing ? (
+            <button type="button" className="commute-booking__back" aria-label="Back to ride details" onClick={() => setReviewing(false)}><ArrowLeft size={20} aria-hidden="true" /></button>
+          ) : (
+            <Link to="/app" className="commute-booking__back" aria-label="Back to dashboard"><ArrowLeft size={20} aria-hidden="true" /></Link>
+          )}
+          <h1 tabIndex={-1} ref={titleRef}>{reviewing ? "Review " + planLabel + " ride" : title}</h1>
+        </header>
+        {reviewing ? (
+          <section className="commute-booking__review">
+            <p className="commute-booking__flag">{office ? "Office ride" : "Tuition ride"}</p>
+            <h2>Your weekly ride</h2>
+            <dl>
+              <div><dt>Rider</dt><dd>{childRider ? selectedChild?.name : otherRider ? otherName.trim() : "You"}</dd></div>
+              <div><dt>Pickup</dt><dd>{pickup.address}</dd></div>
+              <div><dt>{destinationLabel}</dt><dd>{destination.address}</dd></div>
+              <div><dt>{office ? "Workdays" : "Class days"}</dt><dd>{DAYS.filter((day) => days.includes(day)).join(", ")}</dd></div>
+              <div><dt>Booking period</dt><dd>{period === "weekly" ? "Weekly" : "Monthly"}</dd></div>
+              <div><dt>Distance per ride day</dt><dd>{formatRouteKm(distance.dailyMeters)}{direction === "return" ? " (pickup + return)" : " (one-way)"}</dd></div>
+              <div><dt>Trip type</dt><dd>{direction === "return" ? "Return" : "One-way"}</dd></div>
+              <div><dt>Pickup time</dt><dd>{formatTime(pickupTime)}</dd></div>
+              {direction === "return" && <div><dt>Return time</dt><dd>{formatTime(returnTime)}</dd></div>}
+            </dl>
+            <div className="commute-booking__notice"><strong>Pricing isn’t available yet.</strong><span>No booking has been placed.</span></div>
+            <button type="button" onClick={() => setReviewing(false)} className="commute-booking__cta">Edit ride details</button>
+          </section>
+        ) : (
+          <form className="commute-booking__form" onSubmit={handleReview}>
+            <fieldset className="commute-booking__group">
+              <legend>Who's riding?</legend>
+              <div className="commute-booking__choices commute-booking__riders" data-count={office ? 2 : 3}>
+                {(office ? [["me", "You"], ["other", "For others"]] : [["me", "Me"], ["child", "My child"], ["other", "For others"]]).map(([value, label]) => (
+                  <Toggle key={value} active={rider === value} onClick={() => chooseRider(value)}>{label}</Toggle>
+                ))}
+              </div>
+            </fieldset>
+            {otherRider && <label className="commute-booking__field">
+              <UserRound size={22} aria-hidden="true" /><span><span>Rider name</span>
+                <input required maxLength={100} value={otherName} onChange={(event) => setOtherName(event.target.value)} placeholder="Enter rider name" />
+              </span>
+            </label>}
+            {childRider && (childrenState === "ready" && children.length > 0 ? (
+              <label className="commute-booking__field">
+                <UserRound size={22} aria-hidden="true" />
+                <span><span>Child</span><select required value={childId} onChange={(event) => { setChildId(event.target.value); setError(""); }}>
+                  <option value="">Select your child</option>
+                  {children.map((child) => <option value={String(child._id)} key={child._id}>{child.name}</option>)}
+                </select></span>
+                <ChevronDown size={16} aria-hidden="true" className="commute-booking__chevron" />
+              </label>
+            ) : (
+              <div className="commute-booking__notice" role="status">
+                {childrenState === "error" ? <><span>Couldn’t load your saved children.</span><button type="button" onClick={() => setRetry((n) => n + 1)}>Try again</button></>
+                  : childrenState === "ready" ? <span>No saved children. Add a child in the Children tab first.</span> : <span>Loading your saved children…</span>}
+              </div>
+            ))}
+            <MapField label="Pickup" icon={MapPin} pin={pickup} onSelect={() => setMapTarget("pickup")} />
+            <MapField label={destinationLabel} icon={DestinationIcon} pin={destination} onSelect={() => setMapTarget("destination")} />
+            {office ? <fieldset className="commute-booking__group">
+              <legend>Booking period</legend>
+              <div className="commute-booking__choices">
+                <Toggle active={period === "weekly"} onClick={() => setPeriod("weekly")}>Weekly</Toggle>
+                <Toggle active={period === "monthly"} onClick={() => setPeriod("monthly")}>Monthly</Toggle>
+              </div>
+            </fieldset> : <p className="commute-booking__flag">Monthly booking</p>}
+            <fieldset className="commute-booking__group commute-booking__schedule">
+              <legend>{office ? "Weekly schedule" : "Class days"}</legend>
+              <div className="commute-booking__days">
+                {DAYS.map((day, index) => (
+                  <button key={day} type="button" ref={index === 0 ? daysRef : null} aria-label={FULL_DAYS[index]} aria-pressed={days.includes(day)}
+                    onClick={() => { setError(""); setDays((current) => current.includes(day) ? current.filter((item) => item !== day) : [...current, day]); }}>
+                    {day}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <div className="commute-booking__choices" role="group" aria-label="Trip type">
+              <Toggle active={direction === "one-way"} onClick={() => setDirection("one-way")}>One-way</Toggle>
+              <Toggle active={direction === "return"} onClick={() => setDirection("return")}>Return</Toggle>
+            </div>
+            {(pickup?.point && destination?.point) && <div className="commute-booking__distance" role="status">
+              {routeLoading ? <span>Calculating road distance…</span> : routeError ? <>
+                <span>{routeError}</span><button type="button" onClick={retryRoute}>Retry route</button>
+              </> : distance ? <>
+                <strong>{formatRouteKm(distance.dailyMeters)} per ride day</strong>
+                <span>{formatRouteKm(distance.oneWayMeters)} one-way{direction === "return" ? " × 2 for pickup and return" : " by road"}</span>
+              </> : null}
+            </div>}
+            <div className="commute-booking__times">
+              <TimeField label="Pickup time" value={pickupTime} onChange={setPickupTime} />
+              {direction === "return" && <TimeField label="Return time" value={returnTime} onChange={setReturnTime} />}
+            </div>
+            {error && <p role="alert" className="commute-booking__error">{error}</p>}
+            <footer className="commute-booking__footer">
+              <button type="submit" className="commute-booking__cta">Review {planLabel} ride <ArrowRight size={18} aria-hidden="true" /></button>
+              <p>Preview only. Booking and payment are not open yet.</p>
+            </footer>
+          </form>
+        )}
+      </div>
+    </main>
+  );
+}
+
+function Toggle({ active, onClick, children }) {
+  return <button type="button" aria-pressed={active} onClick={onClick}>{active && <Check size={16} aria-hidden="true" />}{children}</button>;
+}
+
+function MapField({ label, icon: Icon, pin, onSelect }) {
+  return <button type="button" className="commute-booking__field commute-booking__map-field" onClick={onSelect} aria-label={"Choose " + label.toLowerCase() + " on map"}>
+    <Icon size={22} aria-hidden="true" /><span><span>{label}</span><strong>{pin?.address || "Choose on map"}</strong></span>
+    <ChevronRight size={17} aria-hidden="true" />
+  </button>;
+}
+
+function TimeField({ label, value, onChange }) {
+  return <label className="commute-booking__field commute-booking__time">
+    <Clock3 size={19} aria-hidden="true" />
+    <span><span>{label}</span><input type="time" value={value} onChange={(event) => onChange(event.target.value)} required /></span>
+  </label>;
+}
+
+function formatTime(value) {
+  const [hour, minute] = value.split(":").map(Number);
+  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return "";
+  return (hour % 12 || 12) + ":" + String(minute).padStart(2, "0") + (hour < 12 ? " AM" : " PM");
+}

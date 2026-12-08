@@ -1,0 +1,56 @@
+.parent-otp {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding: calc(20px + var(--asan-inset-top, 0px)) clamp(14px, 5.5vw, 25px) calc(20px + var(--asan-inset-bottom, 0px));
+  background: linear-gradient(180deg, #ffedbc 0%, #fff8e9 29%, #fffbf2 57%, #fff1d1 100%);
+  color: #151515;
+  font-family: "ASAN Onboarding Manrope", "Segoe UI", sans-serif;
+}
+.parent-otp__body { width: min(100%, 366px); min-width: 0; }
+.parent-otp__header { display: grid; min-height: 50px; place-items: center; }
+.parent-otp__logo { display: block; width: min(65%, 223px); height: auto; }
+.parent-otp__back {
+  position: absolute;
+  inset-block-start: calc(12px + var(--asan-inset-top, 0px));
+  inset-inline-start: max(12px, env(safe-area-inset-left));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #e8d7ac;
+  border-radius: 13px;
+  background: #fff9eb;
+  color: #151515;
+}
+.parent-otp__back:hover:not(:disabled) { background: #fff3d5; }
+.parent-otp__art { display: block; width: min(74vw, 286px, 40dvh); height: auto; margin: clamp(14px, 3dvh, 28px) auto clamp(12px, 2.6dvh, 24px); }
+.parent-otp__intro { text-align: center; }
+.parent-otp__intro h1 { margin: 0; font-size: clamp(31px, 9vw, 42px); font-weight: 800; letter-spacing: -.055em; line-height: 1.08; }
+.parent-otp__intro p { margin: 9px 0 0; font-size: 16px; line-height: 1.45; color: #414141; }
+.parent-otp__intro strong { display: block; color: #171717; font-size: 17px; font-weight: 800; overflow-wrap: anywhere; }
+.parent-otp__form { margin-top: clamp(17px, 3.25dvh, 30px); text-align: center; }
+.parent-otp__code { position: relative; }
+.parent-otp__cells { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(5px, 2vw, 9px); }
+.parent-otp__cells span { display: grid; place-items: center; min-height: clamp(44px, 13vw, 57px); border: 1px solid #d9d0bd; border-radius: 12px; background: #fffdfa; box-shadow: 0 2px 4px #11111108; font-size: clamp(21px, 7vw, 29px); font-weight: 800; font-variant-numeric: tabular-nums; }
+.parent-otp__input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: text; font-size: 16px; }
+.parent-otp__code:focus-within [data-active="true"] { border-color: #151515; box-shadow: inset 0 0 0 1px #151515; background: #fffaf0; }
+.parent-otp__code[data-invalid="true"] .parent-otp__cells span { border-color: #b42318; }
+.parent-otp__error { display: flex; align-items: flex-start; gap: 8px; margin: 9px 0 0; padding: 9px 11px; background: #fff0ef; border: 1px solid #e8aaa6; border-radius: 10px; color: #861a13; font-size: 13px; font-weight: 750; line-height: 1.4; text-align: start; }
+.parent-otp__error svg { flex: none; }
+.parent-otp__resend { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 11px; font-size: 14px; }
+.parent-otp__resend strong { font-weight: 800; font-variant-numeric: tabular-nums; }
+.parent-otp__resend button, .parent-otp__edit { min-height: 44px; padding-inline: 5px; color: #182d64; font-size: 15px; font-weight: 800; border-radius: 8px; }
+.parent-otp__edit { margin-top: 0; }
+.parent-otp__verify { display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; min-height: 54px; margin-top: clamp(12px, 2.4dvh, 22px); border-radius: 16px; background: #ffd400; color: #171400; font-size: 21px; font-weight: 800; }
+.parent-otp button:focus-visible { outline: 2px solid #151515; outline-offset: 2px; }
+.parent-otp button:disabled { opacity: .6; cursor: not-allowed; }
+.parent-otp__spinner { animation: parent-otp-spin .9s linear infinite; }
+@keyframes parent-otp-spin { to { transform: rotate(360deg); } }
+@media (max-height: 680px) {
+  .parent-otp__art { width: min(58vw, 230px, 34dvh); margin-block: 11px; }
+  .parent-otp__resend { margin-top: 5px; }
+}
+@media (prefers-reduced-motion: reduce) { .parent-otp__spinner { animation: none; } }

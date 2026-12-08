@@ -1,3 +1,4 @@
+import { bindSessionSocket } from '../../session/session';
 import {
   useEffect,
   useMemo,
@@ -9,13 +10,11 @@ import {
   io,
 } from "socket.io-client";
 
-import {
-  motion,
-  AnimatePresence,
-} from "framer-motion";
+import BrandLogo from "../../components/BrandLogo";
+import "./ParentNotifications.css";
 
 import {
-  X,
+  ArrowLeft,
   Bell,
   Car,
   CheckCircle2,
@@ -393,6 +392,7 @@ function Notifications({
             true,
         }
       );
+    const unbindSessionSocket = bindSessionSocket(socket);
 
     socketRef.current =
       socket;
@@ -511,6 +511,7 @@ function Notifications({
         handleNotification
       );
 
+      unbindSessionSocket();
       socket.disconnect();
 
       socketRef.current =
@@ -656,1002 +657,117 @@ function Notifications({
   ======================================================= */
 
   return (
-    <div
-      className="
-        relative
-        min-h-screen
-        overflow-hidden
-        bg-[#F8F8F6]
-        pb-10
-      "
-    >
-      {/* =================================================
-          BACKGROUND
-      ================================================= */}
-
-      <div
-        className="
-          pointer-events-none
-          absolute
-          inset-0
-          overflow-hidden
-        "
-      >
-        <div
-          className="
-            absolute
-            -right-[120px]
-            -top-[100px]
-            h-[300px]
-            w-[300px]
-            rounded-full
-            bg-[#FFEDAC]
-            opacity-60
-          "
-        />
-
-        <div
-          className="
-            absolute
-            -left-[120px]
-            top-[560px]
-            h-[250px]
-            w-[250px]
-            rounded-full
-            bg-[#FFF4D5]
-          "
-        />
-
-        <div
-          className="
-            notification-grid
-            absolute
-            inset-0
-          "
-        />
-      </div>
-
-      {/* =================================================
-          APP
-      ================================================= */}
-
-      <div
-        className="
-          relative
-          z-10
-          mx-auto
-          min-h-screen
-          w-full
-          max-w-[475px]
-        "
-      >
-        {/* =================================================
-            HEADER
-        ================================================= */}
-
-        <header
-          className="
-            px-5
-            pb-5
-            pt-6
-          "
-        >
-          {/* =================================================
-              TOP ROW
-          ================================================= */}
-
-          <div
-            className="
-              flex
-              items-center
-              justify-between
-            "
-          >
-            {/* ACTIVITY CENTER */}
-
-            <div
-              className="
-                flex
-                items-center
-                gap-2
-              "
-            >
-              <span
-                className="
-                  text-[9px]
-                  font-extrabold
-                  uppercase
-                  tracking-[1.7px]
-                  text-[#B77D00]
-                "
-              >
-                Activity Center
-              </span>
-
-              <div
-                className="
-                  h-[3px]
-                  w-7
-                  rounded-full
-                  bg-[#FFB400]
-                "
-              />
-            </div>
-
-            {/* RIGHT ACTIONS */}
-
-            <div
-              className="
-                flex
-                items-center
-                gap-2
-              "
-            >
-              {/* REFRESH */}
-
-              <motion.button
-                type="button"
-                disabled={
-                  refreshing
-                }
-                onClick={() =>
-                  fetchNotifications(
-                    true
-                  )
-                }
-                whileTap={{
-                  scale:
-                    0.92,
-                }}
-                className="
-                  flex
-                  h-[44px]
-                  w-[44px]
-                  shrink-0
-                  items-center
-                  justify-center
-                  rounded-[14px]
-                  border
-                  border-[#EBDDAB]
-                  bg-white
-                  text-black
-                  shadow-[0_6px_18px_rgba(81,62,13,0.05)]
-                  transition
-                  hover:bg-[#FFF9E8]
-                  disabled:opacity-60
-                "
-                aria-label="Refresh notifications"
-              >
-                <RefreshCw
-                  size={18}
-                  className={
-                    refreshing
-                      ? "animate-spin"
-                      : ""
-                  }
-                />
-              </motion.button>
-
-              {/* CLOSE */}
-
-              <motion.button
-                type="button"
-                onClick={
-                  handleBack
-                }
-                whileTap={{
-                  scale:
-                    0.92,
-                }}
-                className="
-                  flex
-                  h-[44px]
-                  w-[44px]
-                  shrink-0
-                  items-center
-                  justify-center
-                  rounded-[14px]
-                  border
-                  border-[#EBDDAB]
-                  bg-white
-                  text-black
-                  shadow-[0_6px_18px_rgba(81,62,13,0.05)]
-                  transition
-                  hover:border-[#E8CA68]
-                  hover:bg-[#FFF9E8]
-                "
-                aria-label="Close notifications"
-              >
-                <X
-                  size={20}
-                  strokeWidth={2.2}
-                />
-              </motion.button>
-            </div>
+    <div className="parent-notifications">
+      <div className="parent-notifications__shell app-screen-width">
+        <header>
+          <div className="parent-notifications__top">
+            <button type="button" className="parent-notifications__control" onClick={handleBack} aria-label="Back">
+              <ArrowLeft size={21} aria-hidden="true" />
+            </button>
+            <BrandLogo className="parent-notifications__logo" />
+            <button type="button" className="parent-notifications__control" disabled={refreshing}
+              onClick={() => fetchNotifications(true)} aria-label="Refresh notifications">
+              <RefreshCw size={19} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
+            </button>
           </div>
+          <h1>Notifications</h1>
+          <p className="parent-notifications__intro">Ride, safety and account updates.</p>
+        </header>
 
-          {/* =================================================
-              TITLE
-          ================================================= */}
-
-          <motion.div
-            initial={{
-              opacity: 0,
-              y: 8,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-            className="
-              mt-5
-            "
-          >
-            <div
-              className="
-                flex
-                items-end
-                justify-between
-                gap-4
-              "
-            >
-              <div>
-                <h1
-                  className="
-                    text-[28px]
-                    font-extrabold
-                    tracking-[-0.6px]
-                    text-black
-                  "
-                >
-                  Notifications
-                </h1>
-
-                <p
-                  className="
-                    mt-1.5
-                    text-[11px]
-                    leading-5
-                    text-zinc-500
-                  "
-                >
-                  Ride, safety and
-                  account updates in one
-                  place.
-                </p>
-              </div>
-
-              {unreadCount >
-                0 && (
-                <button
-                  type="button"
-                  onClick={
-                    markAllRead
-                  }
-                  className="
-                    flex
-                    shrink-0
-                    items-center
-                    gap-1.5
-                    rounded-full
-                    border
-                    border-[#E9D487]
-                    bg-[#FFF4CB]
-                    px-3
-                    py-2
-                    text-[8px]
-                    font-bold
-                    text-black
-                    transition
-                    hover:bg-[#FFEDBA]
-                  "
-                >
-                  <CheckCheck
-                    size={13}
-                  />
-
-                  Mark all read
+        <main className="parent-notifications__content">
+          {!loading && !error && notifications.length > 0 && (
+            <div className="parent-notifications__feed">
+              <h2>Recent updates</h2>
+              {unreadCount > 0 && (
+                <button type="button" className="parent-notifications__read-all" onClick={markAllRead}>
+                  <CheckCheck size={16} aria-hidden="true" /> Mark all read
                 </button>
               )}
             </div>
-          </motion.div>
-        </header>
-
-        {/* =================================================
-            CONTENT
-        ================================================= */}
-
-        <main
-          className="
-            px-4
-            pb-10
-            pt-2
-          "
-        >
-          {/* =================================================
-              SECTION HEADER
-          ================================================= */}
-
-          <div
-            className="
-              mb-4
-              flex
-              items-end
-              justify-between
-              px-1
-            "
-          >
-            <div>
-              <p
-                className="
-                  text-[8px]
-                  font-extrabold
-                  uppercase
-                  tracking-[1.5px]
-                  text-[#B77D00]
-                "
-              >
-                Activity Feed
-              </p>
-
-              <h2
-                className="
-                  mt-1
-                  text-[18px]
-                  font-extrabold
-                  text-black
-                "
-              >
-                Recent Updates
-              </h2>
-            </div>
-
-            <div
-              className="
-                flex
-                items-center
-                gap-2
-              "
-            >
-              <span
-                className="
-                  rounded-full
-                  bg-[#FFF1BE]
-                  px-2.5
-                  py-1.5
-                  text-[9px]
-                  font-bold
-                  text-[#936500]
-                "
-              >
-                {
-                  notifications.length
-                }
-              </span>
-            </div>
-          </div>
-
-          {/* =================================================
-              LOADING
-          ================================================= */}
-
-          {loading && (
-            <LoadingState />
           )}
-
-          {/* =================================================
-              ERROR
-          ================================================= */}
-
-          {!loading &&
-            error && (
-              <div
-                className="
-                  rounded-[22px]
-                  border
-                  border-[#EEDB9A]
-                  bg-white
-                  p-8
-                  text-center
-                  shadow-[0_8px_24px_rgba(81,63,15,0.045)]
-                "
-              >
-                <div
-                  className="
-                    mx-auto
-                    flex
-                    h-14
-                    w-14
-                    items-center
-                    justify-center
-                    rounded-[18px]
-                    bg-[#FFF3C7]
-                    text-[#B67D00]
-                  "
-                >
-                  <Info
-                    size={25}
-                  />
-                </div>
-
-                <p
-                  className="
-                    mt-4
-                    text-[14px]
-                    font-bold
-                    text-black
-                  "
-                >
-                  Unable to load
-                  notifications
-                </p>
-
-                <p
-                  className="
-                    mt-1
-                    text-[10px]
-                    leading-5
-                    text-zinc-500
-                  "
-                >
-                  {error}
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    fetchNotifications()
-                  }
-                  className="
-                    mt-5
-                    inline-flex
-                    h-[43px]
-                    items-center
-                    justify-center
-                    gap-2
-                    rounded-[13px]
-                    bg-[#FFB400]
-                    px-5
-                    text-[11px]
-                    font-bold
-                    text-black
-                  "
-                >
-                  <RefreshCw
-                    size={15}
-                  />
-
-                  Try Again
-                </button>
+          {loading ? (
+            <div className="parent-notifications__state" role="status">
+              <span className="parent-notifications__state-icon"><RefreshCw size={23} className="animate-spin" aria-hidden="true" /></span>
+              <h2>Loading notifications</h2>
+            </div>
+          ) : error ? (
+            <div className="parent-notifications__state">
+              <div role="alert">
+                <span className="parent-notifications__state-icon parent-notifications__state-icon--error"><Info size={24} aria-hidden="true" /></span>
+                <h2>Couldn’t load notifications</h2>
+                <p>{error}</p>
               </div>
-            )}
-
-          {/* =================================================
-              EMPTY
-          ================================================= */}
-
-          {!loading &&
-            !error &&
-            notifications.length ===
-              0 && (
-              <EmptyState />
-            )}
-
-          {/* =================================================
-              GROUPS
-          ================================================= */}
-
-          {!loading &&
-            !error &&
-            notifications.length >
-              0 && (
-              <div
-                className="
-                  space-y-6
-                "
-              >
-                {groupedNotifications
-                  .today.length >
-                  0 && (
-                  <NotificationGroup
-                    title="Today"
-                    items={
-                      groupedNotifications
-                        .today
-                    }
-                    markAsRead={
-                      markAsRead
-                    }
-                  />
-                )}
-
-                {groupedNotifications
-                  .yesterday
-                  .length >
-                  0 && (
-                  <NotificationGroup
-                    title="Yesterday"
-                    items={
-                      groupedNotifications
-                        .yesterday
-                    }
-                    markAsRead={
-                      markAsRead
-                    }
-                  />
-                )}
-
-                {groupedNotifications
-                  .earlier.length >
-                  0 && (
-                  <NotificationGroup
-                    title="Earlier"
-                    items={
-                      groupedNotifications
-                        .earlier
-                    }
-                    markAsRead={
-                      markAsRead
-                    }
-                  />
-                )}
-              </div>
-            )}
+              <button type="button" className="parent-notifications__retry" onClick={() => fetchNotifications()}>Try again</button>
+            </div>
+          ) : notifications.length === 0 ? (
+            <div className="parent-notifications__state">
+              <span className="parent-notifications__state-icon"><Bell size={24} aria-hidden="true" /></span>
+              <h2>You’re all caught up</h2>
+              <p>New ride and safety updates will appear here.</p>
+            </div>
+          ) : (
+            <div className="parent-notifications__groups">
+              {[
+                ["Today", groupedNotifications.today],
+                ["Yesterday", groupedNotifications.yesterday],
+                ["Earlier", groupedNotifications.earlier],
+              ].filter(([, items]) => items.length > 0).map(([title, items]) => (
+                <NotificationGroup key={title} title={title} items={items} markAsRead={markAsRead} />
+              ))}
+            </div>
+          )}
         </main>
       </div>
-
-      {/* =================================================
-          CSS
-      ================================================= */}
-
-      <style>{`
-        .notification-grid {
-          background-image:
-            linear-gradient(
-              rgba(168, 124, 0, 0.022) 1px,
-              transparent 1px
-            ),
-            linear-gradient(
-              90deg,
-              rgba(168, 124, 0, 0.022) 1px,
-              transparent 1px
-            );
-
-          background-size:
-            30px 30px;
-
-          mask-image:
-            linear-gradient(
-              to bottom,
-              rgba(0, 0, 0, 0.25),
-              transparent
-            );
-
-          -webkit-mask-image:
-            linear-gradient(
-              to bottom,
-              rgba(0, 0, 0, 0.25),
-              transparent
-            );
-        }
-      `}</style>
     </div>
   );
 }
 
-/* =========================================================
-   NOTIFICATION GROUP
-========================================================= */
-
-function NotificationGroup({
-  title,
-  items,
-  markAsRead,
-}) {
+function NotificationGroup({ title, items, markAsRead }) {
   return (
-    <section>
-      {/* =================================================
-          GROUP TITLE
-      ================================================= */}
-
-      <div
-        className="
-          mb-2.5
-          flex
-          items-center
-          gap-2
-          px-1
-        "
-      >
-        <div
-          className="
-            h-[16px]
-            w-[4px]
-            rounded-full
-            bg-[#FFB400]
-          "
-        />
-
-        <h3
-          className="
-            text-[10px]
-            font-extrabold
-            uppercase
-            tracking-[1px]
-            text-black
-          "
-        >
-          {title}
-        </h3>
-
-        <span
-          className="
-            flex
-            h-[20px]
-            min-w-[20px]
-            items-center
-            justify-center
-            rounded-full
-            bg-[#FFF3CC]
-            px-1.5
-            text-[7px]
-            font-bold
-            text-[#936500]
-          "
-        >
-          {items.length}
-        </span>
-      </div>
-
-      {/* =================================================
-          LIST
-      ================================================= */}
-
-      <div
-        className="
-          space-y-2.5
-        "
-      >
-        <AnimatePresence
-          initial={false}
-        >
-          {items.map(
-            (
-              notification,
-              index
-            ) => (
-              <NotificationItem
-                key={
-                  notification._id
-                }
-                notification={
-                  notification
-                }
-                index={
-                  index
-                }
-                markAsRead={
-                  markAsRead
-                }
-              />
-            )
-          )}
-        </AnimatePresence>
-      </div>
+    <section className="parent-notifications__group" aria-label={title}>
+      <h3>{title} <span>{items.length}</span></h3>
+      <ul className="parent-notifications__list">
+        {items.map((notification) => (
+          <li key={notification._id}><NotificationItem notification={notification} markAsRead={markAsRead} /></li>
+        ))}
+      </ul>
     </section>
   );
 }
 
-/* =========================================================
-   NOTIFICATION ITEM
-========================================================= */
-
-function NotificationItem({
-  notification,
-  index,
-  markAsRead,
-}) {
-  const {
-    title,
-    message,
-    createdAt,
-    read,
-    child,
-    childId,
-  } =
-    notification;
-
-  const config =
-    getNotificationConfig(
-      title,
-      message
-    );
-
-  const Icon =
-    config.icon;
-
-  const time =
-    formatNotificationTime(
-      createdAt
-    );
+function NotificationItem({ notification, markAsRead }) {
+  const { title, message, createdAt, read, child, childId } = notification;
+  const { icon: Icon, iconBox } = getNotificationConfig(title, message);
+  const time = formatNotificationTime(createdAt);
 
   return (
-    <motion.button
+    <button
       type="button"
-      onClick={() =>
-        markAsRead(
-          notification._id
-        )
-      }
-      initial={{
-        opacity: 0,
-        y: 7,
+      className="parent-notifications__item"
+      data-unread={!read}
+      onClick={async () => {
+        await markAsRead(notification._id);
+        window.dispatchEvent(new CustomEvent("asan:notification-click", { detail: notification }));
       }}
-      animate={{
-        opacity: 1,
-        y: 0,
-      }}
-      exit={{
-        opacity: 0,
-        y: -5,
-      }}
-      transition={{
-        duration:
-          0.28,
-
-        delay:
-          Math.min(
-            index *
-              0.025,
-            0.15
-          ),
-      }}
-      whileTap={{
-        scale:
-          0.99,
-      }}
-      className={`
-        relative
-        w-full
-        overflow-hidden
-        rounded-[20px]
-        border
-        bg-white
-        px-3
-        py-3.5
-        text-left
-        shadow-[0_7px_20px_rgba(81,62,12,0.04)]
-
-        ${
-          read
-            ? "border-[#EEE5CC]"
-            : "border-[#EBCB64]"
-        }
-      `}
     >
-      {/* =================================================
-          UNREAD ACCENT
-      ================================================= */}
-
-      {!read && (
-        <div
-          className="
-            absolute
-            bottom-3
-            left-0
-            top-3
-            w-[4px]
-            rounded-r-full
-            bg-[#FFB400]
-          "
-        />
-      )}
-
-      <div
-        className="
-          flex
-          items-start
-          gap-3
-        "
-      >
-        {/* =================================================
-            ICON
-        ================================================= */}
-
-        <div
-          className={`
-            relative
-            flex
-            h-[48px]
-            w-[48px]
-            shrink-0
-            items-center
-            justify-center
-            rounded-[15px]
-            border
-
-            ${config.iconBox}
-          `}
-        >
-          <Icon
-            size={20}
-            strokeWidth={1.9}
-          />
-
-          {!read && (
-            <motion.div
-              className="
-                absolute
-                -right-[3px]
-                -top-[3px]
-                h-[10px]
-                w-[10px]
-                rounded-full
-                border-2
-                border-white
-                bg-[#FFB400]
-              "
-              animate={{
-                scale: [
-                  1,
-                  1.3,
-                  1,
-                ],
-              }}
-              transition={{
-                duration:
-                  1.5,
-
-                repeat:
-                  Infinity,
-              }}
-            />
-          )}
-        </div>
-
-        {/* =================================================
-            CONTENT
-        ================================================= */}
-
-        <div
-          className="
-            min-w-0
-            flex-1
-          "
-        >
-          <div
-            className="
-              flex
-              items-start
-              justify-between
-              gap-2
-            "
-          >
-            <div
-              className="
-                min-w-0
-                flex-1
-              "
-            >
-              <h4
-                className="
-                  text-[13px]
-                  font-bold
-                  leading-tight
-                  text-black
-                "
-              >
-                {title ||
-                  "Notification"}
-              </h4>
-            </div>
-
-            <span
-              className="
-                mt-[1px]
-                shrink-0
-                text-[8px]
-                font-medium
-                text-zinc-400
-              "
-            >
-              {time}
-            </span>
-          </div>
-
-          <p
-            className="
-              mt-1.5
-              pr-1
-              text-[10px]
-              leading-[1.55]
-              text-zinc-500
-            "
-          >
-            {message ||
-              "You have a new update."}
-          </p>
-
-          {/* =================================================
-              CHILD
-          ================================================= */}
-
-          {(child?.name ||
-            childId) && (
-            <div
-              className="
-                mt-2.5
-                inline-flex
-                items-center
-                gap-1.5
-                rounded-full
-                border
-                border-[#EFD788]
-                bg-[#FFF5D5]
-                px-2.5
-                py-1
-              "
-            >
-              <UserRoundCheck
-                size={10}
-                className="
-                  text-[#B87C00]
-                "
-              />
-
-              <span
-                className="
-                  text-[8px]
-                  font-semibold
-                  text-[#876000]
-                "
-              >
-                {child?.name ||
-                  childId}
-              </span>
-            </div>
-          )}
-
-          {/* =================================================
-              READ STATE
-          ================================================= */}
-
-          {!read && (
-            <div
-              className="
-                mt-2.5
-                flex
-                items-center
-                gap-1
-              "
-            >
-              <span
-                className="
-                  h-[5px]
-                  w-[5px]
-                  rounded-full
-                  bg-[#FFB400]
-                "
-              />
-
-              <span
-                className="
-                  text-[7px]
-                  font-bold
-                  uppercase
-                  tracking-[0.8px]
-                  text-[#A46F00]
-                "
-              >
-                New
-              </span>
-            </div>
-          )}
-        </div>
-      </div>
-    </motion.button>
+      <span className={"parent-notifications__item-icon " + iconBox} aria-hidden="true"><Icon size={20} strokeWidth={1.9} /></span>
+      <span className="parent-notifications__item-body">
+        <span className="parent-notifications__item-top">
+          <strong>{title || "Notification"}</strong>
+          {time && <span className="parent-notifications__time">{time}</span>}
+        </span>
+        <span className="parent-notifications__message">{message || "You have a new update."}</span>
+        {(child?.name || childId || !read) && (
+          <span className="parent-notifications__meta">
+            {(child?.name || childId) && <span className="parent-notifications__child"><UserRoundCheck size={13} aria-hidden="true" />{child?.name || "Child update"}</span>}
+            {!read && <span className="parent-notifications__new">New</span>}
+          </span>
+        )}
+      </span>
+    </button>
   );
 }
+
 
 /* =========================================================
    NOTIFICATION CONFIG
@@ -1826,172 +942,6 @@ function getNotificationConfig(
     iconBox:
       "bg-[#FFF6D7] text-black border-[#EED994]",
   };
-}
-
-/* =========================================================
-   LOADING
-========================================================= */
-
-function LoadingState() {
-  return (
-    <div
-      className="
-        space-y-2.5
-      "
-    >
-      {[
-        1,
-        2,
-        3,
-        4,
-      ].map(
-        (
-          item
-        ) => (
-          <div
-            key={
-              item
-            }
-            className="
-              flex
-              items-center
-              gap-3
-              rounded-[20px]
-              border
-              border-[#EFE3BE]
-              bg-white
-              px-3
-              py-3.5
-            "
-          >
-            <div
-              className="
-                h-[48px]
-                w-[48px]
-                shrink-0
-                animate-pulse
-                rounded-[15px]
-                bg-[#FFF1C5]
-              "
-            />
-
-            <div
-              className="
-                flex-1
-              "
-            >
-              <div
-                className="
-                  h-[9px]
-                  w-[45%]
-                  animate-pulse
-                  rounded-full
-                  bg-[#EDE7D8]
-                "
-              />
-
-              <div
-                className="
-                  mt-2
-                  h-[7px]
-                  w-[90%]
-                  animate-pulse
-                  rounded-full
-                  bg-[#F2ECDE]
-                "
-              />
-
-              <div
-                className="
-                  mt-1.5
-                  h-[7px]
-                  w-[65%]
-                  animate-pulse
-                  rounded-full
-                  bg-[#FFF1C5]
-                "
-              />
-            </div>
-          </div>
-        )
-      )}
-    </div>
-  );
-}
-
-/* =========================================================
-   EMPTY
-========================================================= */
-
-function EmptyState() {
-  return (
-    <div
-      className="
-        rounded-[24px]
-        border
-        border-[#EDDA97]
-        bg-white
-        px-6
-        py-12
-        text-center
-        shadow-[0_8px_24px_rgba(81,63,15,0.04)]
-      "
-    >
-      <div
-        className="
-          mx-auto
-          flex
-          h-[68px]
-          w-[68px]
-          items-center
-          justify-center
-          rounded-[21px]
-          bg-[#FFF0B8]
-          text-black
-        "
-      >
-        <Bell
-          size={28}
-        />
-      </div>
-
-      <h3
-        className="
-          mt-4
-          text-[17px]
-          font-extrabold
-          text-black
-        "
-      >
-        No Notifications
-      </h3>
-
-      <p
-        className="
-          mt-2
-          text-[10px]
-          text-zinc-500
-        "
-      >
-        You're all caught up.
-      </p>
-
-      <p
-        className="
-          mx-auto
-          mt-1
-          max-w-[230px]
-          text-[9px]
-          leading-4
-          text-zinc-400
-        "
-      >
-        New ride and safety
-        updates will appear here
-        automatically.
-      </p>
-    </div>
-  );
 }
 
 /* =========================================================

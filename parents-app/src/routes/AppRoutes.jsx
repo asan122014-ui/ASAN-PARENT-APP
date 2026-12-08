@@ -1,3 +1,4 @@
+import InstituteTransport from '../components/InstituteTransport';
 import {
   Routes,
   Route,
@@ -10,6 +11,7 @@ import TripDetails from "../pages/main/TripDetails";
 import MainScreen from "../pages/main/MainScreen";
 import InvoiceDetails from "../pages/main/InvoiceDetails";
 import BookRide from "../pages/main/BookRide";
+import CommuteBooking from "../pages/main/CommuteBooking";
 import BookingPayment from "../pages/main/BookingPayment";
 
 import ProtectedParentRoute from "./ProtectedParentRoute";
@@ -17,6 +19,12 @@ import ProtectedParentRoute from "./ProtectedParentRoute";
 /* =========================================================
    APP ROUTES
 ========================================================= */
+
+function RideEntry() {
+  let instituteManaged = false;
+  try { instituteManaged = JSON.parse(localStorage.getItem('parent') || '{}').accountSource === 'institute'; } catch {}
+  return instituteManaged ? <InstituteTransport /> : <BookRide />;
+}
 
 function AppRoutes() {
   return (
@@ -51,10 +59,12 @@ function AppRoutes() {
         path="/book-ride"
         element={
           <ProtectedParentRoute>
-            <BookRide />
+            <RideEntry />
           </ProtectedParentRoute>
         }
       />
+      <Route path="/book-office" element={<ProtectedParentRoute><CommuteBooking key="office" mode="office" /></ProtectedParentRoute>} />
+      <Route path="/book-tuition" element={<ProtectedParentRoute><CommuteBooking key="tuition" mode="tuition" /></ProtectedParentRoute>} />
       <Route
         path="/tracking"
         element={

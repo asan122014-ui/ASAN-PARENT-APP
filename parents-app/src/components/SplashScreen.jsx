@@ -1,48 +1,7 @@
-// src/components/SplashScreen.jsx
-
-import { motion } from "framer-motion";
-import splashScreen from "../assets/splashscreen.png";
-
 function SplashScreen() {
-  return (
-    <div
-      className="
-        fixed
-        inset-0
-        z-[99999]
-        flex
-        h-screen
-        w-screen
-        items-center
-        justify-center
-        overflow-hidden
-        bg-white
-      "
-    >
-      <motion.img
-        src={splashScreen}
-        alt="Asanrides"
-        className="
-          h-full
-          w-full
-          object-cover
-        "
-        initial={{
-          opacity: 0,
-          scale: 1.02,
-        }}
-        animate={{
-          opacity: 1,
-          scale: 1,
-        }}
-        transition={{
-          duration: 0.45,
-          ease: "easeOut",
-        }}
-        draggable={false}
-      />
-    </div>
-  );
+  return <div role="status" aria-label="Opening Asanrides" style={{position:'fixed',inset:0,zIndex:99999,backgroundColor:'#FFFCF5',overflow:'hidden'}}>
+    <img src="/Splashscreen%20background.png" alt="" style={{position:'absolute',width:'100%',height:'100%',objectFit:'cover',objectPosition:'center'}} />
+    <img src="/splashscreen%20image.png" alt="Asanrides" style={{position:'absolute',left:'50%',top:'46%',transform:'translate(-50%, -50%)',width:'min(76vw, 340px, 58vh)',height:'auto',objectFit:'contain'}} draggable={false} />
+  </div>;
 }
-
 export default SplashScreen;

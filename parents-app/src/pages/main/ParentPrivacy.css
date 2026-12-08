@@ -1,0 +1,47 @@
+.parent-privacy {
+  min-height: 100dvh;
+  padding-bottom: calc(44px + var(--asan-inset-bottom, 0px));
+  background: linear-gradient(180deg, #ffedbc 0, #fff7e6 190px, #fffcf6 415px);
+  color: #171717;
+  font-family: "ASAN Onboarding Manrope", "Segoe UI", sans-serif;
+}
+.parent-privacy__shell { width: min(100%, 475px); margin-inline: auto; padding-inline: clamp(16px, 5vw, 24px); }
+.parent-privacy__header { padding-top: calc(18px + var(--asan-inset-top, 0px)); }
+.parent-privacy__top { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; }
+.parent-privacy__logo { width: min(52vw, 190px); height: auto; justify-self: center; }
+.parent-privacy__back { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #e7d9bc; border-radius: 12px; background: #fffaf0; }
+.parent-privacy__header h1 { margin-top: 20px; font-size: clamp(23px, 7vw, 32px); line-height: 1.13; font-weight: 800; letter-spacing: -.045em; }
+.parent-privacy__header p { margin-top: 6px; color: #534c40; font-size: 13px; line-height: 1.45; }
+.parent-privacy__section { margin-top: 20px; }
+.parent-privacy__section h2 { margin-bottom: 9px; font-size: clamp(18px, 5.3vw, 23px); line-height: 1.22; font-weight: 800; letter-spacing: -.03em; }
+.parent-privacy__card { border: 1px solid #e9dfce; border-radius: 16px; background: #fffdfa; box-shadow: 0 5px 16px #6549180b; }
+.parent-privacy__accordion + .parent-privacy__accordion, .parent-privacy__row--danger { border-top: 1px solid #efe7d8; }
+.parent-privacy__row { width: 100%; display: flex; align-items: center; min-height: 62px; gap: 9px; padding: 9px 12px; border-radius: 12px; text-align: start; }
+.parent-privacy__row:is(:hover, [aria-expanded="true"]) { background: #fff7e1; }
+.parent-privacy__row:disabled, .parent-privacy__dialog-actions button:disabled { opacity: .6; cursor: default; }
+.parent-privacy__icon, .parent-privacy__dialog-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: #ffefb4; color: #242013; }
+.parent-privacy__row-copy { min-width: 0; flex: 1; }
+.parent-privacy__row-copy strong { display: block; font-size: 14px; font-weight: 800; line-height: 1.25; }
+.parent-privacy__row-copy small { display: block; margin-top: 3px; color: #595145; font-size: 12px; line-height: 1.35; }
+.parent-privacy__arrow { flex: none; color: #756a54; transition: transform .15s; }
+.parent-privacy__row[aria-expanded="true"] .parent-privacy__arrow { transform: rotate(90deg); }
+.parent-privacy__details { padding: 4px 12px 11px; }
+.parent-privacy__details p { display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px; border-radius: 10px; background: #f7f2e7; color: #51493d; font-size: 13px; line-height: 1.5; }
+.parent-privacy__details svg, .parent-privacy__tips svg { margin-top: 2px; flex: none; color: #755a15; }
+.parent-privacy__tips { list-style: none; padding-inline: 12px; }
+.parent-privacy__tips li { display: flex; align-items: flex-start; gap: 9px; padding: 10px 0; font-size: 13px; line-height: 1.45; color: #51493d; }
+.parent-privacy__tips li + li { border-top: 1px solid #efe7d8; }
+.parent-privacy__row--danger { color: #982721; }
+.parent-privacy__row--danger .parent-privacy__icon, .parent-privacy__row--danger:hover { color: #982721; background: #fff0ed; }
+.parent-privacy__action-error { padding: 9px 12px; background: #fff0ed; color: #8b231f; font-size: 13px; line-height: 1.45; }
+.parent-privacy button:focus-visible { outline: 2px solid #171717; outline-offset: -2px; }
+.parent-privacy__dialog { inset: 0; margin: auto; width: min(400px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; border: 1px solid #e9dfce; border-radius: 17px; background: #fffdfa; color: #171717; padding: 17px; }
+.parent-privacy__dialog::backdrop { background: #211a0e75; }
+.parent-privacy__dialog-icon { width: 44px; height: 44px; color: #982721; background: #fff0ed; }
+.parent-privacy__dialog h2 { margin-top: 9px; font-size: 21px; font-weight: 800; line-height: 1.2; }
+.parent-privacy__dialog p, .parent-privacy__dialog ul { margin-top: 7px; font-size: 13px; line-height: 1.5; }
+.parent-privacy__dialog ul { list-style: disc; padding: 8px 8px 8px 26px; border-radius: 10px; background: #f7f2e7; }
+.parent-privacy__dialog-actions { display: flex; gap: 8px; margin-top: 14px; }
+.parent-privacy__dialog-actions button { flex: 1; min-height: 44px; padding: 6px; border: 1px solid #e7d9bc; border-radius: 11px; background: #fffaf0; font-size: 13px; font-weight: 800; }
+.parent-privacy__dialog-actions .parent-privacy__confirm-delete { border-color: #a32523; background: #a32523; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .parent-privacy__arrow { transition: none; } }

@@ -1,3 +1,5 @@
+import InstituteTransport from '../../components/InstituteTransport';
+import { useLocation } from "react-router-dom";
 import {
   useCallback,
   useEffect,
@@ -55,12 +57,16 @@ const isValidTab = (
 ========================================================= */
 
 function MainScreen() {
+  const routeLocation = useLocation();
+  useEffect(() => { const requested = new URLSearchParams(routeLocation.search).get("tab"); if (isValidTab(requested)) setTab(requested); }, [routeLocation.search]);
   /* =======================================================
      INITIAL TAB
   ======================================================= */
 
   const getInitialTab =
     () => {
+      const requestedTab = new URLSearchParams(window.location.search).get("tab");
+      if (isValidTab(requestedTab)) return requestedTab;
       const savedTab =
         localStorage.getItem(
           "activeTab"
@@ -840,9 +846,11 @@ function MainScreen() {
      SCREENS
   ======================================================= */
 
+  let instituteManaged = false;
+  try { instituteManaged = JSON.parse(localStorage.getItem('parent') || '{}').accountSource === 'institute'; } catch {}
   const screens = {
     home: (
-      <Home
+      instituteManaged ? <InstituteTransport setTab={changeTab} /> : <Home
         setTab={
           changeTab
         }
@@ -875,7 +883,7 @@ function MainScreen() {
     ),
 
     children: (
-      <Children
+      instituteManaged ? <InstituteTransport setTab={changeTab} view="children" /> : <Children
         setTab={
           changeTab
         }
@@ -1010,7 +1018,7 @@ function MainScreen() {
       <div
         className="
           w-full
-          max-w-[400px]
+          app-screen-width max-w-[475px]
           overflow-hidden
         "
       >

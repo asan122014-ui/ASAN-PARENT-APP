@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+  <title>Live Tracking demo</title>
+  <defs><clipPath id="map"><rect x="157" y="131" width="286" height="157" rx="12"/></clipPath></defs>
+  <ellipse cx="300" cy="377" rx="170" ry="10" fill="#6b5024" opacity=".13"/>
+  <rect x="137" y="17" width="326" height="360" rx="37" fill="#252524"/>
+  <rect x="144" y="24" width="312" height="346" rx="30" fill="#fffdf6"/>
+  <rect x="274" y="34" width="52" height="5" rx="2.5" fill="#252524"/>
+  <g font-family="system-ui,Segoe UI,sans-serif" fill="#141413">
+    <rect x="158" y="60" width="26" height="4" rx="2" fill="#ffb400"/>
+    <text x="157" y="95" font-size="29" font-weight="800" letter-spacing="-.9">Live Tracking</text>
+    <text x="158" y="115" font-size="14" fill="#656258">Demo ride</text>
+    <rect x="380" y="77" width="63" height="25" rx="12.5" fill="#fff3c9" stroke="#e7cc73"/>
+    <circle cx="392" cy="89.5" r="3.5" fill="#e8a000"/>
+    <text x="403" y="94.5" font-size="12" font-weight="800">LIVE</text>
+    <g clip-path="url(#map)">
+      <path fill="#ebeae0" d="M157 131h286v157H157z"/>
+      <path fill="#dce6cb" d="M157 131h94l-8 49-48 9-38-21zm248 81 38-12v88h-77l12-49z"/>
+      <g fill="none" stroke="#fffdf8" stroke-linecap="round">
+        <path stroke-width="9" d="M151 246l79-18 32-33 50-16 57 2 77-31m-253-21 22 41 35 30 1 33 25 60m-114-133 48 38 49 7 61 22 131 7M303 124l-5 39 11 48-4 69m85-152-9 35-16 33 14 47 24 51"/>
+        <path stroke-width="5" d="M154 274l69-23 46 8 65 17m-71-146-7 46 33 23m93-14 57 16"/>
+      </g>
+      <path d="M211 251l40-12 1-36 46-13 15-16 42 4 38-13" fill="none" stroke="#fffaf0" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M211 251l40-12 1-36 46-13 15-16 42 4 38-13" fill="none" stroke="#ffb400" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="211" cy="251" r="6" fill="#fff" stroke="#d58e00" stroke-width="3"/>
+      <circle cx="393" cy="165" r="8" fill="#ffb400" stroke="#fff" stroke-width="3"/>
+      <circle cx="298" cy="190" r="17" fill="#242423" stroke="#fff" stroke-width="3"/>
+      <g fill="none" stroke="#ffcc39" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M291 191v-5l2-3h8l4 5v6h-14zm1-3h11m-11 6v2m11-2v2"/>
+        <path d="M294 191h1m6 0h1"/>
+      </g>
+    </g>
+    <rect x="157" y="302" width="286" height="45" rx="10" fill="#fff" stroke="#eee4c6"/>
+    <text x="174" y="329" font-size="19" font-weight="800">ETA 6 min</text>
+    <rect x="347" y="313" width="80" height="23" rx="11.5" fill="#fff0b9"/>
+    <text x="387" y="329" text-anchor="middle" font-size="13" font-weight="700" fill="#785000">Picked up</text>
+  </g>
+</svg>

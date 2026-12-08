@@ -1,3 +1,4 @@
+import BrandLogo from "../../../components/BrandLogo";
 import { ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -168,7 +169,7 @@ function OnboardingLayout({
           flex
           min-h-screen
           w-full
-          max-w-[475px]
+          app-screen-width max-w-[475px]
           flex-col
           px-4
           pb-[max(30px,env(safe-area-inset-bottom))]
@@ -191,43 +192,10 @@ function OnboardingLayout({
           {/* LEFT - BRAND */}
 
           {showBrand ? (
-            <div
-              className="
-                flex
-                items-center
-                gap-3
-              "
-            >
-              <img
-                src="/Icon.png"
-                alt="ASAN Rides"
-                className="
-                  h-[46px]
-                  w-[46px]
-                  shrink-0
-                  object-contain
-                "
-              />
-
-              <div>
-                <h1
-                  className="
-                    text-[18px]
-                    font-black
-                    leading-none
-                    tracking-[-0.4px]
-                  "
-                >
-                  <span className="text-black">
-                    ASAN
-                  </span>
-
-                  <span className="ml-1 text-[#FFB400]">
-                    Rides
-                  </span>
-                </h1>
-              </div>
-            </div>
+            <BrandLogo
+              compact={compactBrand}
+              className={compactBrand ? "h-10 w-10 shrink-0" : "h-auto w-[158px] sm:w-[180px]"}
+            />
           ) : (
             <div />
           )}

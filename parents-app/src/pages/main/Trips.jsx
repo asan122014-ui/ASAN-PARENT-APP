@@ -5,36 +5,34 @@ import {
 } from "react";
 
 import {
+  AlertCircle,
   CalendarDays,
-  CheckCircle2,
   ChevronRight,
+  CheckCircle2,
   Clock,
   FileText,
   Loader2,
   MapPin,
   Navigation,
   Route,
-  Star,
   User,
   X,
   Car,
-  School,
-  Home,
   Image,
 } from "lucide-react";
 
 import {
   API,
 } from "../../api/api";
+import BrandLogo from "../../components/BrandLogo";
+import "./ParentTrips.css";
 
-import BottomNav from "../../components/layout/BottomNav";
 
 /* =========================================================
    MAIN
 ========================================================= */
 
 function Trips({
-  setTab,
 }) {
   /* =======================================================
      STATE
@@ -51,6 +49,7 @@ function Trips({
     setLoading,
   ] =
     useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   const [
     selectedTrip,
@@ -111,6 +110,7 @@ function Trips({
           true
         );
 
+        setLoadError(false);
         /*
           BACKEND:
 
@@ -156,6 +156,7 @@ function Trips({
       } catch (
         err
       ) {
+        setLoadError(true);
         console.error(
           "Trips fetch error:",
 
@@ -309,334 +310,51 @@ function Trips({
   ======================================================= */
 
   return (
-    <div
-      className="
-        relative
-        min-h-screen
-        overflow-hidden
-        bg-[#F8F8F6]
-        pb-28
-      "
-    >
-      {/* =================================================
-          BACKGROUND
-      ================================================= */}
-
-      <div
-        className="
-          pointer-events-none
-          absolute
-          inset-0
-          overflow-hidden
-        "
-      >
-        <div
-          className="
-            absolute
-            -right-[120px]
-            -top-[90px]
-            h-[300px]
-            w-[300px]
-            rounded-full
-            bg-[#FFF0B5]
-            opacity-70
-          "
-        />
-
-        <div
-          className="
-            absolute
-            -left-[140px]
-            top-[520px]
-            h-[280px]
-            w-[280px]
-            rounded-full
-            bg-[#FFF5D9]
-          "
-        />
-      </div>
-
-      {/* =================================================
-          APP
-      ================================================= */}
-
-      <div
-        className="
-          relative
-          z-10
-          mx-auto
-          w-full
-          max-w-[475px]
-        "
-      >
-        {/* =================================================
-            HEADER
-        ================================================= */}
-
-        <header
-          className="
-            px-5
-            pb-5
-            pt-7
-          "
-        >
-          <div
-            className="
-              mb-2
-              flex
-              items-center
-              gap-2
-            "
-          >
-            <Route
-              size={
-                13
-              }
-              className="
-                text-[#C78B00]
-              "
-            />
-
-            <span
-              className="
-                text-[9px]
-                font-extrabold
-                uppercase
-                tracking-[1.7px]
-                text-[#B77D00]
-              "
-            >
-              Journeys
-            </span>
-
-            <div
-              className="
-                h-[3px]
-                w-7
-                rounded-full
-                bg-[#FFB400]
-              "
-            />
-          </div>
-
-          <div
-            className="
-              flex
-              items-end
-              justify-between
-              gap-3
-            "
-          >
+    <div className="parent-trips">
+      <div className="parent-trips__shell app-screen-width">
+        <header className="parent-trips__header">
+          <BrandLogo className="parent-trips__logo" />
+          <div className="parent-trips__heading">
             <div>
-              <h1
-                className="
-                  text-[28px]
-                  font-extrabold
-                  tracking-[-0.7px]
-                  text-black
-                "
-              >
-                Ride History
-              </h1>
-
-              <p
-                className="
-                  mt-1.5
-                  text-[11px]
-                  leading-5
-                  text-zinc-500
-                "
-              >
-                Review your child's
-                completed school rides.
-              </p>
+              <h1>Ride History</h1>
+              <p>Review your child’s completed school rides.</p>
             </div>
-
-            <div
-              className="
-                flex
-                h-[50px]
-                w-[50px]
-                shrink-0
-                items-center
-                justify-center
-                rounded-[16px]
-                border
-                border-[#EBD58A]
-                bg-[#FFF4CE]
-                text-black
-              "
-            >
-              <Route
-                size={
-                  22
-                }
-              />
-            </div>
+            <span className="parent-trips__heading-icon" aria-hidden="true"><Route size={22} /></span>
           </div>
         </header>
 
-        {/* =================================================
-            STATS
-        ================================================= */}
+        <section className="parent-trips__stats" aria-label="Ride summary">
+          <StatBox value={loading || loadError ? "—" : totalCompleted} label="Completed" />
+          <StatBox value={loading || loadError ? "—" : morningTrips} label="Morning" />
+          <StatBox value={loading || loadError ? "—" : afternoonTrips} label="Afternoon" />
+        </section>
 
-        <div
-          className="
-            px-4
-          "
-        >
-          <div
-            className="
-              grid
-              grid-cols-3
-              overflow-hidden
-              rounded-[22px]
-              border
-              border-[#EFDEAA]
-              bg-white
-              shadow-[0_10px_28px_rgba(82,63,13,0.055)]
-            "
-          >
-            <StatBox
-              value={
-                totalCompleted
-              }
-              label="Completed"
-            />
-
-            <StatBox
-              value={
-                morningTrips
-              }
-              label="Morning"
-              border
-            />
-
-            <StatBox
-              value={
-                afternoonTrips
-              }
-              label="Afternoon"
-            />
-          </div>
-        </div>
-
-        {/* =================================================
-            SECTION
-        ================================================= */}
-
-        <div
-          className="
-            mb-3
-            mt-7
-            flex
-            items-center
-            justify-between
-            px-4
-          "
-        >
-          <div>
-            <p
-              className="
-                text-[9px]
-                font-extrabold
-                uppercase
-                tracking-[1.4px]
-                text-[#B77D00]
-              "
-            >
-              History
-            </p>
-
-            <h2
-              className="
-                mt-1
-                text-[18px]
-                font-extrabold
-                text-black
-              "
-            >
-              Recent Rides
-            </h2>
-          </div>
-
-          <div
-            className="
-              h-[4px]
-              w-8
-              rounded-full
-              bg-[#FFB400]
-            "
-          />
-        </div>
-
-        {/* =================================================
-            TRIPS
-        ================================================= */}
-
-        <main
-          className="
-            px-3
-          "
-        >
+        <main className="parent-trips__history" aria-labelledby="recent-rides-title" aria-busy={loading}>
+          <h2 id="recent-rides-title">Recent Rides</h2>
           {loading ? (
-            <div
-              className="
-                space-y-4
-              "
-            >
-              <Skeleton />
-
-              <Skeleton />
-
-              <Skeleton />
+            <div className="parent-trips__list" role="status">
+              <span className="sr-only">Loading ride history</span>
+              <div aria-hidden="true"><Skeleton /></div>
+              <div aria-hidden="true"><Skeleton /></div>
             </div>
-          ) : historyTrips
-              .length ===
-            0 ? (
+          ) : loadError ? (
+            <div className="parent-trips__state parent-trips__error" role="alert">
+              <AlertCircle size={24} aria-hidden="true" />
+              <h3>Couldn’t load ride history</h3>
+              <p>Check your connection and try again.</p>
+              <button className="parent-trips__retry" type="button" onClick={fetchTrips}>Try again</button>
+            </div>
+          ) : historyTrips.length === 0 ? (
             <EmptyState />
           ) : (
-            <div
-              className="
-                space-y-4
-              "
-            >
-              {historyTrips.map(
-                (
-                  trip,
-                  index
-                ) => (
-                  <TripCard
-                    key={
-                      trip._id ||
-                      index
-                    }
-                    trip={
-                      trip
-                    }
-                    onDetails={() =>
-                      setSelectedTrip(
-                        trip
-                      )
-                    }
-                    onRate={() => {
-                      /*
-                        Rating endpoint has
-                        not been verified yet.
-                      */
-
-                      alert(
-                        "Driver rating will be connected after the rating API is finalized."
-                      );
-                    }}
-                  />
-                )
-              )}
+            <div className="parent-trips__list">
+              {historyTrips.map((trip, index) => (
+                <TripCard key={trip._id || index} trip={trip} onDetails={() => setSelectedTrip(trip)} />
+              ))}
             </div>
           )}
         </main>
       </div>
-
       {/* =================================================
           TRIP DETAILS MODAL
       ================================================= */}
@@ -646,7 +364,7 @@ function Trips({
           className="
             fixed
             inset-0
-            z-[100]
+            z-[120]
             flex
             items-center
             justify-center
@@ -666,8 +384,14 @@ function Trips({
             ) =>
               event.stopPropagation()
             }
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="parent-trip-details-title"
             className="
-              max-h-[90vh]
+              parent-trips__dialog
+              max-h-[calc(100dvh-6rem)]
+              -translate-y-5
+              sm:max-h-[90vh]
               w-full
               max-w-[420px]
               overflow-y-auto
@@ -684,6 +408,7 @@ function Trips({
 
             <div
               className="
+                parent-trips__dialog-header
                 relative
                 overflow-hidden
                 border-b
@@ -749,6 +474,7 @@ function Trips({
                   </div>
 
                   <h2
+                    id="parent-trip-details-title"
                     className="
                       text-[23px]
                       font-extrabold
@@ -760,6 +486,7 @@ function Trips({
 
                   <p
                     className="
+                      parent-trips__dialog-subtitle
                       mt-1
                       text-[10px]
                       text-zinc-500
@@ -778,7 +505,9 @@ function Trips({
                       null
                     )
                   }
+                  aria-label="Close trip details"
                   className="
+                    parent-trips__dialog-close
                     flex
                     h-10
                     w-10
@@ -1090,6 +819,7 @@ function Trips({
                   )
                 }
                 className="
+                  parent-trips__dialog-done
                   mt-5
                   flex
                   h-[50px]
@@ -1112,17 +842,6 @@ function Trips({
           </div>
         </div>
       )}
-
-      {/* =================================================
-          BOTTOM NAV
-      ================================================= */}
-
-      <BottomNav
-        active="trips"
-        setActive={
-          setTab
-        }
-      />
     </div>
   );
 }
@@ -1131,620 +850,69 @@ function Trips({
    STAT BOX
 ========================================================= */
 
-function StatBox({
-  value,
-  label,
-  border = false,
-}) {
+function StatBox({ value, label }) {
   return (
-    <div
-      className={`
-        px-2
-        py-4
-        text-center
-
-        ${
-          border
-            ? "border-l border-r border-[#F2E4B7]"
-            : ""
-        }
-      `}
-    >
-      <p
-        className="
-          text-[22px]
-          font-extrabold
-          text-black
-        "
-      >
-        {
-          value
-        }
-      </p>
-
-      <p
-        className="
-          mt-1
-          text-[9px]
-          font-semibold
-          text-[#B77D00]
-        "
-      >
-        {
-          label
-        }
-      </p>
+    <div className="parent-trips__stat">
+      <strong>{value}</strong>
+      <span>{label}</span>
     </div>
   );
 }
 
-/* =========================================================
-   TRIP CARD
-========================================================= */
-
-function TripCard({
-  trip,
-  onDetails,
-  onRate,
-}) {
-  const tripDate =
-    trip.startTime ||
-    trip.createdAt;
-
-  const driverName =
-    getDriverName(
-      trip
-    );
-
-  const rating =
-    trip.driverRating ??
-    trip.driver?.rating ??
-    trip.rating ??
-    null;
-
-  const distance =
-    getDistance(
-      trip
-    );
-
-  const pickup =
-    getPickupLocation(
-      trip
-    );
-
-  const drop =
-    getDropLocation(
-      trip
-    );
-
-  const pickupTime =
-    trip.pickupTime ||
-    trip.startTime;
-
-  const dropTime =
-    trip.dropTime ||
-    trip.endTime ||
-    trip.completedAt;
+function TripCard({ trip, onDetails }) {
+  const tripDate = trip.startTime || trip.createdAt;
+  const driverName = getDriverName(trip);
+  const pickupTime = trip.pickupTime || trip.startTime;
+  const dropTime = trip.dropTime || trip.endTime || trip.completedAt;
 
   return (
-    <article
-      className="
-        overflow-hidden
-        rounded-[24px]
-        border
-        border-[#EEDC9E]
-        bg-white
-        shadow-[0_10px_28px_rgba(79,61,12,0.055)]
-      "
-    >
-      {/* =================================================
-          TOP ACCENT
-      ================================================= */}
-
-      <div
-        className="
-          h-[4px]
-          bg-[#FFB400]
-        "
-      />
-
-      <div
-        className="
-          p-4
-        "
-      >
-        {/* =================================================
-            DATE + STATUS
-        ================================================= */}
-
-        <div
-          className="
-            flex
-            items-center
-            justify-between
-            gap-3
-          "
-        >
-          <div
-            className="
-              flex
-              items-center
-              gap-2
-            "
-          >
-            <div
-              className="
-                flex
-                h-8
-                w-8
-                items-center
-                justify-center
-                rounded-[10px]
-                bg-[#FFF4CE]
-                text-[#C88B00]
-              "
-            >
-              <CalendarDays
-                size={
-                  15
-                }
-              />
-            </div>
-
-            <div>
-              <p
-                className="
-                  text-[13px]
-                  font-bold
-                  text-black
-                "
-              >
-                {formatDate(
-                  tripDate
-                )}
-              </p>
-
-              <p
-                className="
-                  mt-[1px]
-                  text-[8px]
-                  text-zinc-400
-                "
-              >
-                {trip.tripType
-                  ? `${capitalize(
-                      trip.tripType
-                    )} Ride`
-                  : "School Ride"}
-              </p>
-            </div>
-          </div>
-
-          <StatusBadge />
+    <article className="parent-trips__card">
+      <div className="parent-trips__card-header">
+        <span className="parent-trips__date-icon" aria-hidden="true"><CalendarDays size={17} /></span>
+        <div className="parent-trips__card-date">
+          <h3>{formatDate(tripDate)}</h3>
+          <p>{trip.tripType ? `${capitalize(trip.tripType)} Ride` : "School Ride"}</p>
         </div>
-
-        {/* =================================================
-            DRIVER
-        ================================================= */}
-
-        <div
-          className="
-            mt-5
-            flex
-            items-center
-            gap-3
-          "
-        >
-          <div
-            className="
-              flex
-              h-[54px]
-              w-[54px]
-              shrink-0
-              items-center
-              justify-center
-              overflow-hidden
-              rounded-[17px]
-              border
-              border-[#F1D784]
-              bg-[#FFE9A8]
-              text-black
-            "
-          >
-            {trip
-              ?.driver
-              ?.profilePhoto ? (
-              <img
-                src={
-                  trip.driver
-                    .profilePhoto
-                }
-                alt={
-                  driverName
-                }
-                className="
-                  h-full
-                  w-full
-                  object-cover
-                "
-              />
-            ) : (
-              <User
-                size={
-                  25
-                }
-              />
-            )}
-          </div>
-
-          <div
-            className="
-              min-w-0
-              flex-1
-            "
-          >
-            <p
-              className="
-                text-[8px]
-                uppercase
-                tracking-[1px]
-                text-zinc-400
-              "
-            >
-              Driver
-            </p>
-
-            <h3
-              className="
-                mt-[2px]
-                truncate
-                text-[15px]
-                font-bold
-                text-black
-              "
-            >
-              {
-                driverName
-              }
-            </h3>
-
-            <div
-              className="
-                mt-1
-                flex
-                items-center
-                gap-1
-              "
-            >
-              <Star
-                size={
-                  14
-                }
-                className="
-                  fill-[#FFB400]
-                  text-[#FFB400]
-                "
-              />
-
-              <span
-                className="
-                  text-[10px]
-                  font-semibold
-                  text-zinc-500
-                "
-              >
-                {rating !==
-                null
-                  ? Number(
-                      rating
-                    ).toFixed(
-                      1
-                    )
-                  : "—"}
-              </span>
-            </div>
-          </div>
-
-          {/* =================================================
-              DISTANCE
-          ================================================= */}
-
-          <div
-            className="
-              border-l
-              border-[#F0E5C4]
-              pl-3
-            "
-          >
-            <Navigation
-              size={
-                20
-              }
-              className="
-                text-[#D09400]
-              "
-            />
-
-            <p
-              className="
-                mt-1
-                whitespace-nowrap
-                text-[12px]
-                font-bold
-                text-black
-              "
-            >
-              {
-                distance
-              }
-            </p>
-
-            <p
-              className="
-                text-[7px]
-                text-zinc-400
-              "
-            >
-              Distance
-            </p>
-          </div>
-        </div>
-
-        {/* =================================================
-            ROUTE
-        ================================================= */}
-
-        <div
-          className="
-            mt-5
-            rounded-[18px]
-            border
-            border-[#F0E3BB]
-            bg-[#FFFDF7]
-            px-4
-            py-4
-          "
-        >
-          <TripRouteLine
-            type="pickup"
-            label="Pickup"
-            location={
-              pickup
-            }
-            time={formatTime(
-              pickupTime
-            )}
-          />
-
-          <div
-            className="
-              ml-[6px]
-              h-7
-              w-[2px]
-              bg-[#FFB400]
-            "
-          />
-
-          <TripRouteLine
-            type="drop"
-            label="Drop-off"
-            location={
-              drop
-            }
-            time={formatTime(
-              dropTime
-            )}
-          />
-        </div>
-
-        {/* =================================================
-            ACTIONS
-        ================================================= */}
-
-        <div
-          className="
-            mt-4
-            grid
-            grid-cols-2
-            gap-3
-          "
-        >
-          <button
-            type="button"
-            onClick={
-              onDetails
-            }
-            className="
-              flex
-              h-[47px]
-              items-center
-              justify-center
-              gap-2
-              rounded-[13px]
-              border
-              border-[#E6D394]
-              bg-white
-              text-[12px]
-              font-semibold
-              text-black
-              transition
-              hover:bg-[#FFF8DF]
-              active:scale-[0.98]
-            "
-          >
-            <FileText
-              size={
-                16
-              }
-            />
-
-            Details
-          </button>
-
-          <button
-            type="button"
-            onClick={
-              onRate
-            }
-            className="
-              flex
-              h-[47px]
-              items-center
-              justify-center
-              gap-2
-              rounded-[13px]
-              bg-[#FFB400]
-              text-[12px]
-              font-bold
-              text-black
-              transition
-              hover:bg-[#F2A900]
-              active:scale-[0.98]
-            "
-          >
-            <Star
-              size={
-                16
-              }
-            />
-
-            Rate Driver
-
-            <ChevronRight
-              size={
-                16
-              }
-            />
-          </button>
-        </div>
+        <StatusBadge />
       </div>
+
+      <div className="parent-trips__stops">
+        <TripRouteLine type="pickup" label="Pickup" location={getPickupLocation(trip)} time={formatTime(pickupTime)} />
+        <TripRouteLine type="drop" label="Drop-off" location={getDropLocation(trip)} time={formatTime(dropTime)} />
+      </div>
+
+      <div className="parent-trips__driver">
+        <span className="parent-trips__avatar" aria-hidden="true">
+          {trip.driver?.profilePhoto ? <img src={trip.driver.profilePhoto} alt="" loading="lazy" /> : <User size={17} />}
+        </span>
+        <div className="parent-trips__driver-name"><span>Driver</span><strong>{driverName}</strong></div>
+        <div className="parent-trips__distance"><span>Distance</span><strong>{getDistance(trip)}</strong></div>
+      </div>
+
+      <button className="parent-trips__details" type="button" onClick={onDetails}>
+        View trip details <ChevronRight size={17} aria-hidden="true" />
+      </button>
     </article>
   );
 }
 
-/* =========================================================
-   STATUS BADGE
-========================================================= */
-
 function StatusBadge() {
   return (
-    <div
-      className="
-        flex
-        items-center
-        gap-1.5
-        rounded-full
-        bg-[#FFF0B8]
-        px-3
-        py-1.5
-      "
-    >
-      <CheckCircle2
-        size={
-          12
-        }
-        className="
-          text-[#B87D00]
-        "
-      />
-
-      <span
-        className="
-          text-[8px]
-          font-extrabold
-          text-[#8E6200]
-        "
-      >
-        COMPLETED
-      </span>
-    </div>
+    <span className="parent-trips__status">
+      <CheckCircle2 size={14} aria-hidden="true" /> Completed
+    </span>
   );
 }
 
-/* =========================================================
-   ROUTE LINE
-========================================================= */
-
-function TripRouteLine({
-  type,
-  label,
-  location,
-  time,
-}) {
-  const pickup =
-    type ===
-    "pickup";
-
+function TripRouteLine({ type, label, location, time }) {
   return (
-    <div
-      className="
-        grid
-        grid-cols-[16px_1fr_auto]
-        items-start
-        gap-3
-      "
-    >
-      <div
-        className={`
-          mt-1
-          h-[13px]
-          w-[13px]
-          rounded-full
-          border-2
-
-          ${
-            pickup
-              ? "border-[#FFB400] bg-[#FFB400]"
-              : "border-[#C89418] bg-[#FFF2C8]"
-          }
-        `}
-      />
-
-      <div
-        className="
-          min-w-0
-        "
-      >
-        <p
-          className="
-            text-[10px]
-            font-bold
-            text-black
-          "
-        >
-          {
-            label
-          }
-        </p>
-
-        <p
-          className="
-            mt-[2px]
-            text-[10px]
-            leading-4
-            text-zinc-500
-          "
-        >
-          {truncateAddress(
-            location,
-            48
-          )}
-        </p>
+    <div className="parent-trips__stop">
+      <span className={`parent-trips__dot parent-trips__dot--${type}`} aria-hidden="true" />
+      <div className="parent-trips__stop-address">
+        <strong>{label}</strong>
+        <p>{truncateAddress(location, 48)}</p>
       </div>
-
-      <span
-        className="
-          whitespace-nowrap
-          pt-[2px]
-          text-[10px]
-          font-semibold
-          text-zinc-500
-        "
-      >
-        {
-          time
-        }
-      </span>
+      <span className="parent-trips__stop-time">{time}</span>
     </div>
   );
 }
@@ -2131,63 +1299,10 @@ function PhotoLocation({
 
 function EmptyState() {
   return (
-    <div
-      className="
-        rounded-[24px]
-        border
-        border-[#EDD98F]
-        bg-white
-        px-6
-        py-14
-        text-center
-        shadow-[0_8px_24px_rgba(82,65,16,0.05)]
-      "
-    >
-      <div
-        className="
-          mx-auto
-          flex
-          h-20
-          w-20
-          items-center
-          justify-center
-          rounded-[24px]
-          bg-[#FFF0BA]
-          text-black
-        "
-      >
-        <Route
-          size={
-            33
-          }
-        />
-      </div>
-
-      <h3
-        className="
-          mt-5
-          text-[18px]
-          font-bold
-          text-black
-        "
-      >
-        No completed rides yet
-      </h3>
-
-      <p
-        className="
-          mx-auto
-          mt-2
-          max-w-[240px]
-          text-[11px]
-          leading-5
-          text-zinc-500
-        "
-      >
-        Completed school rides
-        will automatically appear
-        here.
-      </p>
+    <div className="parent-trips__state">
+      <span className="parent-trips__empty-icon" aria-hidden="true"><Route size={27} /></span>
+      <h3>No completed rides yet</h3>
+      <p>Your school rides will appear here once they’re completed.</p>
     </div>
   );
 }
@@ -2400,6 +1515,8 @@ function getDistance(
   const distance =
     trip?.distance ??
     trip?.distanceKm ??
+    trip?.routeDistanceKm ??
+    trip?.child?.routeDistance ??
     trip?.route?.distance ??
     trip?.routeDistance;
 

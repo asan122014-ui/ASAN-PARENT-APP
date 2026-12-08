@@ -6,13 +6,10 @@ import {
 
 import {
   User,
-  Phone,
-  Mail,
+  ArrowLeft,
+  ChevronRight,
   MapPin,
-  Map,
-  ArrowRight,
   Loader2,
-  ShieldCheck,
   CheckCircle2,
   Search,
   Navigation,
@@ -21,17 +18,14 @@ import {
 } from "lucide-react";
 
 import {
-  motion,
-} from "framer-motion";
-
-import {
   GoogleMap,
   Marker,
   Autocomplete,
   useJsApiLoader,
 } from "@react-google-maps/api";
 
-import OnboardingLayout from "./OnboardingLayout";
+import BrandLogo from "../../../components/BrandLogo";
+import "./ParentRegistrationStep.css";
 
 /* =========================================================
    GOOGLE MAPS
@@ -160,6 +154,20 @@ const getValidCoordinates = (
    PARENT REGISTRATION STEP
 ========================================================= */
 
+function SignupField({ id, label, prefix, error, children }) {
+  return (
+    <div>
+      <label className="parent-signup__label" htmlFor={id}>{label}</label>
+      <div className={error ? "parent-signup__field parent-signup__field--error" : "parent-signup__field"}>
+        {prefix && <span className="parent-signup__prefix" aria-hidden="true"><svg width="20" height="14" viewBox="0 0 30 20" focusable="false"><path fill="#ff9933" d="M0 0h30v20H0z"/><path fill="#fff" d="M0 6.67h30v6.66H0z"/><path fill="#138808" d="M0 13.33h30V20H0z"/><circle cx="15" cy="10" r="2.55" fill="none" stroke="#06038d" strokeWidth=".75"/><path d="M15 7.7v4.6m-2.3-2.3h4.6m-3.9-1.6 3.2 3.2m0-3.2-3.2 3.2" fill="none" stroke="#06038d" strokeWidth=".45"/></svg>{prefix}</span>}
+        {children}
+      </div>
+      {error && <p className="parent-signup__field-error" id={id + "-error"}>{error}</p>}
+    </div>
+  );
+}
+
+
 function ParentRegistrationStep({
   form,
   setForm,
@@ -265,10 +273,14 @@ function ParentRegistrationStep({
     setUsingFallback,
   ] = useState(false);
 
-  const [
-    locationMessage,
-    setLocationMessage,
-  ] = useState("");
+  const [pickerError, setPickerError] = useState("");
+  const locationRequest = useRef(0);
+  const beginManualSelection = () => {
+    const request = ++locationRequest.current;
+    setLocating(false);
+    setGeocoding(false);
+    return request;
+  };
 
   /* =======================================================
      REFS
@@ -426,7 +438,8 @@ function ParentRegistrationStep({
   const reverseGeocode =
     async (
       lat,
-      lng
+      lng,
+      request = locationRequest.current
     ) => {
       if (
         !googleMapsLoaded ||
@@ -471,9 +484,7 @@ function ParentRegistrationStep({
 
         return "";
       } finally {
-        setGeocoding(
-          false
-        );
+        if (request === locationRequest.current) setGeocoding(false);
       }
     };
 
@@ -493,10 +504,8 @@ function ParentRegistrationStep({
         true
       );
 
-      setLocationMessage(
-        message ||
-          "Current location unavailable. Showing Hyderabad as fallback."
-      );
+      setMapAddress("");
+      setPickerError(message || "We couldn't find your location. Search for your address or tap the map.");
 
       if (
         mapRef.current
@@ -527,23 +536,15 @@ function ParentRegistrationStep({
   ======================================================= */
 
   const fetchCurrentLocation =
-    async ({
-      showErrors = false,
-    } = {}) => {
+    async () => {
+      const request = ++locationRequest.current;
+      setGeocoding(false);
       if (
         !navigator.geolocation
       ) {
         await applyFallbackLocation(
-          "Location services are unavailable. Showing Hyderabad as fallback."
+          "Location services aren't available. Search for your address or tap the map."
         );
-
-        if (
-          showErrors
-        ) {
-          alert(
-            "Location services are not supported on this device."
-          );
-        }
 
         return;
       }
@@ -552,14 +553,13 @@ function ParentRegistrationStep({
         true
       );
 
-      setLocationMessage(
-        "Finding your current location..."
-      );
+      setPickerError("");
 
       navigator.geolocation.getCurrentPosition(
         async (
           position
         ) => {
+          if (request !== locationRequest.current) return;
           try {
             const lat =
               position.coords
@@ -579,7 +579,7 @@ function ParentRegistrationStep({
               !location
             ) {
               await applyFallbackLocation(
-                "Invalid GPS coordinates received. Showing Hyderabad as fallback."
+                "We couldn't find your location. Search for your address or tap the map."
               );
 
               return;
@@ -593,9 +593,8 @@ function ParentRegistrationStep({
               false
             );
 
-            setLocationMessage(
-              "Current location detected."
-            );
+            setPickerError("");
+            setMapAddress("");
 
             if (
               mapRef.current
@@ -627,6 +626,7 @@ function ParentRegistrationStep({
                   location.lat,
                   location.lng
                 );
+              if (request !== locationRequest.current) return;
 
               if (
                 address
@@ -638,6 +638,8 @@ function ParentRegistrationStep({
                 setSearchValue(
                   address
                 );
+              } else {
+                setPickerError("We found your pin but couldn't find its address. Search for your address or move the pin.");
               }
             }
 
@@ -645,15 +647,14 @@ function ParentRegistrationStep({
               true
             );
           } finally {
-            setLocating(
-              false
-            );
+            if (request === locationRequest.current) setLocating(false);
           }
         },
 
         async (
           geoError
         ) => {
+          if (request !== locationRequest.current) return;
           console.warn(
             "Current location failed:",
             geoError
@@ -664,50 +665,28 @@ function ParentRegistrationStep({
           );
 
           let message =
-            "Unable to detect your current location.";
+            "We couldn't find your location. Search for your address or tap the map.";
 
           if (
             geoError.code === 1
           ) {
             message =
-              "Location permission was denied. Showing Hyderabad as fallback.";
+              "Location access is off. Allow it in your settings, or search for your address.";
           } else if (
             geoError.code === 2
           ) {
             message =
-              "Your current location is unavailable. Showing Hyderabad as fallback.";
+              "We couldn't find your location. Search for your address or tap the map.";
           } else if (
             geoError.code === 3
           ) {
             message =
-              "Location request timed out. Showing Hyderabad as fallback.";
+              "Finding your location took too long. Try My Location again or search for your address.";
           }
 
           await applyFallbackLocation(
             message
           );
-
-          if (
-            showErrors
-          ) {
-            if (
-              geoError.code === 1
-            ) {
-              alert(
-                "Location permission is disabled. Please enable location access for ASANRIDES."
-              );
-            } else if (
-              geoError.code === 3
-            ) {
-              alert(
-                "Location request timed out. Please make sure GPS is enabled and try again."
-              );
-            } else {
-              alert(
-                "Unable to detect your current location."
-              );
-            }
-          }
         },
 
         {
@@ -773,10 +752,7 @@ function ParentRegistrationStep({
     initialLocationStartedRef.current =
       true;
 
-    fetchCurrentLocation({
-      showErrors:
-        false,
-    });
+    fetchCurrentLocation();
   }, []);
 
   /* =======================================================
@@ -813,6 +789,7 @@ function ParentRegistrationStep({
 
     const resolveInitialAddress =
       async () => {
+        const request = locationRequest.current;
         const location =
           getValidCoordinates(
             mapLocation?.lat,
@@ -830,6 +807,7 @@ function ParentRegistrationStep({
             location.lat,
             location.lng
           );
+        if (request !== locationRequest.current) return;
 
         if (
           address
@@ -841,6 +819,8 @@ function ParentRegistrationStep({
           setSearchValue(
             address
           );
+        } else {
+          setPickerError("We found your pin but couldn't find its address. Search for your address or move the pin.");
         }
       };
 
@@ -870,6 +850,7 @@ function ParentRegistrationStep({
       if (
         savedLocation
       ) {
+        beginManualSelection();
         setMapLocation(
           savedLocation
         );
@@ -887,6 +868,8 @@ function ParentRegistrationStep({
         );
       }
 
+      if (savedLocation) setPickerError("");
+
       setShowMapPicker(
         true
       );
@@ -900,10 +883,7 @@ function ParentRegistrationStep({
         !savedLocation &&
         !initialLocationChecked
       ) {
-        await fetchCurrentLocation({
-          showErrors:
-            false,
-        });
+        await fetchCurrentLocation();
       }
     };
 
@@ -948,9 +928,7 @@ function ParentRegistrationStep({
       if (
         !location
       ) {
-        alert(
-          "Please select a location from the Google suggestions."
-        );
+        setPickerError("Choose an address from the search suggestions, or tap the map.");
 
         return;
       }
@@ -964,9 +942,7 @@ function ParentRegistrationStep({
       if (
         !selectedLocation
       ) {
-        alert(
-          "Unable to determine coordinates for this location."
-        );
+        setPickerError("We couldn't locate that result. Try a nearby landmark or tap the map.");
 
         return;
       }
@@ -977,6 +953,7 @@ function ParentRegistrationStep({
         searchValue ||
         "";
 
+      beginManualSelection();
       setMapLocation(
         selectedLocation
       );
@@ -993,9 +970,7 @@ function ParentRegistrationStep({
         false
       );
 
-      setLocationMessage(
-        "Search location selected."
-      );
+      setPickerError("");
 
       if (
         mapRef.current
@@ -1036,6 +1011,7 @@ function ParentRegistrationStep({
         return;
       }
 
+      const request = beginManualSelection();
       setMapLocation(
         location
       );
@@ -1044,15 +1020,15 @@ function ParentRegistrationStep({
         false
       );
 
-      setLocationMessage(
-        "Location selected on map."
-      );
+      setPickerError("");
+      setMapAddress("");
 
       const address =
         await reverseGeocode(
           location.lat,
           location.lng
         );
+      if (request !== locationRequest.current) return;
 
       if (
         address
@@ -1064,6 +1040,8 @@ function ParentRegistrationStep({
         setSearchValue(
           address
         );
+      } else {
+        setPickerError("We couldn't find an address for that pin. Move it slightly or search for a nearby landmark.");
       }
     };
 
@@ -1093,6 +1071,7 @@ function ParentRegistrationStep({
         return;
       }
 
+      const request = beginManualSelection();
       setMapLocation(
         location
       );
@@ -1101,15 +1080,15 @@ function ParentRegistrationStep({
         false
       );
 
-      setLocationMessage(
-        "Location marker moved."
-      );
+      setPickerError("");
+      setMapAddress("");
 
       const address =
         await reverseGeocode(
           location.lat,
           location.lng
         );
+      if (request !== locationRequest.current) return;
 
       if (
         address
@@ -1121,6 +1100,8 @@ function ParentRegistrationStep({
         setSearchValue(
           address
         );
+      } else {
+        setPickerError("We couldn't find an address for that pin. Move it slightly or search for a nearby landmark.");
       }
     };
 
@@ -1130,10 +1111,7 @@ function ParentRegistrationStep({
 
   const useCurrentLocation =
     async () => {
-      await fetchCurrentLocation({
-        showErrors:
-          true,
-      });
+      await fetchCurrentLocation();
     };
 
   /* =======================================================
@@ -1151,9 +1129,7 @@ function ParentRegistrationStep({
       if (
         !location
       ) {
-        alert(
-          "Please select a valid location."
-        );
+        setPickerError("Choose an address from search or tap the map.");
 
         return;
       }
@@ -1168,12 +1144,9 @@ function ParentRegistrationStep({
       */
 
       if (
-        usingFallback &&
-        !mapAddress?.trim()
+        usingFallback
       ) {
-        alert(
-          "Your current location could not be detected. Please search for your home address or select it manually on the map."
-        );
+        setPickerError("Search for your home address or tap the map before confirming.");
 
         return;
       }
@@ -1186,9 +1159,7 @@ function ParentRegistrationStep({
       if (
         !address
       ) {
-        alert(
-          "Please search for a location or select a point on the map."
-        );
+        setPickerError("Search for your home address or tap the map before confirming.");
 
         return;
       }
@@ -1222,10 +1193,13 @@ function ParentRegistrationStep({
      SUBMIT
   ======================================================= */
 
+  const [submitted, setSubmitted] = useState(false);
+
   const handleSubmit = (
     event
   ) => {
     event.preventDefault();
+    setSubmitted(true);
 
     if (
       !canContinue ||
@@ -1242,833 +1216,51 @@ function ParentRegistrationStep({
     }
   };
 
-  /* =======================================================
-     DISPLAY COORDINATES
-  ======================================================= */
-
-  const displayLatitude =
-    validFormLocation?.lat;
-
-  const displayLongitude =
-    validFormLocation?.lng;
-
-  /* =======================================================
-     UI
-  ======================================================= */
-
   return (
     <>
-      <OnboardingLayout
-        showBack
-        onBack={
-          onBack
-        }
-        showBrand
-        compactBrand={false}
-        eyebrow="Parent Registration"
-        title="Create Your Account"
-        subtitle="Set up your Parent profile and home location to continue."
-      >
-        <form
-          onSubmit={
-            handleSubmit
-          }
-          className="w-full"
-        >
-          {/* =================================================
-              HEADER
-          ================================================= */}
-
-          <div
-            className="
-              flex
-              items-start
-              justify-between
-              gap-4
-            "
-          >
-            <div>
-              <div
-                className="
-                  flex
-                  items-center
-                  gap-2
-                "
-              >
-                <User
-                  size={14}
-                  className="text-[#CF9100]"
-                />
-
-                <p
-                  className="
-                    text-[9px]
-                    font-extrabold
-                    uppercase
-                    tracking-[1.6px]
-                    text-[#B97E00]
-                  "
-                >
-                  Parent Profile
-                </p>
-              </div>
-
-              <h2
-                className="
-                  mt-1
-                  text-[21px]
-                  font-extrabold
-                  tracking-[-0.3px]
-                  text-black
-                "
-              >
-                Your details
-              </h2>
-
-              <p
-                className="
-                  mt-1.5
-                  max-w-[275px]
-                  text-[10px]
-                  leading-[17px]
-                  text-zinc-500
-                "
-              >
-                Enter your information and choose your exact home location.
-              </p>
-            </div>
-
-            <div
-              className="
-                flex
-                h-[48px]
-                w-[48px]
-                shrink-0
-                items-center
-                justify-center
-                rounded-[16px]
-                bg-[#FFB400]
-                text-black
-                shadow-[0_8px_20px_rgba(255,180,0,0.20)]
-              "
-            >
-              <ShieldCheck
-                size={21}
-                strokeWidth={2}
-              />
-            </div>
-          </div>
-
-          {/* =================================================
-              FULL NAME
-          ================================================= */}
-
-          <div className="mt-7">
-            <label
-              htmlFor="parent-name"
-              className="
-                ml-1
-                text-[9px]
-                font-extrabold
-                uppercase
-                tracking-[1.4px]
-                text-[#C58800]
-              "
-            >
-              Full Name
-            </label>
-
-            <div
-              className="
-                mt-2
-                flex
-                h-[62px]
-                items-center
-                rounded-[20px]
-                border
-                border-[#E8D7A5]
-                bg-[#FFFDF8]
-                px-3
-                transition
-                focus-within:border-[#FFB400]
-                focus-within:bg-white
-                focus-within:ring-4
-                focus-within:ring-[#FFB400]/10
-              "
-            >
-              <div
-                className="
-                  flex
-                  h-[42px]
-                  w-[42px]
-                  shrink-0
-                  items-center
-                  justify-center
-                  rounded-[14px]
-                  bg-[#FFEAAE]
-                  text-[#CF8D00]
-                "
-              >
-                <User
-                  size={19}
-                />
-              </div>
-
-              <input
-                id="parent-name"
-                type="text"
-                autoComplete="name"
-                placeholder="Enter your full name"
-                value={
-                  form?.name || ""
-                }
-                disabled={
-                  loading
-                }
-                onChange={(
-                  event
-                ) =>
-                  updateField(
-                    "name",
-                    event.target.value
-                  )
-                }
-                className="
-                  ml-3
-                  h-full
-                  min-w-0
-                  flex-1
-                  bg-transparent
-                  text-[14px]
-                  font-semibold
-                  text-black
-                  outline-none
-                  placeholder:font-medium
-                  placeholder:text-zinc-400
-                  disabled:opacity-60
-                "
-              />
-            </div>
-          </div>
-
-          {/* =================================================
-              EMAIL
-          ================================================= */}
-
-          <div className="mt-5">
-            <label
-              htmlFor="parent-email"
-              className="
-                ml-1
-                text-[9px]
-                font-extrabold
-                uppercase
-                tracking-[1.4px]
-                text-[#C58800]
-              "
-            >
-              Email Address
-            </label>
-
-            <div
-              className="
-                mt-2
-                flex
-                h-[62px]
-                items-center
-                rounded-[20px]
-                border
-                border-[#E8D7A5]
-                bg-[#FFFDF8]
-                px-3
-                transition
-                focus-within:border-[#FFB400]
-                focus-within:bg-white
-                focus-within:ring-4
-                focus-within:ring-[#FFB400]/10
-              "
-            >
-              <div
-                className="
-                  flex
-                  h-[42px]
-                  w-[42px]
-                  shrink-0
-                  items-center
-                  justify-center
-                  rounded-[14px]
-                  bg-[#FFEAAE]
-                  text-[#CF8D00]
-                "
-              >
-                <Mail
-                  size={18}
-                />
-              </div>
-
-              <input
-                id="parent-email"
-                type="email"
-                autoComplete="email"
-                inputMode="email"
-                placeholder="parent@example.com"
-                value={
-                  form?.email || ""
-                }
-                disabled={
-                  loading
-                }
-                onChange={
-                  handleEmailChange
-                }
-                className="
-                  ml-3
-                  h-full
-                  min-w-0
-                  flex-1
-                  bg-transparent
-                  text-[14px]
-                  font-semibold
-                  text-black
-                  outline-none
-                  placeholder:font-medium
-                  placeholder:text-zinc-400
-                  disabled:opacity-60
-                "
-              />
-            </div>
-
-            <p
-              className="
-                mt-2
-                px-1
-                text-[9px]
-                leading-4
-                text-zinc-400
-              "
-            >
-              A 6-digit verification code will be sent to this email.
-            </p>
-          </div>
-
-          {/* =================================================
-              PHONE
-          ================================================= */}
-
-          <div className="mt-5">
-            <label
-              htmlFor="parent-phone"
-              className="
-                ml-1
-                text-[9px]
-                font-extrabold
-                uppercase
-                tracking-[1.4px]
-                text-[#C58800]
-              "
-            >
-              Mobile Number
-            </label>
-
-            <div
-              className="
-                mt-2
-                flex
-                h-[62px]
-                items-center
-                rounded-[20px]
-                border
-                border-[#E8D7A5]
-                bg-[#FFFDF8]
-                px-3
-                transition
-                focus-within:border-[#FFB400]
-                focus-within:bg-white
-                focus-within:ring-4
-                focus-within:ring-[#FFB400]/10
-              "
-            >
-              <div
-                className="
-                  flex
-                  h-[42px]
-                  w-[42px]
-                  shrink-0
-                  items-center
-                  justify-center
-                  rounded-[14px]
-                  bg-[#FFEAAE]
-                  text-[#CF8D00]
-                "
-              >
-                <Phone
-                  size={18}
-                />
-              </div>
-
-              <div
-                className="
-                  ml-3
-                  flex
-                  h-[34px]
-                  items-center
-                  border-r
-                  border-[#E8D7A5]
-                  pr-3
-                  text-[13px]
-                  font-extrabold
-                  text-black
-                "
-              >
-                +91
-              </div>
-
-              <input
-                id="parent-phone"
-                type="tel"
-                inputMode="numeric"
-                autoComplete="tel"
-                placeholder="Mobile number"
-                value={
-                  form?.phone || ""
-                }
-                maxLength={10}
-                disabled={
-                  loading
-                }
-                onChange={
-                  handlePhoneChange
-                }
-                className="
-                  ml-3
-                  h-full
-                  min-w-0
-                  flex-1
-                  bg-transparent
-                  text-[14px]
-                  font-semibold
-                  tracking-[0.04em]
-                  text-black
-                  outline-none
-                  placeholder:font-medium
-                  placeholder:tracking-normal
-                  placeholder:text-zinc-400
-                  disabled:opacity-60
-                "
-              />
-            </div>
-
-            <p
-              className="
-                mt-2
-                px-1
-                text-[9px]
-                leading-4
-                text-zinc-400
-              "
-            >
-              Used for Parent profile and contact information.
-            </p>
-          </div>
-
-          {/* =================================================
-              HOME LOCATION
-          ================================================= */}
-
-          <div className="mt-6">
-            <div
-              className="
-                mb-2
-                flex
-                items-center
-                justify-between
-                px-1
-              "
-            >
-              <label
-                className="
-                  text-[9px]
-                  font-extrabold
-                  uppercase
-                  tracking-[1.4px]
-                  text-[#C58800]
-                "
-              >
-                Home Location
-              </label>
-
-              {validLocation && (
-                <div
-                  className="
-                    flex
-                    items-center
-                    gap-1
-                    text-[8px]
-                    font-extrabold
-                    uppercase
-                    tracking-[1px]
-                    text-emerald-600
-                  "
-                >
-                  <CheckCircle2
-                    size={12}
-                  />
-
-                  Selected
-                </div>
-              )}
-            </div>
-
-            <motion.button
-              type="button"
-              disabled={
-                loading
-              }
-              onClick={
-                openMapPicker
-              }
-              whileTap={{
-                scale:
-                  0.985,
-              }}
-              className="
-                relative
-                flex
-                min-h-[76px]
-                w-full
-                items-center
-                gap-3
-                overflow-hidden
-                rounded-[22px]
-                border
-                border-[#EFCF70]
-                bg-[#FFF8E7]
-                px-4
-                text-left
-                shadow-[0_6px_18px_rgba(97,74,12,0.05)]
-                disabled:opacity-50
-              "
-            >
-              <div
-                className="
-                  flex
-                  h-[46px]
-                  w-[46px]
-                  shrink-0
-                  items-center
-                  justify-center
-                  rounded-[15px]
-                  bg-[#FFB400]
-                  text-black
-                "
-              >
-                {locating &&
-                !validLocation ? (
-                  <Loader2
-                    size={19}
-                    className="animate-spin"
-                  />
-                ) : (
-                  <Map
-                    size={19}
-                  />
-                )}
-              </div>
-
-              <div
-                className="
-                  min-w-0
-                  flex-1
-                "
-              >
-                <p
-                  className="
-                    text-[8px]
-                    font-extrabold
-                    uppercase
-                    tracking-[1px]
-                    text-[#B97E00]
-                  "
-                >
-                  Home Address
-                </p>
-
-                <p
-                  className="
-                    mt-1
-                    line-clamp-2
-                    text-[11px]
-                    font-semibold
-                    leading-[16px]
-                    text-black
-                  "
-                >
-                  {form?.address
-                    ? form.address
-                    : locating
-                    ? "Detecting your current location..."
-                    : "Search and select your home location"}
-                </p>
-              </div>
-
-              <ArrowRight
-                size={17}
-                className="
-                  shrink-0
-                  text-[#B97E00]
-                "
-              />
-            </motion.button>
-
-            {validLocation &&
-              displayLatitude !==
-                undefined &&
-              displayLongitude !==
-                undefined && (
-                <motion.div
-                  initial={{
-                    opacity:
-                      0,
-
-                    y:
-                      -3,
-                  }}
-                  animate={{
-                    opacity:
-                      1,
-
-                    y:
-                      0,
-                  }}
-                  className="
-                    mt-3
-                    flex
-                    items-start
-                    gap-2
-                    rounded-[15px]
-                    border
-                    border-emerald-100
-                    bg-emerald-50
-                    px-3
-                    py-3
-                  "
-                >
-                  <MapPin
-                    size={15}
-                    className="
-                      mt-0.5
-                      shrink-0
-                      text-emerald-600
-                    "
-                  />
-
-                  <div>
-                    <p
-                      className="
-                        text-[9px]
-                        font-extrabold
-                        uppercase
-                        tracking-[1px]
-                        text-emerald-700
-                      "
-                    >
-                      Home location selected
-                    </p>
-
-                    <p
-                      className="
-                        mt-1
-                        text-[8px]
-                        leading-4
-                        text-emerald-700/70
-                      "
-                    >
-                      {displayLatitude.toFixed(
-                        5
-                      )}
-                      {", "}
-                      {displayLongitude.toFixed(
-                        5
-                      )}
-                    </p>
-                  </div>
-                </motion.div>
-              )}
-          </div>
-
-          {/* =================================================
-              ERROR
-          ================================================= */}
-
-          {error && (
-            <motion.div
-              initial={{
-                opacity: 0,
-                y: -4,
-              }}
-              animate={{
-                opacity: 1,
-                y: 0,
-              }}
-              className="
-                mt-5
-                rounded-[16px]
-                border
-                border-red-200
-                bg-red-50
-                px-4
-                py-3
-              "
-            >
-              <p
-                className="
-                  text-[11px]
-                  font-semibold
-                  leading-5
-                  text-red-600
-                "
-              >
-                {error}
-              </p>
-            </motion.div>
-          )}
-
-          {/* =================================================
-              CONTINUE
-          ================================================= */}
-
-          <motion.button
-            type="submit"
-            disabled={
-              !canContinue ||
-              loading
-            }
-            whileTap={
-              loading
-                ? {}
-                : {
-                    scale:
-                      0.985,
-                  }
-            }
-            className="
-              mt-7
-              flex
-              h-[60px]
-              w-full
-              items-center
-              justify-between
-              rounded-[20px]
-              bg-[#FFB400]
-              px-3
-              pl-5
-              text-black
-              shadow-[0_10px_24px_rgba(255,180,0,0.23)]
-              transition
-              hover:bg-[#FFBE24]
-              disabled:cursor-not-allowed
-              disabled:opacity-50
-            "
-          >
-            <div className="text-left">
-              <p
-                className="
-                  text-[14px]
-                  font-extrabold
-                  leading-none
-                "
-              >
-                {loading
-                  ? "Sending OTP..."
-                  : "Continue"}
-              </p>
-
-              {!loading && (
-                <p
-                  className="
-                    mt-1
-                    text-[9px]
-                    font-semibold
-                    text-black/55
-                  "
-                >
-                  Verify your email to create account
-                </p>
-              )}
-            </div>
-
-            <div
-              className="
-                flex
-                h-[42px]
-                w-[42px]
-                shrink-0
-                items-center
-                justify-center
-                rounded-[14px]
-                bg-black
-                text-white
-              "
-            >
-              {loading ? (
-                <Loader2
-                  size={18}
-                  className="animate-spin"
-                />
-              ) : (
-                <ArrowRight
-                  size={18}
-                />
-              )}
-            </div>
-          </motion.button>
-
-          {/* =================================================
-              SIGN IN
-          ================================================= */}
-
-          <div
-            className="
-              mt-6
-              flex
-              items-center
-              justify-center
-              gap-1.5
-              pb-1
-            "
-          >
-            <span
-              className="
-                text-[10px]
-                font-medium
-                text-zinc-500
-              "
-            >
-              Already registered?
-            </span>
-
-            <button
-              type="button"
-              disabled={
-                loading
-              }
-              onClick={
-                onSignIn
-              }
-              className="
-                text-[10px]
-                font-extrabold
-                text-[#B77D00]
-                transition
-                hover:text-[#8E6200]
-                disabled:opacity-50
-              "
-            >
-              Sign In
+      <main className="parent-signup" aria-labelledby="parent-signup-title">
+        <div className="parent-signup__body">
+          <header className="parent-signup__header">
+            <button type="button" className="parent-signup__back" onClick={onBack} disabled={loading} aria-label="Go back">
+              <ArrowLeft size={20} aria-hidden="true" />
             </button>
-          </div>
-        </form>
-      </OnboardingLayout>
+            <BrandLogo className="parent-signup__logo" />
+            <h1 id="parent-signup-title">Create your account</h1>
+            <p>Enter your details to get started.</p>
+          </header>
+          <form className="parent-signup__form" onSubmit={handleSubmit} noValidate>
+            <SignupField id="parent-name" label="Full name" error={submitted && !validName ? "Enter your full name." : ""}>
+              <input id="parent-name" name="name" type="text" autoComplete="name" placeholder="Enter your full name" value={form?.name || ""} disabled={loading} onChange={(event) => updateField("name", event.target.value)} aria-invalid={submitted && !validName} aria-describedby={submitted && !validName ? "parent-name-error" : undefined} />
+            </SignupField>
+            <SignupField id="parent-email" label="Email address" error={submitted && !validEmail ? "Enter a valid email address, like name@example.com." : ""}>
+              <input id="parent-email" name="email" type="email" autoComplete="email" inputMode="email" placeholder="Enter email address" value={form?.email || ""} disabled={loading} onChange={handleEmailChange} aria-invalid={submitted && !validEmail} aria-describedby={submitted && !validEmail ? "parent-email-error" : "parent-email-hint"} />
+            </SignupField>
+            <SignupField id="parent-phone" label="Mobile number" prefix="+91" error={submitted && !validPhone ? "Enter a valid 10-digit mobile number." : ""}>
+              <input id="parent-phone" name="phone" type="tel" autoComplete="tel-national" inputMode="numeric" placeholder="Enter mobile number" value={form?.phone || ""} maxLength={10} disabled={loading} onChange={handlePhoneChange} aria-invalid={submitted && !validPhone} aria-describedby={submitted && !validPhone ? "parent-phone-error" : undefined} />
+            </SignupField>
+            <div>
+              <div className="parent-signup__location-label">
+                <span id="parent-signup-location-label">Home location</span>
+                {validLocation && <span className="parent-signup__selected"><CheckCircle2 size={14} aria-hidden="true" /> Selected</span>}
+              </div>
+              <button type="button" className="parent-signup__location" onClick={openMapPicker} disabled={loading} aria-labelledby="parent-signup-location-label parent-signup-address" aria-describedby={submitted && (!validAddress || !validLocation) ? "parent-signup-location-error" : undefined}>
+                <span className="parent-signup__map-icon" aria-hidden="true"><MapPin size={19} /></span>
+                <span id="parent-signup-address">{form?.address || (locating ? "Detecting your current location..." : "Choose home location")}</span>
+                <ChevronRight size={17} className="parent-signup__chevron" aria-hidden="true" />
+              </button>
+              {submitted && (!validAddress || !validLocation) && <p className="parent-signup__field-error" id="parent-signup-location-error">Choose your home location on the map.</p>}
+            </div>
+            {submitted && !canContinue && <p className="parent-signup__alert" role="alert"><AlertCircle size={17} aria-hidden="true" /> Check the highlighted details above.</p>}
+            {error && <p className="parent-signup__alert" role="alert"><AlertCircle size={17} aria-hidden="true" /> {error}</p>}
+            <div className="parent-signup__actions">
+              <button type="submit" className="parent-signup__submit" disabled={loading}>{loading ? "Sending OTP..." : "Send OTP"}</button>
+              <p id="parent-email-hint">We’ll send a 6-digit code to your email.</p>
+            </div>
+          </form>
+          <p className="parent-signup__signin">Already registered? <button type="button" onClick={onSignIn} disabled={loading}>Sign in</button></p>
+        </div>
+      </main>
+
 
       {/* =====================================================
           MAP PICKER
@@ -2076,39 +1268,17 @@ function ParentRegistrationStep({
 
       {showMapPicker && (
         <div
-          className="
-            fixed
-            inset-0
-            z-[10000]
-            bg-[#FFFEFB]
-          "
+          className="parent-home-picker"
         >
           <div
-            className="
-              mx-auto
-              flex
-              h-full
-              w-full
-              max-w-[475px]
-              flex-col
-              bg-[#FFFEFB]
-            "
+            className="parent-home-picker__panel" role="dialog" aria-modal="true" aria-labelledby="parent-home-picker-title"
           >
             {/* =================================================
                 HEADER
             ================================================= */}
 
             <div
-              className="
-                relative
-                z-30
-                border-b
-                border-[#EEE3C3]
-                bg-[#FFF8DF]
-                px-4
-                pb-4
-                pt-5
-              "
+              className="parent-home-picker__header"
             >
               <div
                 className="
@@ -2119,27 +1289,12 @@ function ParentRegistrationStep({
                 "
               >
                 <div>
-                  <p
-                    className="
-                      text-[8px]
-                      font-extrabold
-                      uppercase
-                      tracking-[1.5px]
-                      text-[#B77D00]
-                    "
-                  >
-                    Home Location
-                  </p>
+                  
 
                   <h2
-                    className="
-                      mt-1
-                      text-[20px]
-                      font-extrabold
-                      text-black
-                    "
+                    className="parent-home-picker__heading" id="parent-home-picker-title"
                   >
-                    Select Address
+                    Choose home location
                   </h2>
                 </div>
 
@@ -2150,19 +1305,7 @@ function ParentRegistrationStep({
                       false
                     )
                   }
-                  className="
-                    flex
-                    h-10
-                    w-10
-                    shrink-0
-                    items-center
-                    justify-center
-                    rounded-[13px]
-                    border
-                    border-[#E8D48D]
-                    bg-white
-                    text-black
-                  "
+                  className="parent-home-picker__close" aria-label="Close home location picker"
                 >
                   <X
                     size={18}
@@ -2177,11 +1320,11 @@ function ParentRegistrationStep({
               <div className="mt-4">
                 {!GOOGLE_MAPS_API_KEY ? (
                   <MapErrorCard
-                    message="Google Maps API key is missing. Add VITE_GOOGLE_MAPS_API_KEY to your environment file."
+                    message="The map is unavailable right now. Close this screen and try again later."
                   />
                 ) : googleMapsLoadError ? (
                   <MapErrorCard
-                    message="Google Maps could not be loaded. Check your API key, restrictions and enabled Google APIs."
+                    message="The map didn't load. Check your connection and reopen this screen."
                   />
                 ) : !googleMapsLoaded ? (
                   <div
@@ -2242,21 +1385,7 @@ function ParentRegistrationStep({
                     }}
                   >
                     <div
-                      className="
-                        flex
-                        h-[54px]
-                        items-center
-                        rounded-[16px]
-                        border
-                        border-[#E7D79F]
-                        bg-white
-                        px-4
-                        shadow-[0_5px_14px_rgba(91,67,8,0.05)]
-                        transition
-                        focus-within:border-[#FFB400]
-                        focus-within:ring-4
-                        focus-within:ring-[#FFB400]/10
-                      "
+                      className="parent-home-picker__search"
                     >
                       <Search
                         size={18}
@@ -2280,20 +1409,8 @@ function ParentRegistrationStep({
                               .value
                           )
                         }
-                        placeholder="Search area, landmark or address"
-                        className="
-                          ml-3
-                          h-full
-                          min-w-0
-                          flex-1
-                          bg-transparent
-                          text-[12px]
-                          font-semibold
-                          text-black
-                          outline-none
-                          placeholder:font-medium
-                          placeholder:text-zinc-400
-                        "
+                        aria-label="Search area, landmark or address" placeholder="Search area, landmark or address"
+                        className="parent-home-picker__input"
                       />
 
                       {searchValue && (
@@ -2304,18 +1421,7 @@ function ParentRegistrationStep({
                               ""
                             )
                           }
-                          className="
-                            ml-2
-                            flex
-                            h-8
-                            w-8
-                            shrink-0
-                            items-center
-                            justify-center
-                            rounded-[10px]
-                            bg-[#FFF7E0]
-                            text-zinc-500
-                          "
+                          className="parent-home-picker__clear" aria-label="Clear address search"
                         >
                           <X
                             size={14}
@@ -2328,15 +1434,7 @@ function ParentRegistrationStep({
               </div>
 
               <p
-                className="
-                  mt-2
-                  px-1
-                  text-[8px]
-                  leading-4
-                  text-zinc-400
-                "
-              >
-                Search an address, choose a Google suggestion, use your current location, or tap directly on the map.
+                className="parent-home-picker__hint">Search, tap the map, or use My Location.
               </p>
             </div>
 
@@ -2345,20 +1443,15 @@ function ParentRegistrationStep({
             ================================================= */}
 
             <div
-              className="
-                relative
-                min-h-0
-                flex-1
-                bg-[#EEE8DD]
-              "
+              className="parent-home-picker__map relative min-h-0 flex-1 bg-[#EEE8DD]"
             >
               {!GOOGLE_MAPS_API_KEY ? (
                 <MapUnavailable
-                  message="Google Maps API key is not configured."
+                  message="Try again later."
                 />
               ) : googleMapsLoadError ? (
                 <MapUnavailable
-                  message="Google Maps failed to load."
+                  message="Check your internet connection."
                 />
               ) : !googleMapsLoaded ? (
                 <div
@@ -2471,69 +1564,6 @@ function ParentRegistrationStep({
                 </GoogleMap>
               )}
 
-              {/* ===============================================
-                  LOCATION STATUS
-              =============================================== */}
-
-              {googleMapsLoaded &&
-                !googleMapsLoadError &&
-                locationMessage && (
-                  <div
-                    className="
-                      absolute
-                      left-4
-                      top-4
-                      z-20
-                      max-w-[250px]
-                      rounded-[13px]
-                      border
-                      border-white/80
-                      bg-white/95
-                      px-3
-                      py-2
-                      shadow-md
-                      backdrop-blur
-                    "
-                  >
-                    <div
-                      className="
-                        flex
-                        items-center
-                        gap-2
-                      "
-                    >
-                      {locating ? (
-                        <Loader2
-                          size={13}
-                          className="
-                            shrink-0
-                            animate-spin
-                            text-[#B77D00]
-                          "
-                        />
-                      ) : (
-                        <Navigation
-                          size={13}
-                          className="
-                            shrink-0
-                            text-[#B77D00]
-                          "
-                        />
-                      )}
-
-                      <p
-                        className="
-                          text-[8px]
-                          font-semibold
-                          leading-4
-                          text-zinc-600
-                        "
-                      >
-                        {locationMessage}
-                      </p>
-                    </div>
-                  </div>
-                )}
 
               {/* ===============================================
                   MY LOCATION
@@ -2595,23 +1625,13 @@ function ParentRegistrationStep({
             ================================================= */}
 
             <div
-              className="
-                relative
-                z-30
-                border-t
-                border-[#EEE3C3]
-                bg-white
-                p-4
-              "
+              className="parent-home-picker__footer"
             >
+              {googleMapsLoaded && !googleMapsLoadError && pickerError && (
+                <MapErrorCard message={pickerError} />
+              )}
               <div
-                className="
-                  rounded-[17px]
-                  border
-                  border-[#EEE3C3]
-                  bg-[#FFFDF7]
-                  p-4
-                "
+                className="parent-home-picker__address"
               >
                 <div
                   className="
@@ -2652,58 +1672,17 @@ function ParentRegistrationStep({
                       flex-1
                     "
                   >
-                    <p
-                      className="
-                        text-[8px]
-                        font-extrabold
-                        uppercase
-                        tracking-[1px]
-                        text-[#B77D00]
-                      "
-                    >
-                      Selected Address
+                    <p className="parent-home-picker__address-label">
+                      Selected address
                     </p>
 
-                    <p
-                      className="
-                        mt-1
-                        text-[10px]
-                        leading-5
-                        text-black
-                      "
-                    >
+                    <p className="parent-home-picker__address-text" role="status">
                       {locating
                         ? "Finding your current location..."
                         : geocoding
                         ? "Detecting address..."
-                        : mapAddress ||
-                          (usingFallback
-                            ? "Current location unavailable. Search or select your home manually."
-                            : "Search for an address or select a point on the map.")}
+                        : mapAddress || "No address selected yet."}
                     </p>
-
-                    {!usingFallback &&
-                      mapLocation && (
-                        <p
-                          className="
-                            mt-1
-                            text-[7px]
-                            text-zinc-400
-                          "
-                        >
-                          {Number(
-                            mapLocation.lat
-                          ).toFixed(
-                            6
-                          )}
-                          {", "}
-                          {Number(
-                            mapLocation.lng
-                          ).toFixed(
-                            6
-                          )}
-                        </p>
-                      )}
                   </div>
                 </div>
               </div>
@@ -2717,28 +1696,13 @@ function ParentRegistrationStep({
                   ) ||
                   locating ||
                   geocoding ||
+                  usingFallback ||
                   !mapAddress?.trim()
                 }
                 onClick={
                   confirmMapLocation
                 }
-                className="
-                  mt-3
-                  flex
-                  h-[54px]
-                  w-full
-                  items-center
-                  justify-center
-                  gap-2
-                  rounded-[16px]
-                  bg-[#FFB400]
-                  text-[12px]
-                  font-extrabold
-                  text-black
-                  shadow-[0_8px_20px_rgba(255,180,0,0.18)]
-                  disabled:cursor-not-allowed
-                  disabled:opacity-50
-                "
+                className="parent-home-picker__confirm"
               >
                 <CheckCircle2
                   size={18}
@@ -2758,47 +1722,14 @@ function ParentRegistrationStep({
    MAP ERROR
 ========================================================= */
 
-function MapErrorCard({
-  message,
-}) {
+function MapErrorCard({ message }) {
   return (
-    <div
-      className="
-        flex
-        min-h-[54px]
-        items-start
-        gap-3
-        rounded-[16px]
-        border
-        border-red-200
-        bg-red-50
-        px-4
-        py-3
-      "
-    >
-      <AlertCircle
-        size={17}
-        className="
-          mt-0.5
-          shrink-0
-          text-red-500
-        "
-      />
-
-      <p
-        className="
-          text-[9px]
-          font-semibold
-          leading-4
-          text-red-600
-        "
-      >
-        {message}
-      </p>
+    <div className="parent-home-picker__error" role="alert">
+      <AlertCircle size={18} aria-hidden="true" />
+      <p>{message}</p>
     </div>
   );
 }
-
 /* =========================================================
    MAP UNAVAILABLE
 ========================================================= */

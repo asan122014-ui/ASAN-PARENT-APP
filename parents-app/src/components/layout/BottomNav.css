@@ -1,0 +1,47 @@
+.parent-bottom-nav {
+  position: fixed;
+  z-index: 100;
+  inset-inline-start: 50%;
+  inset-block-end: calc(8px + var(--asan-inset-bottom, 0px));
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: min(calc(100% - 24px), 451px);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid #e9dfce;
+  border-radius: 17px;
+  background: #fffdfa;
+  color: #514a3f;
+  box-shadow: 0 5px 22px #3a2a140f;
+  font-family: "ASAN Onboarding Manrope", "Segoe UI", sans-serif;
+}
+.parent-bottom-nav__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 2px 0;
+  border-radius: 11px;
+  color: inherit;
+  font-size: clamp(9px, 3.3vw, 11px);
+  font-weight: 650;
+  line-height: 1.1;
+}
+.parent-bottom-nav__item[aria-current="page"] { color: #171400; font-weight: 800; }
+.parent-bottom-nav__icon {
+  display: grid;
+  place-items: center;
+  width: min(40px, 100%);
+  height: 27px;
+  border-radius: 9px;
+}
+.parent-bottom-nav__item[aria-current="page"] .parent-bottom-nav__icon { background: #ffd400; }
+.parent-bottom-nav .parent-bottom-nav__item:focus-visible { outline: 2px solid #151515; outline-offset: -2px; }
+@media (hover: hover) {
+  .parent-bottom-nav__item:not([aria-current]):hover { background: #fff2d4; }
+}

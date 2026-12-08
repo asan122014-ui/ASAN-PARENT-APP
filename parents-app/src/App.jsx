@@ -1,3 +1,6 @@
+import { API } from "./api/api";
+import ConnectionNotice from "./components/ConnectionNotice";
+import NotificationAccess, { requestExplainedPushPermission, requestExplainedWebPermission } from "./components/NotificationAccess";
 import {
   useEffect,
   useRef,
@@ -128,6 +131,11 @@ const normalizePath = (
 const ONBOARDING_KEY = "asanrides_onboarding_completed";
 
 function App() {
+  useEffect(() => {
+    document.documentElement.classList.toggle("native-parent-app", Capacitor.isNativePlatform());
+    return () => document.documentElement.classList.remove("native-parent-app");
+  }, []);
+
   /* =======================================================
      ONBOARDING STATE
      Shows only once per installation.
@@ -481,8 +489,7 @@ function App() {
               "prompt"
             ) {
               permission =
-                await PushNotifications
-                  .requestPermissions();
+                await requestExplainedPushPermission(PushNotifications);
             }
 
             if (
@@ -667,6 +674,7 @@ function App() {
         ================================================= */
 
         try {
+          if (await requestExplainedWebPermission() !== "granted") return;
           const token =
             await generateToken();
 
@@ -1044,7 +1052,7 @@ function App() {
   }
 
   return (
-    <AppRoutes />
+    <><ConnectionNotice /><NotificationAccess role="parent" readNotification={(id) => API.put(`/notifications/${id}/read`)} /><AppRoutes /></>
   );
 }
 

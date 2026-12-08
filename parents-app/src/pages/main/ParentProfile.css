@@ -1,0 +1,63 @@
+.parent-profile, .parent-profile__panel {
+  background: linear-gradient(180deg, #ffedbc 0, #fff7e6 190px, #fffcf6 415px);
+  color: #171717;
+  font-family: "ASAN Onboarding Manrope", "Segoe UI", sans-serif;
+}
+.parent-profile { min-height: 100dvh; padding-bottom: calc(104px + var(--asan-inset-bottom, 0px)); }
+.parent-profile__shell, .parent-profile__panel-shell { width: min(100%, 475px); margin-inline: auto; padding-inline: clamp(16px, 5vw, 24px); }
+.parent-profile__header { padding-top: calc(18px + var(--asan-inset-top, 0px)); }
+.parent-profile__logo { width: min(52vw, 190px); height: auto; }
+.parent-profile__heading, .parent-profile__panel-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.parent-profile__heading { margin-top: 20px; }
+.parent-profile__heading h1 { font-size: clamp(23px, 7vw, 32px); line-height: 1.13; font-weight: 800; letter-spacing: -.045em; }
+.parent-profile__heading p, .parent-profile__panel-header p { margin-top: 6px; font-size: 13px; line-height: 1.45; color: #534c40; }
+.parent-profile__heading-icon, .parent-profile__avatar, .parent-profile__icon, .parent-profile__close { display: grid; place-items: center; flex: none; color: #242013; background: #ffefb4; }
+.parent-profile__heading-icon, .parent-profile__close { width: 44px; height: 44px; border: 1px solid #e7d9bc; border-radius: 12px; background: #fffaf0; }
+.parent-profile__identity, .parent-profile__options { border: 1px solid #e9dfce; border-radius: 16px; background: #fffdfa; box-shadow: 0 5px 16px #6549180b; }
+.parent-profile__identity { margin-top: 18px; padding: 14px; overflow-wrap: anywhere; }
+.parent-profile__identity-row { display: flex; align-items: center; gap: 11px; }
+.parent-profile__identity-row > div { min-width: 0; }
+.parent-profile__identity-row h2 { font-size: 18px; font-weight: 800; line-height: 1.24; }
+.parent-profile__identity-row p { color: #595145; margin-top: 2px; font-size: 12px; }
+.parent-profile__avatar { width: 49px; height: 49px; overflow: hidden; border-radius: 13px; }
+.parent-profile__avatar img { width: 100%; height: 100%; object-fit: cover; }
+.parent-profile__contacts { display: grid; gap: 6px; margin-top: 12px; }
+.parent-profile__contacts > div { display: grid; grid-template-columns: 16px 38px minmax(0,1fr); align-items: start; gap: 7px; color: #595145; font-size: 12px; line-height: 1.4; }
+.parent-profile__contacts svg { color: #755a15; }
+.parent-profile__contacts dd { color: #171717; }
+.parent-profile__drivers { display: flex; align-items: flex-start; gap: 8px; background: #f7f4ec; border-radius: 12px; margin-top: 13px; padding: 9px; }
+.parent-profile__drivers--linked { background: #edf5ea; }
+.parent-profile__drivers--linked .parent-profile__icon { background: #daf0dd; color: #285535; }
+.parent-profile__drivers p { color: #595145; font-size: 11px; }
+.parent-profile__drivers strong { font-size: 13px; line-height: 1.3; }
+.parent-profile__driver-ids { display: flex; flex-wrap: wrap; list-style: none; gap: 5px; margin-top: 6px; }
+.parent-profile__driver-ids li { border: 1px solid #d4e2d2; border-radius: 999px; background: #fff; padding: 2px 7px; font-size: 11px; }
+.parent-profile__icon { width: 36px; height: 36px; border-radius: 10px; }
+.parent-profile__group { margin-top: 20px; }
+.parent-profile__group h2 { margin-bottom: 9px; font-size: clamp(18px, 5.3vw, 23px); line-height: 1.22; letter-spacing: -.03em; font-weight: 800; }
+.parent-profile__option { display: flex; align-items: center; gap: 9px; min-height: 60px; width: 100%; padding: 9px 12px; text-align: start; border-radius: 12px; }
+.parent-profile__option + .parent-profile__option { border-top: 1px solid #efe7d8; }
+.parent-profile__option:hover { background: #fff7e1; }
+.parent-profile__option-copy { flex: 1; min-width: 0; }
+.parent-profile__option-copy strong { display: block; font-size: 14px; font-weight: 800; line-height: 1.25; }
+.parent-profile__option-copy small { display: block; margin-top: 2px; color: #595145; font-size: 12px; line-height: 1.4; }
+.parent-profile__arrow { flex: none; color: #756a54; }
+.parent-profile__option--danger { color: #962b25; }
+.parent-profile__option--danger .parent-profile__icon, .parent-profile__option--danger:hover { background: #fff1ee; color: #962b25; }
+.parent-profile button:focus-visible { outline: 2px solid #171717; outline-offset: -2px; }
+.parent-profile__panel-shell { padding-top: calc(18px + var(--asan-inset-top, 0px)); padding-bottom: calc(96px + var(--asan-inset-bottom, 0px)); }
+.parent-profile__panel-header { align-items: flex-start; margin-bottom: 18px; }
+.parent-profile__panel-header h2 { font-size: clamp(22px, 6vw, 28px); line-height: 1.18; font-weight: 800; letter-spacing: -.03em; }
+.parent-profile__form { padding: 14px; border: 1px solid #e9dfce; background: #fffdfa; border-radius: 16px; }
+.parent-profile__field { margin-bottom: 14px; }
+.parent-profile__field > label, .parent-profile__field-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 750; }
+.parent-profile__field > p { color: #595145; font-size: 12px; line-height: 1.45; margin-top: 5px; }
+.parent-profile__field-control { position: relative; }
+.parent-profile__field-control > span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #595145; }
+.parent-profile__form .profile-input { display: block; box-sizing: border-box; min-width: 0; width: 100%; min-height: 48px; padding: 10px 12px 10px 39px; border: 1px solid #dad0bd; border-radius: 11px; background: #fff; color: #171717; font-size: 16px; line-height: 1.4; }
+.parent-profile__form .profile-input:focus { border-color: #171717; outline: 2px solid #171717; outline-offset: -2px; }
+.parent-profile__form .profile-input:disabled, .parent-profile__form .parent-profile__readonly { background: #f6f2e9; color: #595145; }
+.parent-profile__form .parent-profile__readonly { font-size: 13px; overflow-wrap: anywhere; }
+.parent-profile__form .parent-profile__save { background: #ffd400; box-shadow: none; }
+.parent-profile__form .parent-profile__save:hover { background: #efc600; }
+@media (prefers-reduced-motion: reduce) { .parent-profile .animate-pulse { animation: none; } }

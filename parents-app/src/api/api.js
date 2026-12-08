@@ -1,3 +1,4 @@
+import { attachSession, session } from '../session/session';
 import axios from "axios";
 
 /* =========================================================
@@ -114,6 +115,8 @@ API.interceptors.request.use(
    RESPONSE INTERCEPTOR
 ========================================================= */
 
+attachSession(API);
+
 API.interceptors.response.use(
   (response) =>
     response,
@@ -126,27 +129,6 @@ API.interceptors.response.use(
     /* =====================================================
        UNAUTHENTICATED
     ===================================================== */
-
-    if (
-      status ===
-      401
-    ) {
-      window.dispatchEvent(
-        new CustomEvent(
-          "asan:unauthorized",
-          {
-            detail: {
-              message:
-                error
-                  .response
-                  ?.data
-                  ?.message ||
-                "Authentication failed",
-            },
-          }
-        )
-      );
-    }
 
     /* =====================================================
        FORBIDDEN
@@ -236,6 +218,7 @@ const getAccessToken =
 
 const clearAccessToken =
   () => {
+    void session.clear();
     localStorage.removeItem(
       "accessToken"
     );
@@ -251,4 +234,18 @@ export {
   setAccessToken,
   getAccessToken,
   clearAccessToken,
+};
+// Deduplicate overlapping reads from polling and live events without caching user data.
+const pendingReads = new Map();
+const originalGet = API.get.bind(API);
+API.get = (url, config = {}) => {
+  if (config.signal || config.cancelToken) return originalGet(url, config);
+  const key = JSON.stringify([url, config, localStorage.getItem("accessToken")]);
+  if (pendingReads.has(key)) return pendingReads.get(key);
+  const request = originalGet(url, config).then(
+    (response) => { pendingReads.delete(key); return response; },
+    (error) => { pendingReads.delete(key); throw error; }
+  );
+  pendingReads.set(key, request);
+  return request;
 };
