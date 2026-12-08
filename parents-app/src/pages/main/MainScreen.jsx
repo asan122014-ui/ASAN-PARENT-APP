@@ -59,6 +59,8 @@ const isValidTab = (
 
 function MainScreen() {
   const routeLocation = useLocation();
+  const [privacyDeleteShortcut, setPrivacyDeleteShortcut] = useState(false);
+  const acknowledgeDeleteShortcut = useCallback(() => setPrivacyDeleteShortcut(false), []);
   useEffect(() => { const requested = new URLSearchParams(routeLocation.search).get("tab"); if (isValidTab(requested)) setTab(requested); }, [routeLocation.search]);
   /* =======================================================
      INITIAL TAB
@@ -895,6 +897,7 @@ function MainScreen() {
 
     profile: (
       <Profile
+        onDeleteAccount={() => { setPrivacyDeleteShortcut(true); changeTab("privacy"); }}
         setTab={(
           nextTab
         ) => {
@@ -964,6 +967,8 @@ function MainScreen() {
 
     privacy: (
       <Privacy
+        openDeleteOnEntry={privacyDeleteShortcut}
+        onDeleteShortcutHandled={acknowledgeDeleteShortcut}
         setTab={
           changeTab
         }

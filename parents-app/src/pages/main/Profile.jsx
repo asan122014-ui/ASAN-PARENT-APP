@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, ChevronRight, Headphones, IdCard, LogOut, Mail, MapPin, Pencil, Phone, ShieldCheck, User, X } from "lucide-react";
+import { Bell, ChevronRight, Headphones, IdCard, LogOut, Mail, MapPin, Pencil, Phone, ShieldCheck, Trash2, User, X } from "lucide-react";
 import BrandLogo from "../../components/BrandLogo";
 import MapPicker from "../../components/MapPicker";
 import { API, clearAccessToken } from "../../api/api";
 import { getParentProfile, logoutParent, updateParentProfile } from "../../api/parentApi";
 import { homeLocationPayload, mapLocation, parentHomePoint } from "../../utils/commuteDistance";
+import { homeAreaLabel } from "../../utils/homeAreaLabel";
 import "./ParentProfile.css";
 
 const GMAIL = /^[a-z0-9._%+-]+@gmail\.com$/i;
@@ -100,7 +101,7 @@ function SettingsRow(props) {
   );
 }
 
-function Profile({ setTab }) {
+function Profile({ setTab, onDeleteAccount }) {
   const navigate = useNavigate();
   const [parent, setParent] = useState(readParent);
   const [profileStatus, setProfileStatus] = useState("loading");
@@ -309,30 +310,42 @@ function Profile({ setTab }) {
 
         {notice && <p className="parent-profile__notice" role="status">{notice}</p>}
 
-        <section className="parent-profile__section" aria-labelledby="profile-settings">
-          <h2 id="profile-settings">Settings</h2>
+        <section className="parent-profile__section" aria-labelledby="profile-ride-preferences">
+          <h2 id="profile-ride-preferences">Ride preferences</h2>
           <div className="parent-profile__card parent-profile__list">
-            <SettingsRow icon={MapPin} label="Home location" detail={parent.address || "Choose your pickup address"} disabled={!canEdit} onClick={() => {
+            <SettingsRow icon={MapPin} label="Home location" detail={homeAreaLabel(parent.address)} disabled={!canEdit} onClick={() => {
               setPin(null);
               open(import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? "map" : "location");
             }} />
             <SettingsRow icon={Bell} label="Notifications" detail="Ride and account updates" onClick={() => setTab?.("notifications")} />
-            <SettingsRow icon={ShieldCheck} label="Privacy & security" detail="Your data and account deletion" onClick={() => setTab?.("privacy")} />
+          </div>
+          {drivers.length > 0 && (
+            <details className="parent-profile__card parent-profile__drivers">
+              <summary><span className="parent-profile__tile"><IdCard size={19} aria-hidden="true" /></span>
+                <span>Saved drivers</span><span className="parent-profile__count">{drivers.length}</span>
+                <ChevronRight className="parent-profile__chevron" size={17} aria-hidden="true" /></summary>
+              <ul aria-label="Saved driver ASAN IDs">{drivers.map((id) => <li key={id}>{id}</li>)}</ul>
+            </details>
+          )}
+        </section>
+
+        <section className="parent-profile__section" aria-labelledby="profile-privacy-help">
+          <h2 id="profile-privacy-help">Privacy &amp; help</h2>
+          <div className="parent-profile__card parent-profile__list">
+            <SettingsRow icon={ShieldCheck} label="Privacy & security" detail="Manage your data" onClick={() => setTab?.("privacy")} />
             <SettingsRow icon={Headphones} label="Help & support" detail="Get help with rides or payments" onClick={() => setTab?.("support")} />
           </div>
         </section>
 
-        {drivers.length > 0 && (
-          <details className="parent-profile__card parent-profile__drivers">
-            <summary><span className="parent-profile__tile"><IdCard size={19} aria-hidden="true" /></span>
-              <span>Saved drivers</span><span className="parent-profile__count">{drivers.length}</span>
-              <ChevronRight className="parent-profile__chevron" size={17} aria-hidden="true" /></summary>
-            <ul aria-label="Saved driver ASAN IDs">{drivers.map((id) => <li key={id}>{id}</li>)}</ul>
-          </details>
-        )}
-        <button type="button" className="parent-profile__sign-out" onClick={() => open("logout")}>
-          <LogOut size={18} aria-hidden="true" /> Sign out
-        </button>
+        <section className="parent-profile__section parent-profile__account-actions" aria-labelledby="profile-account-actions">
+          <h2 id="profile-account-actions">Account actions</h2>
+          <button type="button" className="parent-profile__sign-out" onClick={() => open("logout")}>
+            <LogOut size={18} aria-hidden="true" /> Sign out
+          </button>
+          <button type="button" className="parent-profile__delete-account" onClick={onDeleteAccount}>
+            <Trash2 size={17} aria-hidden="true" /> Delete account
+          </button>
+        </section>
       </div>
 
       {(edit || otp) && (
@@ -366,7 +379,7 @@ function Profile({ setTab }) {
 
       {screen === "map" && <Dialog key="map" title="Choose home location" onDismiss={dismiss} map>
         <MapPicker title="Choose home location" confirmationHint="Review this address before saving" preferInitialLocation={Boolean(center)}
-            initialLatitude={center?.lat} initialLongitude={center?.lng} onBack={dismiss} onConfirm={confirmLocation} />
+            initialLatitude={center?.lat} initialLongitude={center?.lng} initialAddress={pin?.address || parent.address} onBack={dismiss} onConfirm={confirmLocation} />
       </Dialog>}
 
       {screen === "location" && <Dialog key="location" title="Home location" onDismiss={dismiss} busy={busy}>

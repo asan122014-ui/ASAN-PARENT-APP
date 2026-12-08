@@ -34,6 +34,7 @@ function MapPicker({
   initialLatitude = 17.385,
   initialLongitude = 78.486,
   preferInitialLocation = false,
+  initialAddress = "",
   title = "Search for a location",
   confirmationHint = "Use this as your home location",
 
@@ -55,6 +56,7 @@ function MapPicker({
   });
 
   const mapRef = useRef(null);
+  const addressLookup = useRef(0);
   const googleMapRef = useRef(null);
   const markerRef = useRef(null);
   const autocompleteServiceRef = useRef(null);
@@ -106,7 +108,8 @@ function MapPicker({
     if (preferInitialLocation || !navigator.geolocation) {
       initializeMap(
         Number.isFinite(Number(initialLatitude)) ? Number(initialLatitude) : 17.385,
-        Number.isFinite(Number(initialLongitude)) ? Number(initialLongitude) : 78.486
+        Number.isFinite(Number(initialLongitude)) ? Number(initialLongitude) : 78.486,
+        preferInitialLocation ? initialAddress : ""
       );
 
       setLocatingUser(false);
@@ -160,7 +163,8 @@ function MapPicker({
 
   const initializeMap = (
     startingLatitude,
-    startingLongitude
+    startingLongitude,
+    startingAddress = ""
   ) => {
     if (
       !mapRef.current ||
@@ -289,11 +293,12 @@ function MapPicker({
     */
 
     setMapReady(true);
-
-    reverseGeocode(
-      center.lat,
-      center.lng
-    );
+    if (typeof startingAddress === "string" && startingAddress.trim()) {
+      setAddress(startingAddress.trim());
+      setSearch(startingAddress.trim());
+    } else {
+      reverseGeocode(center.lat, center.lng);
+    }
   };
 
   /* =======================================================
@@ -346,6 +351,8 @@ function MapPicker({
       return;
     }
 
+    const request = ++addressLookup.current;
+    setAddress("");
     setLoadingAddress(true);
 
     const geocoder =
@@ -363,6 +370,7 @@ function MapPicker({
         results,
         status
       ) => {
+        if (request !== addressLookup.current) return;
         setLoadingAddress(false);
 
         if (
@@ -449,6 +457,9 @@ function MapPicker({
       return;
     }
 
+    const request = ++addressLookup.current;
+    setLoadingAddress(true);
+    setAddress("");
     placesServiceRef.current
       .getDetails(
         {
@@ -466,6 +477,8 @@ function MapPicker({
           place,
           status
         ) => {
+          if (request !== addressLookup.current) return;
+          setLoadingAddress(false);
           if (
             status !==
               window.google.maps

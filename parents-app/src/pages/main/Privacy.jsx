@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useState,
 } from "react";
 
@@ -37,6 +38,8 @@ import {
 ========================================================= */
 
 function Privacy({
+  openDeleteOnEntry = false,
+  onDeleteShortcutHandled,
   setTab,
   setPreviousTab,
 }) {
@@ -50,8 +53,11 @@ function Privacy({
   const [
     showDeleteModal,
     setShowDeleteModal,
-  ] =
-    useState(false);
+  ] = useState(openDeleteOnEntry);
+  const [fromProfile] = useState(openDeleteOnEntry);
+  useEffect(() => {
+    if (openDeleteOnEntry) onDeleteShortcutHandled?.();
+  }, [openDeleteOnEntry, onDeleteShortcutHandled]);
 
   const [
     downloading,
@@ -110,6 +116,12 @@ function Privacy({
   /* =======================================================
      PRIVACY ITEM
   ======================================================= */
+
+  const closeDeleteModal = () => {
+    if (deleting) return;
+    setShowDeleteModal(false);
+    if (fromProfile) goBack();
+  };
 
   const togglePrivacy =
     (
@@ -1032,6 +1044,9 @@ function Privacy({
       <AnimatePresence>
         {showDeleteModal && (
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Delete account?"
             initial={{
               opacity:
                 0,
@@ -1055,12 +1070,7 @@ function Privacy({
               px-5
               backdrop-blur-[4px]
             "
-            onClick={() =>
-              !deleting &&
-              setShowDeleteModal(
-                false
-              )
-            }
+            onClick={closeDeleteModal}
           >
             <motion.div
               initial={{
@@ -1147,11 +1157,7 @@ function Privacy({
                   disabled={
                     deleting
                   }
-                  onClick={() =>
-                    setShowDeleteModal(
-                      false
-                    )
-                  }
+                  onClick={closeDeleteModal}
                   className="
                     absolute
                     right-4
@@ -1339,11 +1345,7 @@ function Privacy({
                     disabled={
                       deleting
                     }
-                    onClick={() =>
-                      setShowDeleteModal(
-                        false
-                      )
-                    }
+                    onClick={closeDeleteModal}
                     className="
                       h-[48px]
                       flex-1
