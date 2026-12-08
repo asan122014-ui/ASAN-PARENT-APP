@@ -10,9 +10,7 @@ function TripDetails() {
   /* ================= SAFETY ================= */
   if (!trip) {
     return (
-      <div className="p-4 text-center text-gray-500">
-        No trip data
-      </div>
+      <div className="parent-secondary"><div className="parent-shell"><button type="button" onClick={() => navigate("/app?tab=trips")} className="parent-back">Back to trips</button><p className="parent-card parent-reading mt-4 p-4" role="status">No trip details are available.</p></div></div>
     );
   }
 
@@ -34,27 +32,27 @@ function TripDetails() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="parent-secondary">
 
-      {/* HEADER */}
-      <div className="bg-yellow-400 px-5 pt-6 pb-6 rounded-b-3xl">
+      <div className="parent-shell">
+      <header className="mb-5 flex items-center gap-3">
         <button
           onClick={() => navigate(-1)}
-          className="text-sm mb-3"
+          className="parent-back"
         >
           ← Back
         </button>
 
-        <h1 className="text-xl font-semibold">
+        <h1 className="parent-page-heading">
           Trip Details
         </h1>
-      </div>
+      </header>
 
       {/* CONTENT */}
-      <div className="p-4 space-y-5">
+      <div className="space-y-4">
 
         {/* ================= 🔥 CHILD (ONLY ONE) ================= */}
-        <div className="bg-white rounded-2xl p-4 shadow border border-gray-100">
+        <div className="parent-card p-4">
 
           <div className="flex items-center gap-2 mb-3">
             <User size={16} />
@@ -86,14 +84,14 @@ function TripDetails() {
               </span>
             </div>
           ) : (
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-[#565049]">
               No student found
             </p>
           )}
         </div>
 
         {/* ================= ROUTE ================= */}
-        <div className="bg-white rounded-2xl p-4 shadow border border-gray-100">
+        <div className="parent-card p-4">
 
           <div className="flex items-center gap-2">
             <MapPin size={16} />
@@ -107,11 +105,11 @@ function TripDetails() {
             <span>ETA: {eta}</span>
           </div>
 
-          <div className="mt-3 text-xs text-gray-400">
+          <div className="mt-3 text-[14px] text-[#565049]">
             Started: {formatTime(trip.startTime)}
           </div>
 
-          <div className="mt-1 text-xs text-gray-500">
+          <div className="mt-1 text-[14px] text-gray-500">
             Status: {trip.status}
           </div>
 
@@ -122,11 +120,12 @@ function TripDetails() {
           onClick={() =>
             navigate("/tracking", { state: { trip } })
           }
-          className="w-full bg-yellow-500 text-white py-3 rounded-xl font-semibold active:scale-95 transition"
+          className="parent-button parent-button--brand w-full"
         >
           Open Live Tracking
         </button>
 
+      </div>
       </div>
     </div>
   );

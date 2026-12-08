@@ -1297,16 +1297,16 @@ function ParentRegistrationStep({
               >
                 <User
                   size={14}
-                  className="text-[#CF9100]"
+                  className="text-[#6B5418]"
                 />
 
                 <p
                   className="
-                    text-[9px]
+                    text-[14px]
                     font-extrabold
                     uppercase
                     tracking-[1.6px]
-                    text-[#B97E00]
+                    text-[#6B5418]
                   "
                 >
                   Parent Profile
@@ -1329,8 +1329,8 @@ function ParentRegistrationStep({
                 className="
                   mt-1.5
                   max-w-[275px]
-                  text-[10px]
-                  leading-[17px]
+                  text-[14px]
+                  leading-5
                   text-zinc-500
                 "
               >
@@ -1347,7 +1347,7 @@ function ParentRegistrationStep({
                 items-center
                 justify-center
                 rounded-[16px]
-                bg-[#FFB400]
+                bg-[#FFD400]
                 text-black
                 shadow-[0_8px_20px_rgba(255,180,0,0.20)]
               "
@@ -1368,11 +1368,11 @@ function ParentRegistrationStep({
               htmlFor="parent-name"
               className="
                 ml-1
-                text-[9px]
+                text-[14px]
                 font-extrabold
                 uppercase
                 tracking-[1.4px]
-                text-[#C58800]
+                text-[#6B5418]
               "
             >
               Full Name
@@ -1382,18 +1382,18 @@ function ParentRegistrationStep({
               className="
                 mt-2
                 flex
-                h-[62px]
+                min-h-[56px]
                 items-center
-                rounded-[20px]
+                rounded-[14px]
                 border
-                border-[#E8D7A5]
+                border-[#E9DFCE]
                 bg-[#FFFDF8]
                 px-3
                 transition
-                focus-within:border-[#FFB400]
+                focus-within:border-[#171717]
                 focus-within:bg-white
                 focus-within:ring-4
-                focus-within:ring-[#FFB400]/10
+                focus-within:ring-[#171717]/10
               "
             >
               <div
@@ -1405,8 +1405,8 @@ function ParentRegistrationStep({
                   items-center
                   justify-center
                   rounded-[14px]
-                  bg-[#FFEAAE]
-                  text-[#CF8D00]
+                  bg-[#FFF0B5]
+                  text-[#6B5418]
                 "
               >
                 <User
@@ -1439,7 +1439,7 @@ function ParentRegistrationStep({
                   min-w-0
                   flex-1
                   bg-transparent
-                  text-[14px]
+                  text-[16px]
                   font-semibold
                   text-black
                   outline-none
@@ -1460,11 +1460,11 @@ function ParentRegistrationStep({
               htmlFor="parent-email"
               className="
                 ml-1
-                text-[9px]
+                text-[14px]
                 font-extrabold
                 uppercase
                 tracking-[1.4px]
-                text-[#C58800]
+                text-[#6B5418]
               "
             >
               Email Address
@@ -1474,18 +1474,18 @@ function ParentRegistrationStep({
               className="
                 mt-2
                 flex
-                h-[62px]
+                min-h-[56px]
                 items-center
                 rounded-[20px]
                 border
-                border-[#E8D7A5]
+                border-[#E9DFCE]
                 bg-[#FFFDF8]
                 px-3
                 transition
-                focus-within:border-[#FFB400]
+                focus-within:border-[#171717]
                 focus-within:bg-white
                 focus-within:ring-4
-                focus-within:ring-[#FFB400]/10
+                focus-within:ring-[#171717]/10
               "
             >
               <div
@@ -1497,8 +1497,8 @@ function ParentRegistrationStep({
                   items-center
                   justify-center
                   rounded-[14px]
-                  bg-[#FFEAAE]
-                  text-[#CF8D00]
+                  bg-[#FFF0B5]
+                  text-[#6B5418]
                 "
               >
                 <Mail
@@ -1527,7 +1527,7 @@ function ParentRegistrationStep({
                   min-w-0
                   flex-1
                   bg-transparent
-                  text-[14px]
+                  text-[16px]
                   font-semibold
                   text-black
                   outline-none
@@ -1542,9 +1542,9 @@ function ParentRegistrationStep({
               className="
                 mt-2
                 px-1
-                text-[9px]
-                leading-4
-                text-zinc-400
+                text-[14px]
+                leading-5
+                text-[#565049]
               "
             >
               A 6-digit verification code will be sent to this email.
@@ -1560,11 +1560,11 @@ function ParentRegistrationStep({
               htmlFor="parent-phone"
               className="
                 ml-1
-                text-[9px]
+                text-[14px]
                 font-extrabold
                 uppercase
                 tracking-[1.4px]
-                text-[#C58800]
+                text-[#6B5418]
               "
             >
               Mobile Number
@@ -1574,18 +1574,18 @@ function ParentRegistrationStep({
               className="
                 mt-2
                 flex
-                h-[62px]
+                min-h-[56px]
                 items-center
                 rounded-[20px]
                 border
-                border-[#E8D7A5]
+                border-[#E9DFCE]
                 bg-[#FFFDF8]
                 px-3
                 transition
-                focus-within:border-[#FFB400]
+                focus-within:border-[#171717]
                 focus-within:bg-white
                 focus-within:ring-4
-                focus-within:ring-[#FFB400]/10
+                focus-within:ring-[#171717]/10
               "
             >
               <div
@@ -1597,8 +1597,8 @@ function ParentRegistrationStep({
                   items-center
                   justify-center
                   rounded-[14px]
-                  bg-[#FFEAAE]
-                  text-[#CF8D00]
+                  bg-[#FFF0B5]
+                  text-[#6B5418]
                 "
               >
                 <Phone
@@ -1613,13 +1613,17 @@ function ParentRegistrationStep({
                   h-[34px]
                   items-center
                   border-r
-                  border-[#E8D7A5]
+                  border-[#E9DFCE]
                   pr-3
-                  text-[13px]
+                  text-[14px]
                   font-extrabold
                   text-black
                 "
               >
+                <svg aria-hidden="true" viewBox="0 0 30 20" className="mr-1.5 w-5 shrink-0 rounded-[2px]">
+                  <path fill="#ff9933" d="M0 0h30v7H0z" /><path fill="#fff" d="M0 7h30v6H0z" /><path fill="#138808" d="M0 13h30v7H0z" />
+                  <circle cx="15" cy="10" r="2.5" fill="none" stroke="#000080" strokeWidth=".8" /><path stroke="#000080" strokeWidth=".6" d="M15 7.5v5M12.5 10h5m-4.3-1.8 3.6 3.6m0-3.6-3.6 3.6" />
+                </svg>
                 +91
               </div>
 
@@ -1645,7 +1649,7 @@ function ParentRegistrationStep({
                   min-w-0
                   flex-1
                   bg-transparent
-                  text-[14px]
+                  text-[16px]
                   font-semibold
                   tracking-[0.04em]
                   text-black
@@ -1662,9 +1666,9 @@ function ParentRegistrationStep({
               className="
                 mt-2
                 px-1
-                text-[9px]
-                leading-4
-                text-zinc-400
+                text-[14px]
+                leading-5
+                text-[#565049]
               "
             >
               Used for Parent profile and contact information.
@@ -1687,11 +1691,11 @@ function ParentRegistrationStep({
             >
               <label
                 className="
-                  text-[9px]
+                  text-[14px]
                   font-extrabold
                   uppercase
                   tracking-[1.4px]
-                  text-[#C58800]
+                  text-[#6B5418]
                 "
               >
                 Home Location
@@ -1703,7 +1707,7 @@ function ParentRegistrationStep({
                     flex
                     items-center
                     gap-1
-                    text-[8px]
+                    text-[12px]
                     font-extrabold
                     uppercase
                     tracking-[1px]
@@ -1739,10 +1743,10 @@ function ParentRegistrationStep({
                 items-center
                 gap-3
                 overflow-hidden
-                rounded-[22px]
+                rounded-[14px]
                 border
-                border-[#EFCF70]
-                bg-[#FFF8E7]
+                border-[#E9DFCE]
+                bg-[#fbf5e8]
                 px-4
                 text-left
                 shadow-[0_6px_18px_rgba(97,74,12,0.05)]
@@ -1758,7 +1762,7 @@ function ParentRegistrationStep({
                   items-center
                   justify-center
                   rounded-[15px]
-                  bg-[#FFB400]
+                  bg-[#FFD400]
                   text-black
                 "
               >
@@ -1783,11 +1787,11 @@ function ParentRegistrationStep({
               >
                 <p
                   className="
-                    text-[8px]
+                    text-[12px]
                     font-extrabold
                     uppercase
                     tracking-[1px]
-                    text-[#B97E00]
+                    text-[#6B5418]
                   "
                 >
                   Home Address
@@ -1797,9 +1801,9 @@ function ParentRegistrationStep({
                   className="
                     mt-1
                     line-clamp-2
-                    text-[11px]
+                    text-[14px]
                     font-semibold
-                    leading-[16px]
+                    leading-5
                     text-black
                   "
                 >
@@ -1815,7 +1819,7 @@ function ParentRegistrationStep({
                 size={17}
                 className="
                   shrink-0
-                  text-[#B97E00]
+                  text-[#6B5418]
                 "
               />
             </motion.button>
@@ -1865,7 +1869,7 @@ function ParentRegistrationStep({
                   <div>
                     <p
                       className="
-                        text-[9px]
+                        text-[14px]
                         font-extrabold
                         uppercase
                         tracking-[1px]
@@ -1878,8 +1882,8 @@ function ParentRegistrationStep({
                     <p
                       className="
                         mt-1
-                        text-[8px]
-                        leading-4
+                        text-[12px]
+                        leading-5
                         text-emerald-700/70
                       "
                     >
@@ -1922,7 +1926,7 @@ function ParentRegistrationStep({
             >
               <p
                 className="
-                  text-[11px]
+                  text-[14px]
                   font-semibold
                   leading-5
                   text-red-600
@@ -1954,18 +1958,18 @@ function ParentRegistrationStep({
             className="
               mt-7
               flex
-              h-[60px]
+              min-h-[60px]
               w-full
               items-center
               justify-between
               rounded-[20px]
-              bg-[#FFB400]
+              bg-[#FFD400]
               px-3
               pl-5
               text-black
-              shadow-[0_10px_24px_rgba(255,180,0,0.23)]
+
               transition
-              hover:bg-[#FFBE24]
+              hover:bg-[#F1C900]
               disabled:cursor-not-allowed
               disabled:opacity-50
             "
@@ -1973,7 +1977,7 @@ function ParentRegistrationStep({
             <div className="text-left">
               <p
                 className="
-                  text-[14px]
+                  text-[16px]
                   font-extrabold
                   leading-none
                 "
@@ -1987,7 +1991,7 @@ function ParentRegistrationStep({
                 <p
                   className="
                     mt-1
-                    text-[9px]
+                    text-[14px]
                     font-semibold
                     text-black/55
                   "
@@ -2039,7 +2043,7 @@ function ParentRegistrationStep({
           >
             <span
               className="
-                text-[10px]
+                text-[14px]
                 font-medium
                 text-zinc-500
               "
@@ -2056,9 +2060,9 @@ function ParentRegistrationStep({
                 onSignIn
               }
               className="
-                text-[10px]
+                text-[14px]
                 font-extrabold
-                text-[#B77D00]
+                text-[#6B5418]
                 transition
                 hover:text-[#8E6200]
                 disabled:opacity-50
@@ -2079,8 +2083,7 @@ function ParentRegistrationStep({
           className="
             fixed
             inset-0
-            z-[10000]
-            bg-[#FFFEFB]
+            z-[10000] parent-secondary
           "
         >
           <div
@@ -2103,8 +2106,8 @@ function ParentRegistrationStep({
                 relative
                 z-30
                 border-b
-                border-[#EEE3C3]
-                bg-[#FFF8DF]
+                border-[#E9DFCE]
+                bg-[#FFF5D6]
                 px-4
                 pb-4
                 pt-5
@@ -2121,11 +2124,11 @@ function ParentRegistrationStep({
                 <div>
                   <p
                     className="
-                      text-[8px]
+                      text-[12px]
                       font-extrabold
                       uppercase
                       tracking-[1.5px]
-                      text-[#B77D00]
+                      text-[#6B5418]
                     "
                   >
                     Home Location
@@ -2159,7 +2162,7 @@ function ParentRegistrationStep({
                     justify-center
                     rounded-[13px]
                     border
-                    border-[#E8D48D]
+                    border-[#E9DFCE]
                     bg-white
                     text-black
                   "
@@ -2193,7 +2196,7 @@ function ParentRegistrationStep({
                       gap-2
                       rounded-[16px]
                       border
-                      border-[#E7D79F]
+                      border-[#E9DFCE]
                       bg-white
                     "
                   >
@@ -2201,13 +2204,13 @@ function ParentRegistrationStep({
                       size={17}
                       className="
                         animate-spin
-                        text-[#B77D00]
+                        text-[#6B5418]
                       "
                     />
 
                     <span
                       className="
-                        text-[10px]
+                        text-[14px]
                         font-semibold
                         text-zinc-500
                       "
@@ -2248,21 +2251,21 @@ function ParentRegistrationStep({
                         items-center
                         rounded-[16px]
                         border
-                        border-[#E7D79F]
+                        border-[#E9DFCE]
                         bg-white
                         px-4
                         shadow-[0_5px_14px_rgba(91,67,8,0.05)]
                         transition
-                        focus-within:border-[#FFB400]
+                        focus-within:border-[#171717]
                         focus-within:ring-4
-                        focus-within:ring-[#FFB400]/10
+                        focus-within:ring-[#171717]/10
                       "
                     >
                       <Search
                         size={18}
                         className="
                           shrink-0
-                          text-[#B77D00]
+                          text-[#6B5418]
                         "
                       />
 
@@ -2287,7 +2290,7 @@ function ParentRegistrationStep({
                           min-w-0
                           flex-1
                           bg-transparent
-                          text-[12px]
+                          text-[14px]
                           font-semibold
                           text-black
                           outline-none
@@ -2331,9 +2334,9 @@ function ParentRegistrationStep({
                 className="
                   mt-2
                   px-1
-                  text-[8px]
-                  leading-4
-                  text-zinc-400
+                  text-[12px]
+                  leading-5
+                  text-[#565049]
                 "
               >
                 Search an address, choose a Google suggestion, use your current location, or tap directly on the map.
@@ -2376,14 +2379,14 @@ function ParentRegistrationStep({
                       className="
                         mx-auto
                         animate-spin
-                        text-[#B77D00]
+                        text-[#6B5418]
                       "
                     />
 
                     <p
                       className="
                         mt-3
-                        text-[10px]
+                        text-[14px]
                         font-semibold
                         text-zinc-500
                       "
@@ -2508,7 +2511,7 @@ function ParentRegistrationStep({
                           className="
                             shrink-0
                             animate-spin
-                            text-[#B77D00]
+                            text-[#6B5418]
                           "
                         />
                       ) : (
@@ -2516,16 +2519,16 @@ function ParentRegistrationStep({
                           size={13}
                           className="
                             shrink-0
-                            text-[#B77D00]
+                            text-[#6B5418]
                           "
                         />
                       )}
 
                       <p
                         className="
-                          text-[8px]
+                          text-[12px]
                           font-semibold
-                          leading-4
+                          leading-5
                           text-zinc-600
                         "
                       >
@@ -2561,10 +2564,10 @@ function ParentRegistrationStep({
                       gap-2
                       rounded-[15px]
                       border
-                      border-[#E9D7A0]
+                      border-[#E9DFCE]
                       bg-white
                       px-4
-                      text-[9px]
+                      text-[14px]
                       font-extrabold
                       text-black
                       shadow-[0_8px_25px_rgba(45,32,7,0.14)]
@@ -2579,7 +2582,7 @@ function ParentRegistrationStep({
                     ) : (
                       <Navigation
                         size={16}
-                        className="text-[#B77D00]"
+                        className="text-[#6B5418]"
                       />
                     )}
 
@@ -2599,7 +2602,7 @@ function ParentRegistrationStep({
                 relative
                 z-30
                 border-t
-                border-[#EEE3C3]
+                border-[#E9DFCE]
                 bg-white
                 p-4
               "
@@ -2608,7 +2611,7 @@ function ParentRegistrationStep({
                 className="
                   rounded-[17px]
                   border
-                  border-[#EEE3C3]
+                  border-[#E9DFCE]
                   bg-[#FFFDF7]
                   p-4
                 "
@@ -2629,8 +2632,8 @@ function ParentRegistrationStep({
                       items-center
                       justify-center
                       rounded-[13px]
-                      bg-[#FFF0B8]
-                      text-[#B77D00]
+                      bg-[#FFF0B5]
+                      text-[#6B5418]
                     "
                   >
                     {geocoding ||
@@ -2654,11 +2657,11 @@ function ParentRegistrationStep({
                   >
                     <p
                       className="
-                        text-[8px]
+                        text-[12px]
                         font-extrabold
                         uppercase
                         tracking-[1px]
-                        text-[#B77D00]
+                        text-[#6B5418]
                       "
                     >
                       Selected Address
@@ -2667,7 +2670,7 @@ function ParentRegistrationStep({
                     <p
                       className="
                         mt-1
-                        text-[10px]
+                        text-[14px]
                         leading-5
                         text-black
                       "
@@ -2687,8 +2690,8 @@ function ParentRegistrationStep({
                         <p
                           className="
                             mt-1
-                            text-[7px]
-                            text-zinc-400
+                            text-[12px]
+                            text-[#565049]
                           "
                         >
                           {Number(
@@ -2731,8 +2734,8 @@ function ParentRegistrationStep({
                   justify-center
                   gap-2
                   rounded-[16px]
-                  bg-[#FFB400]
-                  text-[12px]
+                  bg-[#FFD400]
+                  text-[14px]
                   font-extrabold
                   text-black
                   shadow-[0_8px_20px_rgba(255,180,0,0.18)]
@@ -2787,9 +2790,9 @@ function MapErrorCard({
 
       <p
         className="
-          text-[9px]
+          text-[14px]
           font-semibold
-          leading-4
+          leading-5
           text-red-600
         "
       >
@@ -2839,7 +2842,7 @@ function MapUnavailable({
         <p
           className="
             mt-3
-            text-[11px]
+            text-[14px]
             font-extrabold
             text-black
           "
@@ -2850,8 +2853,8 @@ function MapUnavailable({
         <p
           className="
             mt-1
-            text-[9px]
-            leading-4
+            text-[14px]
+            leading-5
             text-zinc-500
           "
         >

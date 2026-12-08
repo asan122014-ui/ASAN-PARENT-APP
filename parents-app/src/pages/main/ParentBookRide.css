@@ -2,9 +2,9 @@
   box-sizing: border-box;
   min-height: var(--asan-layout-height, 100dvh);
   padding: calc(14px + var(--asan-inset-top, 0px)) clamp(16px, 5vw, 24px) calc(28px + var(--asan-inset-bottom, 0px));
-  background: linear-gradient(180deg, #ffedbc 0, #fff7e6 190px, #fffcf6 415px);
+  background: var(--parent-wash);
   color: #171717;
-  font-family: "ASAN Onboarding Manrope", "Segoe UI", sans-serif;
+  font-family: var(--parent-font);
 }
 .parent-book-ride__shell {
   display: flex;
@@ -16,11 +16,11 @@
 .parent-book-ride__top { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-bottom: 18px; font-size: 14px; font-weight: 800; }
 .parent-book-ride__back { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #e7d9bc; border-radius: 12px; background: #fffaf0; }
 .parent-book-ride__intro { margin-bottom: 16px; }
-.parent-book-ride__eyebrow { color: #64501f; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; font-weight: 800; }
+.parent-book-ride__eyebrow { color: #64501f; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 800; }
 .parent-book-ride__intro h1 { margin-top: 6px; font-size: clamp(24px, 7.4vw, 31px); line-height: 1.12; letter-spacing: -.045em; font-weight: 800; }
-.parent-book-ride__intro-copy { margin-top: 8px; color: #554e43; font-size: 13px; line-height: 1.5; }
+.parent-book-ride__intro-copy { margin-top: 8px; color: #554e43; font-size: 14px; line-height: 1.5; }
 .parent-book-ride__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; }
-.parent-book-ride__steps li { display: grid; justify-items: center; align-content: start; gap: 5px; min-width: 0; padding: 7px 3px; border: 1px solid #e8dfcc; border-radius: 12px; background: #fffaf1; color: #565049; text-align: center; font-size: 10px; font-weight: 700; line-height: 1.25; }
+.parent-book-ride__steps li { display: grid; justify-items: center; align-content: start; gap: 5px; min-width: 0; padding: 7px 3px; border: 1px solid #e8dfcc; border-radius: 12px; background: #fffaf1; color: #565049; text-align: center; font-size: 12px; font-weight: 700; line-height: 1.25; }
 .parent-book-ride__steps li span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #f1eae0; }
 .parent-book-ride__steps [aria-current=step] { border-color: #c5a74a; background: #fff2ba; color: #171717; font-weight: 800; }
 .parent-book-ride__steps [aria-current=step] span { background: #ffd400; }
@@ -31,10 +31,10 @@
 .parent-book-ride__time { display: block; width: 100%; min-width: 0; margin-top: 3px; border-radius: 5px; background: transparent; font-size: 16px; font-weight: 600; }
 .parent-book-ride :is(button, a):focus-visible { outline: 2px solid #171717; outline-offset: 2px; }
 .parent-book-ride :is(.parent-book-ride__field, .parent-book-ride__time):focus { border-color: #171717; outline: 1px solid #171717; }
-.parent-book-ride__notice, .parent-book-ride__error { border-radius: 12px; padding: 10px 12px; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.parent-book-ride__notice, .parent-book-ride__error { border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
 .parent-book-ride__notice { margin-bottom: 12px; border: 1px solid #e5d7ae; background: #fff7de; color: #524015; }
 .parent-book-ride__error { margin-top: 12px; border: 1px solid #efb6b1; background: #fff0ef; color: #8e241c; font-weight: 700; }
-.parent-book-ride__loading { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding-bottom: 46px; color: #554e43; font-size: 13px; font-weight: 700; }
+.parent-book-ride__loading { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding-bottom: 46px; color: #554e43; font-size: 14px; font-weight: 700; }
 .parent-book-ride__spinner { display: block; width: 40px; height: 40px; border: 4px solid #eee2c4; border-top-color: #ffd400; border-right-color: #967100; border-radius: 50%; animation: parent-book-ride-spin .85s linear infinite; }
 @keyframes parent-book-ride-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .parent-book-ride__spinner { animation: none; } }

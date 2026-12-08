@@ -582,7 +582,7 @@ function MapPicker({
 
   if (googleMapsLoadError) {
     return (
-      <div className="fixed inset-0 z-[100] grid place-content-center gap-4 bg-[#FFF9EE] p-5 text-center">
+      <div className="parent-secondary fixed inset-0 z-[100] grid place-content-center gap-4 p-5 text-center">
         <p role="alert" className="text-base font-semibold">The map couldn’t load. Go back and try again.</p>
         <button type="button" onClick={onBack} className="min-h-[46px] rounded-xl bg-[#FFD400] px-4 font-bold">Back</button>
       </div>
@@ -594,8 +594,7 @@ function MapPicker({
       className="
         fixed
         inset-0
-        z-[100]
-        bg-[#FFF9EE]
+        z-[100] parent-secondary
       "
     >
       {/* MAP */}
@@ -624,7 +623,7 @@ function MapPicker({
             flex
             items-center
             justify-center
-            bg-[#FFF9EE]/75
+            bg-[#F8F5EF]/75
             backdrop-blur-sm
           "
         >
@@ -635,7 +634,7 @@ function MapPicker({
               gap-3
               rounded-[18px]
               border
-              border-[#E9D7A0]
+              border-[#E9DFCE]
               bg-white
               px-5
               py-4
@@ -646,14 +645,14 @@ function MapPicker({
               size={19}
               className="
                 animate-spin
-                text-[#C58800]
+                text-[#6B5418]
               "
             />
 
             <div>
               <p
                 className="
-                  text-[12px]
+                  text-[14px]
                   font-extrabold
                   text-black
                 "
@@ -664,7 +663,7 @@ function MapPicker({
               <p
                 className="
                   mt-0.5
-                  text-[9px]
+                  text-[14px]
                   text-zinc-500
                 "
               >
@@ -719,7 +718,7 @@ function MapPicker({
                 justify-center
                 rounded-[17px]
                 border
-                border-[#E9D7A0]
+                border-[#E9DFCE]
                 bg-white/95
                 text-black
                 shadow-[0_8px_24px_rgba(101,76,17,0.12)]
@@ -744,7 +743,7 @@ function MapPicker({
                   items-center
                   rounded-[17px]
                   border
-                  border-[#E9D7A0]
+                  border-[#E9DFCE]
                   bg-white/95
                   px-4
                   shadow-[0_8px_24px_rgba(101,76,17,0.12)]
@@ -755,7 +754,7 @@ function MapPicker({
                   size={18}
                   className="
                     shrink-0
-                    text-[#C58800]
+                    text-[#6B5418]
                   "
                 />
 
@@ -771,7 +770,7 @@ function MapPicker({
                     min-w-0
                     flex-1
                     bg-transparent
-                    text-[13px]
+                    text-base
                     font-semibold
                     text-black
                     outline-none
@@ -792,7 +791,7 @@ function MapPicker({
                     overflow-y-auto
                     rounded-[18px]
                     border
-                    border-[#E9D7A0]
+                    border-[#E9DFCE]
                     bg-white
                     p-2
                     shadow-[0_15px_40px_rgba(70,50,10,0.16)]
@@ -822,7 +821,7 @@ function MapPicker({
                           py-3
                           text-left
                           transition
-                          hover:bg-[#FFF8E7]
+                          hover:bg-[#FFF5D6]
                         "
                       >
                         <MapPin
@@ -830,13 +829,13 @@ function MapPicker({
                           className="
                             mt-0.5
                             shrink-0
-                            text-[#C58800]
+                            text-[#6B5418]
                           "
                         />
 
                         <span
                           className="
-                            text-[11px]
+                            text-[14px]
                             font-semibold
                             leading-5
                             text-zinc-700
@@ -879,9 +878,9 @@ function MapPicker({
             w-full
             max-w-[475px]
             overflow-hidden
-            rounded-[28px]
+            rounded-2xl
             border
-            border-[#EFCF70]
+            border-[#E9DFCE]
             bg-white
             shadow-[0_18px_45px_rgba(97,74,12,0.16)]
           "
@@ -890,7 +889,7 @@ function MapPicker({
             className="
               h-[5px]
               w-full
-              bg-[#FFB400]
+              bg-[#FFD400]
             "
           />
 
@@ -911,8 +910,8 @@ function MapPicker({
                   items-center
                   justify-center
                   rounded-[15px]
-                  bg-[#FFEAAE]
-                  text-[#CF8D00]
+                  bg-[#FFF0B5]
+                  text-[#6B5418]
                 "
               >
                 <MapPin
@@ -928,11 +927,11 @@ function MapPicker({
               >
                 <p
                   className="
-                    text-[9px]
+                    text-[14px]
                     font-extrabold
                     uppercase
                     tracking-[1.4px]
-                    text-[#B97E00]
+                    text-[#6B5418]
                   "
                 >
                   Selected Location
@@ -945,7 +944,7 @@ function MapPicker({
                       flex
                       items-center
                       gap-2
-                      text-[11px]
+                      text-[14px]
                       text-zinc-500
                     "
                   >
@@ -960,7 +959,7 @@ function MapPicker({
                   <p
                     className="
                       mt-1
-                      text-[11px]
+                      text-[14px]
                       font-semibold
                       leading-5
                       text-black
@@ -987,14 +986,14 @@ function MapPicker({
               className="
                 mt-5
                 flex
-                h-[56px]
+                min-h-[56px]
                 w-full
                 items-center
                 justify-between
                 rounded-[18px]
-                bg-[#FFB400]
-                px-3
-                pl-5
+                bg-[#FFD400]
+                gap-2 px-3
+                pl-4
                 text-black
                 shadow-[0_10px_24px_rgba(255,180,0,0.23)]
                 disabled:opacity-50
@@ -1003,7 +1002,7 @@ function MapPicker({
               <div className="text-left">
                 <p
                   className="
-                    text-[13px]
+                    text-base
                     font-extrabold
                   "
                 >
@@ -1013,7 +1012,7 @@ function MapPicker({
                 <p
                   className="
                     mt-0.5
-                    text-[8px]
+                    text-[12px]
                     font-semibold
                     text-black/55
                   "
@@ -1026,6 +1025,7 @@ function MapPicker({
                 className="
                   flex
                   h-[40px]
+                    shrink-0
                   w-[40px]
                   items-center
                   justify-center

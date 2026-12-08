@@ -145,3 +145,14 @@
 .parent-trips__category[data-category=school] { background: #fff0be; color: #694c00; }
 .parent-trips__ride-time { color: var(--trips-muted); font-size: 11px; }
 .parent-trips__dialog-header .parent-trips__category { margin-top: 5px; }
+
+/* Keep long names and action controls inside the card on narrow phones. */
+.parent-trips__family .parent-trips__list { grid-template-columns: minmax(0, 1fr); }
+.parent-trips__child-card .parent-trips__child-name { white-space: normal; overflow-wrap: anywhere; }
+.parent-trips__child-card .parent-trips__child-controls button { min-height: 44px; }
+.parent-trips__family .parent-trips__child-address p { font-size: 13px; }
+.parent-trips__child-form.parent-secondary { min-height: 0; }
+@media (max-width: 359px) {
+  .parent-trips__child-card .parent-trips__child-identity { flex-direction: column; }
+  .parent-trips__child-card .parent-trips__child-controls { justify-content: space-between; width: 100%; }
+}

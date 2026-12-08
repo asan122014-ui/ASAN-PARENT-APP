@@ -39,6 +39,7 @@ import {
   Route,
   Radio,
   CheckCircle2,
+  ArrowLeft,
 } from "lucide-react";
 
 /* =========================================================
@@ -1469,7 +1470,7 @@ function Tracking({ setTab }) {
           min-h-screen
           items-center
           justify-center
-          bg-[#FFF9EE]
+          parent-secondary
           px-5
         "
       >
@@ -1479,7 +1480,7 @@ function Tracking({ setTab }) {
             max-w-[420px]
             rounded-[24px]
             border
-            border-[#F0D98F]
+            border-[#E9DFCE]
             bg-white
             p-7
             text-center
@@ -1502,23 +1503,20 @@ function Tracking({ setTab }) {
               text-black
             "
           >
-            Maps configuration required
+            Live tracking unavailable
           </h2>
 
           <p
             className="
               mt-2
-              text-[11px]
+              text-sm
               leading-5
               text-zinc-500
             "
           >
-            Add
-            {" "}
-            VITE_GOOGLE_MAPS_API_KEY
-            {" "}
-            to your frontend environment file.
+            The map isn’t available right now. You can still check your ride status on the dashboard.
           </p>
+          <button type="button" className="parent-button mt-4" onClick={() => setTab("home")}>Back to dashboard</button>
         </div>
       </div>
     );
@@ -1534,7 +1532,7 @@ function Tracking({ setTab }) {
           min-h-screen
           items-center
           justify-center
-          bg-[#FFF9EE]
+          parent-secondary
           px-5
         "
       >
@@ -1544,7 +1542,7 @@ function Tracking({ setTab }) {
             max-w-[420px]
             rounded-[24px]
             border
-            border-[#F0D98F]
+            border-[#E9DFCE]
             bg-white
             p-7
             text-center
@@ -1573,13 +1571,14 @@ function Tracking({ setTab }) {
           <p
             className="
               mt-2
-              text-[11px]
+              text-sm
               leading-5
               text-zinc-500
             "
           >
             Check your connection and reopen live tracking.
           </p>
+          <button type="button" className="parent-button mt-4" onClick={() => setTab("home")}>Back to dashboard</button>
         </div>
       </div>
     );
@@ -1599,7 +1598,7 @@ function Tracking({ setTab }) {
           h-screen
           items-center
           justify-center
-          bg-[#FFF9EE]
+          parent-secondary
         "
       >
         <div
@@ -1618,7 +1617,7 @@ function Tracking({ setTab }) {
               rounded-full
               border-[4px]
               border-[#FFE49A]
-              border-t-[#FFB400]
+              border-t-[#9a7400]
             "
           />
 
@@ -1644,19 +1643,19 @@ function Tracking({ setTab }) {
     <div
       className="
         min-h-screen
-        bg-[#FFF9EE]
-        pb-8
+        parent-secondary
+        pb-[calc(32px+var(--asan-inset-bottom,0px))]
       "
     >
       {tripEnded && (
         <div className="app-scroll-dialog fixed inset-0 z-[200] flex items-center justify-center bg-black/40 px-5 backdrop-blur-sm">
-          <div role="alertdialog" aria-modal="true" aria-labelledby="trip-ended-title" aria-describedby="trip-ended-description" className="w-full max-w-sm rounded-[28px] border border-[#ECD583] bg-[#FFFEFB] p-6 text-center shadow-xl">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#FFF0B9] text-[#A97300]">
+          <div role="alertdialog" aria-modal="true" aria-labelledby="trip-ended-title" aria-describedby="trip-ended-description" className="w-full max-w-sm rounded-[28px] border border-[#E9DFCE] bg-[#FFFEFB] p-6 text-center shadow-xl">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#FFF0B9] text-[#6B5418]">
               <CheckCircle2 size={26} />
             </div>
             <h2 id="trip-ended-title" className="text-xl font-extrabold text-black">Trip has ended</h2>
-            <p id="trip-ended-description" className="mt-3 text-sm text-zinc-600">Redirecting to your dashboard…</p>
-            <button type="button" autoFocus onClick={() => setTab("home")} className="mt-5 h-12 w-full rounded-xl bg-[#FFB400] font-bold text-black">Go to dashboard</button>
+            <p id="trip-ended-description" className="mt-3 text-[12px] text-zinc-600">Redirecting to your dashboard…</p>
+            <button type="button" autoFocus onClick={() => setTab("home")} className="mt-5 h-12 w-full rounded-xl bg-[#FFD400] font-bold text-black">Go to dashboard</button>
           </div>
         </div>
       )}
@@ -1679,28 +1678,22 @@ function Tracking({ setTab }) {
             pt-7
           "
         >
-          <div
-            className="
-              mb-2
-              flex
-              items-center
-              gap-2
-            "
-          >
+          <button type="button" className="parent-back mb-3" aria-label="Back to dashboard" onClick={() => setTab("home")}><ArrowLeft size={20} aria-hidden="true" /></button>
+          <div className="mb-2 flex items-center gap-2">
             <Radio
               size={13}
               className="
-                text-[#C88B00]
+                text-[#6B5418]
               "
             />
 
             <p
               className="
-                text-[9px]
+                text-xs
                 font-extrabold
                 uppercase
                 tracking-[1.7px]
-                text-[#B77D00]
+                text-[#6B5418]
               "
             >
               Live Journey
@@ -1711,7 +1704,7 @@ function Tracking({ setTab }) {
                 h-[3px]
                 w-7
                 rounded-full
-                bg-[#FFB400]
+                bg-[#FFD400]
               "
             />
           </div>
@@ -1727,7 +1720,7 @@ function Tracking({ setTab }) {
             <div>
               <h1
                 className="
-                  text-[27px]
+                  parent-page-heading
                   font-extrabold
                   tracking-[-0.6px]
                   text-black
@@ -1739,7 +1732,7 @@ function Tracking({ setTab }) {
               <p
                 className="
                   mt-1.5
-                  text-[11px]
+                  text-sm
                   text-zinc-500
                 "
               >
@@ -1756,7 +1749,7 @@ function Tracking({ setTab }) {
                 gap-2
                 rounded-full
                 border
-                border-[#F0D57B]
+                border-[#E9DFCE]
                 bg-[#FFF3C9]
                 px-3
                 py-2
@@ -1766,20 +1759,19 @@ function Tracking({ setTab }) {
                 className="
                   h-[7px]
                   w-[7px]
-                  animate-pulse
                   rounded-full
-                  bg-[#FFB400]
+                  bg-[#FFD400]
                 "
               />
 
               <span
                 className="
-                  text-[9px]
+                  text-xs
                   font-extrabold
                   text-black
                 "
               >
-                LIVE
+                {driver?.activeTripType ? "Live" : "Waiting"}
               </span>
             </div>
           </div>
@@ -1849,14 +1841,14 @@ function Tracking({ setTab }) {
           className="
             mx-3
             overflow-hidden
-            rounded-[24px]
+            rounded-2xl
             border
-            border-[#EEDB9B]
+            border-[#E9DFCE]
             bg-white
             shadow-[0_12px_32px_rgba(94,72,14,0.08)]
           "
         >
-          <p role="status" className="border-b border-[#F0E4BF] px-4 py-2 text-[11px] text-zinc-600">{routeMessage}</p>
+          <p role="status" className="border-b border-[#E9DFCE] px-4 py-2 text-sm text-zinc-600">{routeMessage}</p>
           <div
             className="
               relative
@@ -1973,7 +1965,7 @@ function Tracking({ setTab }) {
                 gap-2
                 rounded-[13px]
                 border
-                border-[#ECD585]
+                border-[#E9DFCE]
                 bg-white/95
                 px-2.5
                 py-2
@@ -1990,7 +1982,7 @@ function Tracking({ setTab }) {
                   justify-center
                   rounded-[9px]
                   bg-[#FFF2C4]
-                  text-[#B77D00]
+                  text-[#6B5418]
                 "
               >
                 {tripPhase ===
@@ -2008,8 +2000,8 @@ function Tracking({ setTab }) {
               <div>
                 <p
                   className="
-                    text-[7px]
-                    text-zinc-400
+                    text-[12px]
+                    text-[#565049]
                   "
                 >
                   Current Mode
@@ -2017,7 +2009,7 @@ function Tracking({ setTab }) {
 
                 <p
                   className="
-                    text-[10px]
+                    text-[12px]
                     font-bold
                     text-black
                   "
@@ -2031,11 +2023,11 @@ function Tracking({ setTab }) {
             </div>
 
             {ownStopLabels.length > 0 && (
-              <div className="absolute left-3 top-[62px] z-10 rounded-xl border border-[#E8C95E] bg-white/95 px-3 py-2 shadow-md backdrop-blur">
-                <p className="text-[7px] font-bold uppercase tracking-[0.08em] text-[#A67500]">
+              <div className="absolute left-3 top-[72px] z-10 rounded-xl border border-[#E9DFCE] bg-white/95 px-3 py-2 shadow-md backdrop-blur">
+                <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#6B5418]">
                   Your child{ownStopLabels.length > 1 ? "ren" : ""}
                 </p>
-                <p className="mt-0.5 text-[10px] font-extrabold text-zinc-900">
+                <p className="mt-0.5 text-[12px] font-extrabold text-zinc-900">
                   {ownStopLabels.map(({ child, routeIndex, statusLabel }, index) => (
                     <Fragment key={String(child._id || index)}>
                       {index > 0 ? ", " : ""}{routeIndex >= 0 ? `Stop ${routeIndex + 1}` : statusLabel}
@@ -2078,13 +2070,13 @@ function Tracking({ setTab }) {
                 }}
                 className="
                   flex
-                  h-9
-                  w-9
+                  h-11
+                  w-11
                   items-center
                   justify-center
                   rounded-[12px]
                   border
-                  border-[#E7DFC8]
+                  border-[#E9DFCE]
                   bg-white
                   text-[#A87400]
                   shadow-md
@@ -2155,7 +2147,7 @@ function Tracking({ setTab }) {
                     gap-2.5
                     rounded-[18px]
                     border
-                    border-[#E9D58D]
+                    border-[#E9DFCE]
                     bg-white/95
                     p-2.5
                     shadow-[0_10px_28px_rgba(72,55,12,0.16)]
@@ -2175,9 +2167,9 @@ function Tracking({ setTab }) {
                       overflow-hidden
                       rounded-[14px]
                       border
-                      border-[#EFD47B]
+                      border-[#E9DFCE]
                       bg-[#FFF1BD]
-                      text-[#B77D00]
+                      text-[#6B5418]
                     "
                   >
                     {driver
@@ -2213,11 +2205,11 @@ function Tracking({ setTab }) {
                   >
                     <p
                       className="
-                        text-[7px]
+                        text-[12px]
                         font-extrabold
                         uppercase
                         tracking-[1px]
-                        text-zinc-400
+                        text-[#565049]
                       "
                     >
                       Assigned Driver
@@ -2227,7 +2219,7 @@ function Tracking({ setTab }) {
                       className="
                         mt-[1px]
                         truncate
-                        text-[13px]
+                        text-base
                         font-extrabold
                         text-black
                       "
@@ -2249,14 +2241,14 @@ function Tracking({ setTab }) {
                         size={11}
                         className="
                           shrink-0
-                          text-[#C88B00]
+                          text-[#6B5418]
                         "
                       />
 
                       <span
                         className="
                           truncate
-                          text-[8px]
+                          text-[12px]
                           font-bold
                           text-black
                         "
@@ -2271,7 +2263,7 @@ function Tracking({ setTab }) {
                         <>
                           <span
                             className="
-                              text-[7px]
+                              text-[12px]
                               text-zinc-300
                             "
                           >
@@ -2281,8 +2273,8 @@ function Tracking({ setTab }) {
                           <span
                             className="
                               truncate
-                              text-[7px]
-                              text-zinc-400
+                              text-[12px]
+                              text-[#565049]
                             "
                           >
                             {
@@ -2309,15 +2301,15 @@ function Tracking({ setTab }) {
                         href={`tel:${driver.phone}`}
                         className="
                           flex
-                          h-9
-                          w-9
+                          h-11
+                          w-11
                           items-center
                           justify-center
                           rounded-[11px]
                           border
-                          border-[#E8CE74]
-                          bg-[#FFF8DF]
-                          text-[#A97300]
+                          border-[#E9DFCE]
+                          bg-[#FFF5D6]
+                          text-[#6B5418]
                           shadow-sm
                           transition
                           active:scale-95
@@ -2339,15 +2331,15 @@ function Tracking({ setTab }) {
                       }
                       className="
                         flex
-                        h-9
-                        w-9
+                        h-11
+                        w-11
                         items-center
                         justify-center
                         rounded-[11px]
                         border
-                        border-[#E8CE74]
-                        bg-[#FFF8DF]
-                        text-[#A97300]
+                        border-[#E9DFCE]
+                        bg-[#FFF5D6]
+                        text-[#6B5418]
                         shadow-sm
                         transition
                         active:scale-95
@@ -2374,8 +2366,8 @@ function Tracking({ setTab }) {
               items-center
               justify-between
               border-t
-              border-[#F0E4BF]
-              bg-[#FFFDF6]
+              border-[#E9DFCE]
+              bg-[#F8F5EF]
               px-4
               py-3
             "
@@ -2383,11 +2375,11 @@ function Tracking({ setTab }) {
             <div>
               <p
                 className="
-                  text-[8px]
+                  text-[12px]
                   font-semibold
                   uppercase
                   tracking-[1px]
-                  text-zinc-400
+                  text-[#565049]
                 "
               >
                 Your Child
@@ -2413,7 +2405,7 @@ function Tracking({ setTab }) {
                 bg-[#FFF0B9]
                 px-3
                 py-2
-                text-[9px]
+                text-xs
                 font-bold
                 text-[#946600]
               "
@@ -2424,7 +2416,7 @@ function Tracking({ setTab }) {
             </span>
           </div>
           {myChild && myChild.status !== "absent" && (
-            <ol aria-label="Your child's ride progress" className="grid grid-cols-4 gap-2 border-t border-[#F0E4BF] px-4 py-3 text-center text-[10px]">
+            <ol aria-label="Your child's ride progress" className="grid grid-cols-2 min-[375px]:grid-cols-4 gap-2 border-t border-[#E9DFCE] px-4 py-3 text-center text-[12px]">
               {["Arriving", "Picked up", "Going", "Dropped"].map((label, index) => {
                 const currentStep = myChild.status === "dropped" ? 3 : myChild.status === "onboard" ? 2 : 0;
                 return <li key={label} aria-current={index === currentStep ? "step" : undefined} className={index <= currentStep ? "font-bold text-[#A97300]" : "text-zinc-400"}>
@@ -2461,9 +2453,9 @@ function Tracking({ setTab }) {
               gap-2
               rounded-[14px]
               border
-              border-[#E8CC6B]
+              border-[#E9DFCE]
               bg-white
-              text-[11px]
+              text-sm
               font-bold
               text-black
               transition
@@ -2474,7 +2466,7 @@ function Tracking({ setTab }) {
             <Share2
               size={17}
               className="
-                text-[#A97300]
+                text-[#6B5418]
               "
             />
 
@@ -2493,12 +2485,12 @@ function Tracking({ setTab }) {
               justify-center
               gap-2
               rounded-[14px]
-              bg-[#FFB400]
-              text-[11px]
+              bg-[#FFD400]
+              text-sm
               font-bold
               text-black
               transition
-              hover:bg-[#F5A900]
+              hover:bg-[#F1C900]
               active:scale-[0.98]
             "
           >
@@ -2578,7 +2570,7 @@ function Tracking({ setTab }) {
               >
                 <p
                   className="
-                    text-[13px]
+                    text-base
                     font-extrabold
                   "
                 >
@@ -2588,7 +2580,7 @@ function Tracking({ setTab }) {
                 <p
                   className="
                     mt-[1px]
-                    text-[8px]
+                    text-[12px]
                     text-red-400
                   "
                 >
@@ -2603,7 +2595,7 @@ function Tracking({ setTab }) {
                 bg-white
                 px-3
                 py-2
-                text-[9px]
+                text-xs
                 font-bold
               "
             >
@@ -2631,7 +2623,7 @@ function SummaryCard({
         min-w-0
         rounded-[13px]
         border
-        border-[#EFE2B8]
+        border-[#E9DFCE]
         bg-white
         px-2.5
         py-2
@@ -2656,7 +2648,7 @@ function SummaryCard({
             justify-center
             rounded-[8px]
             bg-[#FFF2C8]
-            text-[#B77D00]
+            text-[#6B5418]
           "
         >
           {
@@ -2666,10 +2658,10 @@ function SummaryCard({
 
         <p
           className="
-            truncate
-            text-[7px]
+            break-words
+            text-[12px]
             font-medium
-            text-zinc-400
+            text-[#565049]
           "
         >
           {
@@ -2681,7 +2673,7 @@ function SummaryCard({
       <p
         className="
           truncate
-          text-[10px]
+          text-[12px]
           font-extrabold
           text-black
         "

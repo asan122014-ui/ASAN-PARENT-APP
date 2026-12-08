@@ -265,31 +265,31 @@ function GoogleLocationPicker({ mapType, initialCoords, initialAddress, onConfir
   const locationLabel = isPickup ? "Home Location" : "School Location";
 
   return (
-    <div className="fixed inset-0 z-[200] flex flex-col bg-[#FFF9EE]">
-      <div className="relative z-30 border-b border-[#E9D7A0] bg-[#FFF9EE]/95 px-4 pb-3 pt-[max(16px,var(--asan-inset-top,0px))] shadow-sm backdrop-blur-md">
+    <div className="parent-secondary fixed inset-0 z-[200] flex flex-col">
+      <div className="relative z-30 border-b border-[#E9DFCE] bg-[#F8F5EF]/95 px-4 pb-3 pt-[max(16px,var(--asan-inset-top,0px))] shadow-sm backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-[500px] flex-col gap-3">
           <div className="flex items-center gap-3">
-            <button type="button" onClick={onClose} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] border border-[#E9D7A0] bg-white text-black shadow-sm transition active:scale-95">
+            <button type="button" onClick={onClose} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] border border-[#E9DFCE] bg-white text-black shadow-sm transition active:scale-95">
               <ArrowLeft size={20} />
             </button>
             <div className="flex-1">
-              <span className="text-[9px] font-extrabold uppercase tracking-widest text-[#B97E00]">Pinpoint Location</span>
+              <span className="text-[13px] font-extrabold uppercase tracking-widest text-[#6B5418]">Pinpoint Location</span>
               <h2 className="text-[16px] font-extrabold text-black">{isPickup ? "Select Home Address" : "Select School Address"}</h2>
             </div>
-            <button type="button" onClick={handleCurrentLocation} className="flex h-11 items-center gap-2 rounded-[15px] border border-[#E9D7A0] bg-white px-3 text-[11px] font-bold text-black shadow-sm active:scale-95">
-              <MapPin size={16} className="text-[#C58800]" />
+            <button type="button" onClick={handleCurrentLocation} className="flex h-11 items-center gap-2 rounded-[15px] border border-[#E9DFCE] bg-white px-3 text-[14px] font-bold text-black shadow-sm active:scale-95">
+              <MapPin size={16} className="text-[#6B5418]" />
               My Location
             </button>
           </div>
 
           {googleMapsLoaded && window.google?.maps?.places?.PlaceAutocompleteElement ? (
-            <div className="relative w-full rounded-[16px] border border-[#E9D7A0] bg-white px-2 py-1 shadow-sm">
+            <div className="relative w-full rounded-[16px] border border-[#E9DFCE] bg-white px-2 py-1 shadow-sm">
               <div ref={autocompleteHostRef} className="w-full" />
-              {searching && <Loader2 size={16} className="absolute right-4 top-1/2 -translate-y-1/2 animate-spin text-[#C58800]" />}
+              {searching && <Loader2 size={16} className="absolute right-4 top-1/2 -translate-y-1/2 animate-spin text-[#6B5418]" />}
             </div>
           ) : googleMapsLoaded ? (
-            <div className="flex h-[48px] items-center rounded-[16px] border border-[#E9D7A0] bg-white px-3.5 text-xs text-zinc-500 shadow-sm">
-              <Search size={18} className="mr-2 text-[#C58800]" />
+            <div className="flex h-[48px] items-center rounded-[16px] border border-[#E9DFCE] bg-white px-3.5 text-[14px] text-zinc-500 shadow-sm">
+              <Search size={18} className="mr-2 text-[#6B5418]" />
               Search is unavailable. You can still tap the map to choose a location.
             </div>
           ) : null}
@@ -302,7 +302,7 @@ function GoogleLocationPicker({ mapType, initialCoords, initialAddress, onConfir
             <div className="max-w-sm rounded-[20px] border border-amber-200 bg-white p-6 shadow-sm">
               <AlertTriangle className="mx-auto mb-2 text-amber-500" size={32} />
               <p className="text-sm font-bold text-black">Google Maps API key missing</p>
-              <p className="mt-1 text-xs text-zinc-500">Configure VITE_GOOGLE_MAPS_API_KEY and rebuild the app.</p>
+              <p className="mt-1 text-[14px] text-zinc-500">Configure VITE_GOOGLE_MAPS_API_KEY and rebuild the app.</p>
             </div>
           </div>
         ) : googleMapsLoadError ? (
@@ -310,14 +310,14 @@ function GoogleLocationPicker({ mapType, initialCoords, initialAddress, onConfir
             <div className="max-w-sm rounded-[20px] border border-red-200 bg-white p-6 shadow-sm">
               <AlertTriangle className="mx-auto mb-2 text-red-500" size={32} />
               <p className="text-sm font-bold text-black">Google Maps could not load</p>
-              <p className="mt-1 text-xs text-zinc-500">Check billing, API restrictions and allowed website referrers for this key.</p>
+              <p className="mt-1 text-[14px] text-zinc-500">Check billing, API restrictions and allowed website referrers for this key.</p>
             </div>
           </div>
         ) : !googleMapsLoaded ? (
           <div className="flex h-full items-center justify-center">
-            <div className="flex items-center gap-3 rounded-2xl border border-[#E9D7A0] bg-white px-5 py-4 shadow-md">
-              <Loader2 size={22} className="animate-spin text-[#C58800]" />
-              <span className="text-xs font-bold text-black">Loading map...</span>
+            <div className="flex items-center gap-3 rounded-2xl border border-[#E9DFCE] bg-white px-5 py-4 shadow-md">
+              <Loader2 size={22} className="animate-spin text-[#6B5418]" />
+              <span className="text-[14px] font-bold text-black">Loading map...</span>
             </div>
           </div>
         ) : (
@@ -345,26 +345,26 @@ function GoogleLocationPicker({ mapType, initialCoords, initialAddress, onConfir
         )}
 
         {locatingUser && (
-          <div className="absolute left-1/2 top-4 z-10 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#E9D7A0] bg-white/95 px-4 py-2 shadow-md backdrop-blur-sm">
-            <Loader2 size={14} className="animate-spin text-[#C58800]" />
-            <span className="text-[11px] font-semibold text-black">Locating you...</span>
+          <div className="absolute left-1/2 top-4 z-10 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#E9DFCE] bg-white/95 px-4 py-2 shadow-md backdrop-blur-sm">
+            <Loader2 size={14} className="animate-spin text-[#6B5418]" />
+            <span className="text-[14px] font-semibold text-black">Locating you...</span>
           </div>
         )}
       </div>
 
-      <div className="relative z-30 border-t border-[#E9D7A0] bg-white px-4 pb-[max(18px,var(--asan-inset-bottom,0px))] pt-4 shadow-[0_-8px_25px_rgba(0,0,0,0.06)]">
+      <div className="relative z-30 border-t border-[#E9DFCE] bg-white px-4 pb-[max(18px,var(--asan-inset-bottom,0px))] pt-4 shadow-[0_-8px_25px_rgba(0,0,0,0.06)]">
         <div className="mx-auto w-full max-w-[500px]">
-          {mapError && <div className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[11px] font-semibold text-red-700">{mapError}</div>}
+          {mapError && <div className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[14px] font-semibold text-red-700">{mapError}</div>}
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#FFEAAE] text-[#C58800]"><MapPin size={22} /></div>
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#FFF0B5] text-[#6B5418]"><MapPin size={22} /></div>
             <div className="min-w-0 flex-1">
-              <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#B97E00]">{locationLabel}</span>
+              <span className="text-[13px] font-extrabold uppercase tracking-wider text-[#6B5418]">{locationLabel}</span>
               {geocoding ? (
-                <div className="mt-1 flex items-center gap-2 text-xs font-semibold text-zinc-500"><Loader2 size={13} className="animate-spin text-[#C58800]" /><span>Fetching address...</span></div>
+                <div className="mt-1 flex items-center gap-2 text-[14px] font-semibold text-zinc-500"><Loader2 size={13} className="animate-spin text-[#6B5418]" /><span>Fetching address...</span></div>
               ) : (
-                <p className="mt-1 line-clamp-2 text-[13px] font-bold leading-tight text-black">{selectedAddress || "Tap the map or search to place the pin"}</p>
+                <p className="mt-1 line-clamp-2 text-[14px] font-bold leading-tight text-black">{selectedAddress || "Tap the map or search to place the pin"}</p>
               )}
-              {hasValidCoords(markerPosition) && <p className="mt-0.5 text-[10px] font-medium text-zinc-400">{Number(markerPosition.lat).toFixed(5)}, {Number(markerPosition.lng).toFixed(5)}</p>}
+              {hasValidCoords(markerPosition) && <p className="mt-0.5 text-[13px] font-medium text-[#565049]">{Number(markerPosition.lat).toFixed(5)}, {Number(markerPosition.lng).toFixed(5)}</p>}
             </div>
           </div>
 
@@ -372,11 +372,11 @@ function GoogleLocationPicker({ mapType, initialCoords, initialAddress, onConfir
             type="button"
             disabled={!selectedAddress.trim() || geocoding || !hasValidCoords(markerPosition)}
             onClick={handleConfirm}
-            className="mt-3.5 flex h-[52px] w-full items-center justify-between rounded-[16px] bg-[#FFB400] px-4 font-extrabold text-black shadow-md transition active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50"
+            className="mt-3.5 flex h-[52px] w-full items-center justify-between rounded-[16px] bg-[#FFD400] px-4 font-extrabold text-black shadow-md transition active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50"
           >
             <div className="text-left">
-              <p className="text-[13px] font-extrabold">Confirm {isPickup ? "Home" : "School"} Location</p>
-              <p className="text-[8px] font-semibold text-black/60">Save this address to child profile</p>
+              <p className="text-[14px] font-extrabold">Confirm {isPickup ? "Home" : "School"} Location</p>
+              <p className="text-[14px] font-semibold text-black/60">Save this address to child profile</p>
             </div>
             <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-black text-white"><Check size={16} /></div>
           </button>
@@ -1804,7 +1804,7 @@ function Children() {
   ) {
     return (
       <>
-        <div className="parent-trips__child-form">
+        <div className="parent-trips__child-form parent-secondary">
           <div
             className="
               w-full
@@ -1844,7 +1844,7 @@ function Children() {
                     justify-center
                     rounded-[13px]
                     border
-                    border-[#EEDFAE]
+                    border-[#E9DFCE]
                     bg-white
                     text-[#A87300]
                     shadow-[0_4px_12px_rgba(91,71,14,0.05)]
@@ -1857,7 +1857,7 @@ function Children() {
 
                 <span
                   className="
-                    text-[13px]
+                    text-[14px]
                     font-semibold
                   "
                 >
@@ -1891,11 +1891,11 @@ function Children() {
                 >
                   <span
                     className="
-                      text-[9px]
+                      text-[13px]
                       font-extrabold
                       uppercase
                       tracking-[1.7px]
-                      text-[#B77D00]
+                      text-[#6B5418]
                     "
                   >
                     Child Profile
@@ -1906,7 +1906,7 @@ function Children() {
                       h-[3px]
                       w-7
                       rounded-full
-                      bg-[#FFB000]
+                      bg-[#FFD400]
                     "
                   />
                 </div>}
@@ -1928,7 +1928,7 @@ function Children() {
                   className="
                     mt-1.5
                     max-w-[330px]
-                    text-[12px]
+                    text-[14px]
                     leading-5
                     text-zinc-500
                   "
@@ -2196,8 +2196,8 @@ function Children() {
                     <p
                       className="
                         mb-[2px]
-                        text-[10px]
-                        text-zinc-400
+                        text-[13px]
+                        text-[#565049]
                       "
                     >
                       Home Location
@@ -2220,7 +2220,7 @@ function Children() {
                     </p>
                   </div>
 
-                  {editingChild ? <span className="rounded-full bg-[#FFF2C9] px-2.5 py-1 text-[9px] font-bold text-[#9A6900]">Request change</span> : form
+                  {editingChild ? <span className="rounded-full bg-[#FFF2C9] px-2.5 py-1 text-[13px] font-bold text-[#9A6900]">Request change</span> : form
                     .pickupCoords
                     ?.lat !==
                     null ? (
@@ -2234,7 +2234,7 @@ function Children() {
                     <ChevronRight
                       size={19}
                       className="
-                        text-zinc-400
+                        text-[#565049]
                       "
                     />
                   )}
@@ -2269,8 +2269,8 @@ function Children() {
                     <p
                       className="
                         mb-[3px]
-                        text-[10px]
-                        text-zinc-400
+                        text-[13px]
+                        text-[#565049]
                       "
                     >
                       Pickup Time
@@ -2335,8 +2335,8 @@ function Children() {
                     <p
                       className="
                         mb-[2px]
-                        text-[10px]
-                        text-zinc-400
+                        text-[13px]
+                        text-[#565049]
                       "
                     >
                       School Location
@@ -2360,7 +2360,7 @@ function Children() {
                     </p>
                   </div>
 
-                  {editingChild ? <span className="rounded-full bg-[#FFF2C9] px-2.5 py-1 text-[9px] font-bold text-[#9A6900]">Request change</span> : form
+                  {editingChild ? <span className="rounded-full bg-[#FFF2C9] px-2.5 py-1 text-[13px] font-bold text-[#9A6900]">Request change</span> : form
                     .dropoffCoords
                     ?.lat !==
                     null ? (
@@ -2374,7 +2374,7 @@ function Children() {
                     <ChevronRight
                       size={19}
                       className="
-                        text-zinc-400
+                        text-[#565049]
                       "
                     />
                   )}
@@ -2409,8 +2409,8 @@ function Children() {
                     <p
                       className="
                         mb-[3px]
-                        text-[10px]
-                        text-zinc-400
+                        text-[13px]
+                        text-[#565049]
                       "
                     >
                       Pickup Time
@@ -2542,7 +2542,7 @@ function Children() {
                     justify-center
                     gap-2
                     rounded-[16px]
-                    bg-[#FFB000]
+                    bg-[#FFD400]
                     text-[14px]
                     font-extrabold
                     text-black
@@ -2574,9 +2574,9 @@ function Children() {
                   className="
                     mt-2
                     text-center
-                    text-[8px]
-                    leading-4
-                    text-zinc-400
+                    text-[14px]
+                    leading-5
+                    text-[#565049]
                   "
                 >
                   Please verify the
@@ -2619,13 +2619,13 @@ function Children() {
 
         {pendingLocationPayment && (
           <div className="app-scroll-dialog fixed inset-0 z-[80] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-[420px] rounded-[24px] border border-[#F0DFBC] bg-[#FFFDF8] p-5 shadow-2xl">
-              <p className="text-[9px] font-extrabold uppercase tracking-[1.7px] text-[#B77D00]">Payment not completed</p>
+            <div className="w-full max-w-[420px] rounded-[24px] border border-[#E9DFCE] bg-[#FFFDF8] p-5 shadow-2xl">
+              <p className="text-[13px] font-extrabold uppercase tracking-[1.7px] text-[#6B5418]">Payment not completed</p>
               <h2 className="mt-1 text-[21px] font-extrabold text-black">What would you like to do?</h2>
-              <p className="mt-2 text-[12px] leading-5 text-zinc-600">Your current {pendingLocationPayment.locationType === "both" ? "home and school locations are" : `${pendingLocationPayment.locationType} location is`} still active. Continue to pay, or select new locations and recalculate the adjustment.</p>
+              <p className="mt-2 text-[14px] leading-5 text-zinc-600">Your current {pendingLocationPayment.locationType === "both" ? "home and school locations are" : `${pendingLocationPayment.locationType} location is`} still active. Continue to pay, or select new locations and recalculate the adjustment.</p>
               <div className="mt-4 grid gap-2">
-                <button type="button" disabled={locationRequestLoading} onClick={continuePendingLocationPayment} className="h-11 rounded-[13px] bg-[#FFB000] font-extrabold text-black disabled:opacity-50">{locationRequestLoading ? "Please wait..." : "Continue with payment"}</button>
-                <button type="button" disabled={locationRequestLoading} onClick={revisePendingLocation} className="h-11 rounded-[13px] border border-[#E9D8B7] bg-white font-bold text-zinc-700 disabled:opacity-50">Change location again</button>
+                <button type="button" disabled={locationRequestLoading} onClick={continuePendingLocationPayment} className="h-11 rounded-[13px] bg-[#FFD400] font-extrabold text-black disabled:opacity-50">{locationRequestLoading ? "Please wait..." : "Continue with payment"}</button>
+                <button type="button" disabled={locationRequestLoading} onClick={revisePendingLocation} className="h-11 rounded-[13px] border border-[#E9DFCE] bg-white font-bold text-zinc-700 disabled:opacity-50">Change location again</button>
               </div>
             </div>
           </div>
@@ -2633,27 +2633,27 @@ function Children() {
 
         {locationPaymentPreview && (
           <div className="app-scroll-dialog fixed inset-0 z-[85] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
-            <div className="max-h-[calc(var(--asan-layout-height)*0.90)] w-full max-w-[440px] overflow-y-auto rounded-[24px] border border-[#F0DFBC] bg-[#FFFDF8] p-5 shadow-2xl">
-              <p className="text-[9px] font-extrabold uppercase tracking-[1.7px] text-[#B77D00]">Route price adjustment</p>
+            <div className="max-h-[calc(var(--asan-layout-height)*0.90)] w-full max-w-[440px] overflow-y-auto rounded-[24px] border border-[#E9DFCE] bg-[#FFFDF8] p-5 shadow-2xl">
+              <p className="text-[13px] font-extrabold uppercase tracking-[1.7px] text-[#6B5418]">Route price adjustment</p>
               <h2 className="mt-1 text-[21px] font-extrabold text-black">Review your updated cost</h2>
-              <p className="mt-2 text-[12px] leading-5 text-zinc-600">Your current location stays active until the adjustment payment is complete.</p>
-              <div className="mt-4 rounded-[18px] border border-[#F0DFBC] bg-[#FFF9EC] p-4 text-[13px]">
+              <p className="mt-2 text-[14px] leading-5 text-zinc-600">Your current location stays active until the adjustment payment is complete.</p>
+              <div className="mt-4 rounded-[18px] border border-[#E9DFCE] bg-[#F8F5EF] p-4 text-[14px]">
                 <div className="flex justify-between gap-3 py-1.5 text-zinc-600"><span>Previous route distance</span><strong className="text-zinc-900">{Number(locationPaymentPreview.oldDistanceKm || 0).toFixed(2)} km</strong></div>
                 <div className="flex justify-between gap-3 py-1.5 text-zinc-600"><span>Updated route distance</span><strong className="text-zinc-900">{Number(locationPaymentPreview.newDistanceKm || 0).toFixed(2)} km</strong></div>
-                <div className="flex justify-between gap-3 border-b border-[#EAD9B8] py-1.5 text-zinc-600"><span>Additional distance</span><strong className="text-zinc-900">{Number(locationPaymentPreview.addedDistanceKm || 0).toFixed(2)} km</strong></div>
+                <div className="flex justify-between gap-3 border-b border-[#E9DFCE] py-1.5 text-zinc-600"><span>Additional distance</span><strong className="text-zinc-900">{Number(locationPaymentPreview.addedDistanceKm || 0).toFixed(2)} km</strong></div>
                 <div className="flex justify-between gap-3 pt-3 text-zinc-700"><span>Additional distance charge</span><strong className="text-zinc-900">₹{Number(locationPaymentPreview.distanceChargeDue || 0).toFixed(2)}</strong></div>
-                {Number(locationPaymentPreview.extraDistanceDailyCharge) > 0 && <p className="pb-1 text-[11px] text-zinc-500">₹{Number(locationPaymentPreview.extraDistanceDailyCharge).toFixed(2)} per remaining service day × {Number(locationPaymentPreview.remainingServiceDays || 0)} days</p>}
+                {Number(locationPaymentPreview.extraDistanceDailyCharge) > 0 && <p className="pb-1 text-[14px] text-zinc-500">₹{Number(locationPaymentPreview.extraDistanceDailyCharge).toFixed(2)} per remaining service day × {Number(locationPaymentPreview.remainingServiceDays || 0)} days</p>}
                 <div className="flex justify-between gap-3 py-1.5 text-zinc-700"><span>Platform fee ({Number(locationPaymentPreview.distanceChargeDue) > 0 ? Math.round(Number(locationPaymentPreview.platformFeeDue) / Number(locationPaymentPreview.distanceChargeDue) * 100) : 0}%)</span><strong className="text-zinc-900">₹{Number(locationPaymentPreview.platformFeeDue || 0).toFixed(2)}</strong></div>
-                <div className="mt-2 flex justify-between gap-3 border-t border-[#EAD9B8] pt-3 text-[16px] font-extrabold"><span>Due now</span><span>₹{Number(locationPaymentPreview.amountDue || 0).toFixed(2)}</span></div>
-                <div className="mt-3 flex justify-between gap-3 rounded-[12px] bg-white px-3 py-2 text-[12px] text-zinc-600"><span>New monthly price from next billing cycle</span><strong className="text-zinc-900">₹{Number(locationPaymentPreview.newMonthlyPrice || 0).toFixed(2)}</strong></div>
+                <div className="mt-2 flex justify-between gap-3 border-t border-[#E9DFCE] pt-3 text-[16px] font-extrabold"><span>Due now</span><span>₹{Number(locationPaymentPreview.amountDue || 0).toFixed(2)}</span></div>
+                <div className="mt-3 flex justify-between gap-3 rounded-[12px] bg-white px-3 py-2 text-[14px] text-zinc-600"><span>New monthly price from next billing cycle</span><strong className="text-zinc-900">₹{Number(locationPaymentPreview.newMonthlyPrice || 0).toFixed(2)}</strong></div>
               </div>
               <div className="mt-4 grid gap-2">
                 {locationAccessAllowed && <div className="flex gap-2">
-                  <input aria-label="Payment coupon" placeholder="Coupon code" value={locationAccessCode} onChange={(event) => setLocationAccessCode(event.target.value)} disabled={locationRequestLoading} autoComplete="off" className="min-w-0 flex-1 rounded-[13px] border border-[#E9D8B7] bg-white px-3 py-2 text-sm" />
-                  <button type="button" onClick={applyLocationAccessCode} disabled={locationRequestLoading || !locationAccessCode.trim()} className="rounded-[13px] bg-[#FFB000] px-4 font-bold disabled:opacity-50">Apply</button>
+                  <input aria-label="Payment coupon" placeholder="Coupon code" value={locationAccessCode} onChange={(event) => setLocationAccessCode(event.target.value)} disabled={locationRequestLoading} autoComplete="off" className="min-w-0 flex-1 rounded-[13px] border border-[#E9DFCE] bg-white px-3 py-2 text-sm" />
+                  <button type="button" onClick={applyLocationAccessCode} disabled={locationRequestLoading || !locationAccessCode.trim()} className="rounded-[13px] bg-[#FFD400] px-4 font-bold disabled:opacity-50">Apply</button>
                 </div>}
-                <button type="button" disabled={locationRequestLoading} onClick={payLocationAdjustment} className="h-11 rounded-[13px] bg-[#FFB000] font-extrabold text-black disabled:opacity-50">{locationRequestLoading ? "Please wait..." : `Pay ₹${Number(locationPaymentPreview.amountDue || 0).toFixed(2)} securely`}</button>
-                <button type="button" disabled={locationRequestLoading} onClick={() => setLocationPaymentPreview(null)} className="h-11 rounded-[13px] border border-[#E9D8B7] bg-white font-bold text-zinc-700">Not now</button>
+                <button type="button" disabled={locationRequestLoading} onClick={payLocationAdjustment} className="h-11 rounded-[13px] bg-[#FFD400] font-extrabold text-black disabled:opacity-50">{locationRequestLoading ? "Please wait..." : `Pay ₹${Number(locationPaymentPreview.amountDue || 0).toFixed(2)} securely`}</button>
+                <button type="button" disabled={locationRequestLoading} onClick={() => setLocationPaymentPreview(null)} className="h-11 rounded-[13px] border border-[#E9DFCE] bg-white font-bold text-zinc-700">Not now</button>
               </div>
             </div>
           </div>
@@ -2665,7 +2665,7 @@ function Children() {
               <h2 className="text-xl font-extrabold">Which locations are changing?</h2>
               <p className="mt-2 text-sm text-zinc-600">For both locations, select your new home first and then your school. We calculate the final route once both are selected.</p>
               <div className="mt-4 grid gap-2">
-                {[["home", "Home only"], ["school", "School only"], ["both", "Both home and school"]].map(([type, label]) => <button key={type} type="button" onClick={() => { setLocationScopeChoice(false); beginLocationChange(type); }} className="h-11 rounded-xl bg-[#FFB000] font-bold">{label}</button>)}
+                {[["home", "Home only"], ["school", "School only"], ["both", "Both home and school"]].map(([type, label]) => <button key={type} type="button" onClick={() => { setLocationScopeChoice(false); beginLocationChange(type); }} className="h-11 rounded-xl bg-[#FFD400] font-bold">{label}</button>)}
                 <button type="button" onClick={() => setLocationScopeChoice(false)} className="h-11 rounded-xl border font-bold">Cancel</button>
               </div>
             </div>
@@ -2674,32 +2674,32 @@ function Children() {
 
         {locationChoiceType && (
           <div className="app-scroll-dialog fixed inset-0 z-[80] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-[420px] rounded-[24px] border border-[#F0DFBC] bg-[#FFFDF8] p-5 shadow-2xl">
-              <p className="text-[9px] font-extrabold uppercase tracking-[1.7px] text-[#B77D00]">Location already updated</p>
+            <div className="w-full max-w-[420px] rounded-[24px] border border-[#E9DFCE] bg-[#FFFDF8] p-5 shadow-2xl">
+              <p className="text-[13px] font-extrabold uppercase tracking-[1.7px] text-[#6B5418]">Location already updated</p>
               <h2 className="mt-1 text-[21px] font-extrabold text-black">Keep or change it again?</h2>
-              <p className="mt-2 text-[12px] leading-5 text-zinc-600">Your {locationChoiceType === "both" ? "home and school locations were" : `${locationChoiceType} location was`} updated previously. Continue using them, or submit a new request.</p>
+              <p className="mt-2 text-[14px] leading-5 text-zinc-600">Your {locationChoiceType === "both" ? "home and school locations were" : `${locationChoiceType} location was`} updated previously. Continue using them, or submit a new request.</p>
               <div className="mt-4 grid gap-2">
-                <button type="button" onClick={() => { setLocationChoiceType(""); showMessage({ title: "Location unchanged", message: "Your current location will remain in use." }); }} className="h-11 rounded-[13px] border border-[#E9D8B7] bg-white font-bold text-zinc-700">Continue with current location</button>
-                <button type="button" onClick={() => { setLocationRequestType(locationChoiceType); setLocationReason(""); setLocationChoiceType(""); }} className="h-11 rounded-[13px] bg-[#FFB000] font-extrabold text-black">Change location again</button>
+                <button type="button" onClick={() => { setLocationChoiceType(""); showMessage({ title: "Location unchanged", message: "Your current location will remain in use." }); }} className="h-11 rounded-[13px] border border-[#E9DFCE] bg-white font-bold text-zinc-700">Continue with current location</button>
+                <button type="button" onClick={() => { setLocationRequestType(locationChoiceType); setLocationReason(""); setLocationChoiceType(""); }} className="h-11 rounded-[13px] bg-[#FFD400] font-extrabold text-black">Change location again</button>
               </div>
             </div>
           </div>
         )}
         {locationRequestType && (
           <div className="app-scroll-dialog fixed inset-0 z-[80] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-[420px] rounded-[24px] border border-[#F0DFBC] bg-[#FFFDF8] p-5 shadow-2xl">
+            <div className="w-full max-w-[420px] rounded-[24px] border border-[#E9DFCE] bg-[#FFFDF8] p-5 shadow-2xl">
               <div className="mb-4 flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[9px] font-extrabold uppercase tracking-[1.7px] text-[#B77D00]">Location change request</p>
+                  <p className="text-[13px] font-extrabold uppercase tracking-[1.7px] text-[#6B5418]">Location change request</p>
                   <h2 className="mt-1 text-[21px] font-extrabold text-black">{locationRequestType === "both" ? "Why change both locations?" : `Why change the ${locationRequestType === "home" ? "home" : "school"} location?`}</h2>
                 </div>
                 <button type="button" onClick={() => setLocationRequestType("")} className="rounded-full p-2 text-zinc-500" aria-label="Close"><X size={18} /></button>
               </div>
-              <p className="mb-3 text-[12px] leading-5 text-zinc-600">An agent will review your request and call to confirm the new location.</p>
-              <textarea value={locationReason} onChange={(event) => setLocationReason(event.target.value)} maxLength={1000} rows={4} placeholder="Tell us why this location needs to change..." className="w-full resize-none rounded-[15px] border border-[#E9D8B7] bg-white p-3 text-[13px] outline-none focus:border-[#E6A900]" />
+              <p className="mb-3 text-[14px] leading-5 text-zinc-600">An agent will review your request and call to confirm the new location.</p>
+              <textarea value={locationReason} onChange={(event) => setLocationReason(event.target.value)} maxLength={1000} rows={4} placeholder="Tell us why this location needs to change..." className="w-full resize-none rounded-[15px] border border-[#E9DFCE] bg-white p-3 text-[14px] outline-none focus:border-[#E6A900]" />
               <div className="mt-3 flex gap-2">
-                <button type="button" onClick={() => setLocationRequestType("")} className="h-11 flex-1 rounded-[13px] border border-[#E9D8B7] font-bold text-zinc-700">Cancel</button>
-                <button type="button" disabled={locationRequestLoading || locationReason.trim().length < 5} onClick={submitLocationChangeReason} className="h-11 flex-1 rounded-[13px] bg-[#FFB000] font-extrabold text-black disabled:opacity-50">{locationRequestLoading ? "Sending..." : "Send request"}</button>
+                <button type="button" onClick={() => setLocationRequestType("")} className="h-11 flex-1 rounded-[13px] border border-[#E9DFCE] font-bold text-zinc-700">Cancel</button>
+                <button type="button" disabled={locationRequestLoading || locationReason.trim().length < 5} onClick={submitLocationChangeReason} className="h-11 flex-1 rounded-[13px] bg-[#FFD400] font-extrabold text-black disabled:opacity-50">{locationRequestLoading ? "Sending..." : "Send request"}</button>
               </div>
             </div>
           </div>
@@ -2815,7 +2815,7 @@ function ChildCard({
               border
               border-[#FFE39A]
               bg-[#FFF2C5]
-              text-[#B77D00]
+              text-[#6B5418]
             "
           >
             {child
@@ -2854,6 +2854,7 @@ function ChildCard({
                 items-start
                 justify-between
                 gap-2
+              parent-trips__child-identity
               "
             >
               <div
@@ -2863,8 +2864,7 @@ function ChildCard({
               >
                 <h2
                   className="
-                    truncate
-                    text-[17px]
+                    parent-trips__child-name text-[17px]
                     font-extrabold
                     text-black
                   "
@@ -2882,8 +2882,8 @@ function ChildCard({
                   <p
                     className="
                       mt-1
-                      text-[10px]
-                      text-zinc-400
+                      text-[13px]
+                      text-[#565049]
                     "
                   >
                     {child?.age
@@ -2904,7 +2904,7 @@ function ChildCard({
 
               <div
                 className="
-                  flex
+                  parent-trips__child-controls flex
                   items-center
                   gap-1
                 "
@@ -2923,7 +2923,7 @@ function ChildCard({
                     rounded-[11px]
                     bg-[#FFF6D9]
                     px-3
-                    text-[11px]
+                    text-[14px]
                     font-semibold
                     text-black
                     transition
@@ -2933,7 +2933,7 @@ function ChildCard({
                   <Pencil
                     size={13}
                     className="
-                      text-[#B77D00]
+                      text-[#6B5418]
                     "
                   />
 
@@ -2992,7 +2992,7 @@ function ChildCard({
 
               <span
                 className="
-                  text-[11px]
+                  text-[14px]
                   font-semibold
                   text-black
                 "
@@ -3037,7 +3037,7 @@ function ChildCard({
               <span
                 className="
                   truncate
-                  text-[10px]
+                  text-[13px]
                   text-zinc-500
                 "
               >
@@ -3114,8 +3114,8 @@ function ChildCard({
                 <p
                   className="
                     line-clamp-1
-                    text-[9px]
-                    leading-4
+                    text-[13px]
+                    leading-5
                     text-zinc-500
                   "
                 >
@@ -3149,8 +3149,8 @@ function ChildCard({
                 <p
                   className="
                     line-clamp-1
-                    text-[9px]
-                    leading-4
+                    text-[13px]
+                    leading-5
                     text-zinc-500
                   "
                 >
@@ -3206,9 +3206,9 @@ function RideTime({
 
       <p
         className="
-          text-[9px]
-          leading-4
-          text-zinc-400
+          text-[13px]
+          leading-5
+          text-[#565049]
         "
       >
         {
@@ -3254,13 +3254,13 @@ function FormSectionTitle({
           h-[7px]
           w-[7px]
           rounded-full
-          bg-[#FFB000]
+          bg-[#FFD400]
         "
       />
 
       <h2
         className="
-          text-[13px]
+          text-[14px]
           font-bold
           text-black
         "
@@ -3301,7 +3301,7 @@ function CleanField({
         className="
           mb-2
           block
-          text-[12px]
+          text-[14px]
           font-semibold
           text-black
         "
@@ -3315,7 +3315,7 @@ function CleanField({
             className="
               ml-1
               font-normal
-              text-zinc-400
+              text-[#565049]
             "
           >
             (Optional)
@@ -3329,14 +3329,14 @@ function CleanField({
           flex
           h-[54px]
           items-center
-          rounded-[14px]
+          rounded-[14px] focus-within:outline focus-within:outline-1 focus-within:outline-[#171717]
           border
           border-[#E9E4D8]
           bg-white
           transition
-          focus-within:border-[#FFB000]
+          focus-within:border-[#171717]
           focus-within:ring-4
-          focus-within:ring-[#FFB000]/10
+          focus-within:ring-[#171717]/10
         "
       >
         <div
@@ -3380,7 +3380,7 @@ function FormGroupTitle({
     >
       <p
         className="
-          text-[12px]
+          text-[14px]
           font-semibold
           text-black
         "
@@ -3589,11 +3589,11 @@ function AppDialog({
             >
               <p
                 className="
-                  text-[8px]
+                  text-[14px]
                   font-extrabold
                   uppercase
                   tracking-[1.5px]
-                  text-[#B77D00]
+                  text-[#6B5418]
                 "
               >
                 {
@@ -3618,7 +3618,7 @@ function AppDialog({
               <p
                 className="
                   mt-2
-                  text-[11px]
+                  text-[14px]
                   font-medium
                   leading-[19px]
                   text-zinc-500
@@ -3660,7 +3660,7 @@ function AppDialog({
                   border-[#E9E1CD]
                   bg-[#FFFDF8]
                   px-3
-                  text-[11px]
+                  text-[14px]
                   font-extrabold
                   text-zinc-600
                   transition
@@ -3741,7 +3741,7 @@ function ChildrenStyles() {
 
         background: transparent;
 
-        font-size: 12px;
+        font-size: 16px;
         font-weight: 500;
 
         color: #111111;
@@ -3838,7 +3838,7 @@ function ChildrenStyles() {
 
         background: transparent;
 
-        font-size: 14px;
+        font-size: 16px;
 
         font-weight: 700;
 

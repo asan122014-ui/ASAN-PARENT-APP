@@ -8,6 +8,7 @@ import "leaflet/dist/leaflet.css"; // ✅ Leaflet CSS
 
 import App from "./App";
 import "./index.css";
+import "./ParentSecondary.css";
 
 document.getElementById('root').textContent = 'Restoring your session…';
 initializeSession().finally(() => ReactDOM.createRoot(document.getElementById("root")).render(

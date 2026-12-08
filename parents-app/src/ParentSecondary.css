@@ -1,0 +1,85 @@
+/* Shared dashboard treatment for the Parent app's secondary screens. */
+:root {
+  --parent-surface: #fffdfa;
+  --parent-border: #e9dfce;
+  --parent-muted: #565049;
+  --parent-brand: #ffd400;
+  --parent-wash: linear-gradient(180deg, #fbf5e8 0, #fffdf8 230px, #fffdf8 100%);
+  --parent-font: "ASAN Onboarding Manrope", "Segoe UI", sans-serif;
+  --parent-card-shadow: 0 5px 16px #6549180b;
+}
+
+.parent-secondary {
+  min-height: var(--asan-layout-height, 100dvh);
+  background: var(--parent-wash);
+  color: #171717;
+  font-family: var(--parent-font);
+}
+.parent-secondary :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid #171717;
+  outline-offset: 2px;
+}
+.parent-secondary .parent-shell {
+  width: min(100%, 475px);
+  margin-inline: auto;
+  padding: calc(18px + var(--asan-inset-top, 0px)) clamp(16px, 5vw, 24px) calc(28px + var(--asan-inset-bottom, 0px));
+}
+.parent-secondary .parent-card {
+  min-width: 0;
+  border: 1px solid var(--parent-border);
+  border-radius: 16px;
+  background: var(--parent-surface);
+  box-shadow: var(--parent-card-shadow);
+  overflow-wrap: anywhere;
+}
+.parent-secondary .parent-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 11px;
+  border: 1px solid var(--parent-border);
+  border-radius: 12px;
+  background: var(--parent-surface);
+  color: #171717;
+  font-size: 14px;
+  font-weight: 800;
+}
+.parent-secondary .parent-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 9px 13px;
+  border: 1px solid var(--parent-border);
+  border-radius: 12px;
+  background: var(--parent-surface);
+  color: #171717;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.parent-secondary .parent-button--brand { border-color: transparent; background: var(--parent-brand); }
+.parent-secondary .parent-button:disabled { opacity: .55; cursor: default; }
+.parent-secondary .parent-page-heading { font-size: clamp(24px, 7.4vw, 32px); font-weight: 800; line-height: 1.16; letter-spacing: -.04em; }
+.parent-secondary .parent-reading { color: var(--parent-muted); font-size: 14px; line-height: 1.55; }
+.parent-secondary .parent-money { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.parent-secondary .parent-compact-copy { font-size: 12px; line-height: 1.4; }
+.parent-secondary .parent-feedback { border: 1px solid #efb6b1; border-radius: 12px; background: #fff0ef; padding: 12px; color: #8e241c; font-size: 14px; font-weight: 700; }
+.parent-secondary .parent-centered-state { min-height: min(58dvh, 420px); display: grid; place-content: center; justify-items: center; gap: 12px; margin-top: 16px; padding: 18px; text-align: center; }
+.parent-secondary .parent-invoice-list { display: grid; gap: 0; }
+.parent-invoice-list > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 12px; padding-block: 11px; font-size: 14px; }
+.parent-invoice-list > div + div { border-top: 1px solid var(--parent-border); }
+.parent-invoice-list dt { display: flex; align-items: center; gap: 7px; color: var(--parent-muted); }
+.parent-invoice-list dt svg { flex: none; }
+.parent-invoice-list dd { text-align: right; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) {
+  .parent-secondary :is(.animate-spin, .animate-pulse) { animation: none; }
+}
+
+.parent-secondary .parent-invoice-badge { font-size: 12px; }

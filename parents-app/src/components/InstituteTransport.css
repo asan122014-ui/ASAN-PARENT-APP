@@ -1,7 +1,80 @@
-.institute-parent{min-height:var(--asan-layout-height);background:#fffbf1;color:#171713;padding:calc(22px + var(--asan-inset-top,0px)) 18px calc(122px + var(--asan-inset-bottom,0px));font-family:inherit}
-.ip-screen{max-width:680px;margin:auto}.ip-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:23px}.ip-brand{display:flex;align-items:center;gap:10px}.ip-brand>svg{color:#cc9100}.ip-brand span{font-size:13px;font-weight:900;letter-spacing:.06em}.ip-brand p{font-size:11px;color:#82745b;margin:2px 0 0}.ip-header-actions{display:flex;gap:8px}.ip-header-actions button{width:44px;height:44px;display:grid;place-items:center;background:white;border:1px solid #eee5cb;border-radius:15px}.institute-parent button,.institute-parent a{-webkit-tap-highlight-color:transparent}.institute-parent button:focus-visible,.institute-parent a:focus-visible{outline:3px solid #bd8500;outline-offset:3px}.institute-parent button:disabled{opacity:.5;cursor:wait}
-.ip-hero{position:relative;overflow:hidden;border-radius:28px;padding:27px 24px 0;background:radial-gradient(circle at 110% -5%,#ffcc33 0,transparent 53%),linear-gradient(135deg,#fff1ab,#ffe07c);border:1px solid #f5d67b}.ip-eyebrow{font-size:10px;font-weight:900;letter-spacing:.18em;color:#8d660b}.ip-hero h1{font-size:clamp(29px,7vw,42px);line-height:1.13;font-weight:900;letter-spacing:-1.5px;margin:14px 0 12px;max-width:470px}.ip-hero-copy{font-size:13px;line-height:1.7;color:#66552e;max-width:310px;margin:0}.ip-institute{display:flex;align-items:flex-start;gap:8px;padding:13px 14px;background:#ffffff85;border:1px solid #fff7da;border-radius:13px;margin:21px 0 18px;font-size:12px;font-weight:750;line-height:1.5}.ip-institute svg{flex-shrink:0;margin-top:1px;color:#916a0c}.ip-hero-bottom{margin:0 -24px;padding:14px 24px;display:flex;gap:12px;justify-content:space-between;border-top:1px solid #b98b222b;background:#fffae133;font-size:11px;font-weight:750}.ip-hero-bottom>span{display:flex;align-items:center;gap:7px}.ip-dot{width:7px;height:7px;border-radius:50%;background:#c28a13;flex-shrink:0}.ip-dot-green{background:#218b68}
-.ip-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 30px}.ip-shortcuts button{border:1px solid #eee6d3;background:#fff;border-radius:18px;padding:15px 10px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11px;font-weight:800;text-align:left;box-shadow:0 4px 14px #65500604}.ip-shortcuts button>span{display:flex;align-items:center;justify-content:center;width:100%;height:26px;margin-bottom:5px;color:#a77a0a}.ip-shortcuts button>svg{margin-left:auto;color:#b7a77b}
-.ip-section-title{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:27px 0 17px}.ip-section-title p{font-size:10px;font-weight:900;letter-spacing:.17em;color:#a17715;margin:0 0 6px}.ip-section-title h2{font-size:21px;line-height:1.3;letter-spacing:-.6px;font-weight:850;margin:0}.ip-section-title>span{font-size:23px;font-weight:800;color:#d8c897}.ip-student{border:1px solid #eee4cb;border-radius:25px;background:#fff;padding:22px;margin-bottom:17px;box-shadow:0 9px 32px #4e390907}.ip-student-heading{display:flex;align-items:center;gap:13px}.ip-avatar{width:53px;height:53px;display:grid;place-items:center;background:#fff1b8;border:1px solid #ffe091;border-radius:18px;color:#b48106;flex-shrink:0}.ip-student-name{min-width:0}.ip-student h3{margin:0;font-size:23px;letter-spacing:-.5px;font-weight:850;overflow-wrap:anywhere}.ip-student-name p{font-size:12px;line-height:1.5;color:#8a8271;margin:5px 0 0;overflow-wrap:anywhere}.ip-route{display:flex;align-items:center;gap:8px;background:#fffbef;border-radius:11px;padding:11px 12px;margin:18px 0;color:#947024;font-size:11px;font-weight:750;line-height:1.5}.ip-route>svg{flex-shrink:0}.ip-route>span:first-of-type{overflow-wrap:anywhere}.ip-status-dot{width:6px;height:6px;background:#d5b054;border-radius:50%;margin-left:auto;flex-shrink:0}.ip-route-assigned{color:#277457;background:#eef9f0}.ip-route-assigned .ip-status-dot{background:#2d9366}.ip-times{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-bottom:1px solid #f0ece1;padding:0 0 18px}.ip-times>div+div{border-left:1px solid #eee9dc;padding-left:18px}.ip-times span{display:flex;align-items:center;gap:6px;font-size:10px;color:#8a8271;margin-bottom:8px}.ip-times strong{font-size:20px;line-height:1.3;letter-spacing:-.4px;font-weight:850;overflow-wrap:anywhere}.ip-location{display:flex;align-items:flex-start;gap:10px;padding:17px 0;color:#ad831d}.ip-location>svg{flex-shrink:0;margin-top:1px}.ip-location span{font-size:10px;font-weight:800;color:#8f8369}.ip-location p{font-size:12px;color:#686252;line-height:1.8;margin:5px 0 0;overflow-wrap:anywhere}.ip-driver{display:flex;align-items:center;gap:10px;padding-top:16px;border-top:1px solid #f0ece1}.ip-driver-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#f8f6ef;color:#8c8166;flex-shrink:0}.ip-driver>div{min-width:0;flex:1}.ip-driver strong{font-size:12px;line-height:1.5;font-weight:800}.ip-driver p{font-size:10px;color:#958a76;line-height:1.6;overflow-wrap:anywhere;margin:3px 0 0}.ip-call{display:grid;place-items:center;border-radius:13px;background:#fff1b8;color:#292410;min-width:44px;min-height:44px}.ip-track{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:46px;padding:10px 14px;margin-top:15px;background:#ffcc32;border-radius:13px;font-size:12px;font-weight:850;color:#211c10}.ip-fee{border:1px solid #eee7d4;border-radius:13px;background:#fffdf7;padding:14px;margin:0 0 17px}.ip-fee>div{display:flex;align-items:center;justify-content:space-between;gap:10px}.ip-fee span{font-size:11px;color:#8e8168}.ip-fee strong{font-size:15px;white-space:nowrap}.ip-fee p{font-size:10px;line-height:1.6;color:#8a806b;margin:7px 0 0}.ip-fee button{display:flex;align-items:center;gap:8px;color:#956b00;font-weight:800;font-size:11px;min-height:44px;margin-top:5px}
-.ip-managed-note{display:flex;align-items:flex-start;gap:12px;padding:17px 8px;margin-top:13px;color:#ab945b}.ip-managed-note>svg{flex-shrink:0;margin-top:2px}.ip-managed-note strong{font-size:11px;font-weight:800;color:#827455}.ip-managed-note p{font-size:11px;line-height:1.8;color:#9b8f76;margin:5px 0 0}.ip-updated{font-size:10px;text-align:center;color:#ada087;margin:10px 0 0}.ip-empty{background:#fff;border:1px solid #eee4cb;border-radius:25px;padding:30px 25px;text-align:center}.ip-empty>span{display:inline-flex;background:#fff2bb;padding:17px;border-radius:20px;color:#b6860b;margin-bottom:15px}.ip-empty h3{font-weight:850;font-size:20px}.ip-empty p{font-size:13px;line-height:1.8;color:#8d826c;margin-top:10px}.ip-error{background:#fff0ec;color:#993c2c;border-radius:16px;padding:16px;margin:18px 0;font-size:12px;line-height:1.7}.ip-error button{font-weight:800;min-height:44px;text-decoration:underline}.ip-loading{padding:30px 12px;text-align:center;font-size:13px;color:#95876a}.ip-spinning{animation:ip-spin 1.2s linear infinite}@keyframes ip-spin{to{transform:rotate(360deg)}}@media(min-width:600px){.institute-parent{padding-top:30px}.ip-hero{padding:32px 30px 0}.ip-hero-bottom{margin:0 -30px;padding:15px 30px}.ip-shortcuts button{padding:17px;flex-wrap:nowrap}.ip-shortcuts button>span{width:auto;margin:0 5px 0 0}.ip-student{padding:26px}}@media(max-width:359px){.institute-parent{padding-left:12px;padding-right:12px}.ip-student{padding:17px}.ip-hero{padding-left:19px;padding-right:19px}.ip-hero-bottom{margin-left:-19px;margin-right:-19px;padding-left:19px;padding-right:19px;font-size:10px}.ip-times strong{font-size:17px}}@media(prefers-reduced-motion:reduce){.ip-spinning{animation:none}}
-.ip-tracking-wait{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-top:16px;background:#faf8f1;padding:13px;border-radius:13px;color:#8c7b50}.ip-tracking-wait>svg{flex-shrink:0;margin-top:2px}.ip-tracking-wait p{flex:1;font-size:11px;line-height:1.7;margin:0;min-width:120px}.ip-tracking-wait button{display:flex;align-items:center;gap:8px;min-height:44px;font-size:11px;font-weight:800;color:#956b00;margin-left:25px}
+/* School-managed accounts share the dashboard's mobile layout and palette. */
+.institute-parent {
+  min-height: var(--asan-layout-height, 100dvh);
+  padding: calc(18px + var(--asan-inset-top, 0px)) clamp(16px, 5vw, 24px) calc(104px + var(--asan-inset-bottom, 0px));
+  background: var(--parent-wash);
+}
+.ip-screen { width: min(100%, 475px); margin-inline: auto; color: #171717; font-family: var(--parent-font); }
+.ip-screen :is(button, a):focus-visible { outline: 2px solid #171717; outline-offset: 2px; }
+.ip-screen button:disabled { opacity: .55; }
+.ip-header, .ip-header-actions, .ip-brand { display: flex; align-items: center; gap: 8px; }
+.ip-header { justify-content: space-between; margin-bottom: 16px; }
+.ip-brand img { display: block; width: clamp(135px, 43vw, 180px); height: auto; }
+.ip-header-actions button, .ip-call { display: grid; flex: none; width: 44px; height: 44px; place-items: center; border: 1px solid var(--parent-border); border-radius: 12px; background: var(--parent-surface); }
+.ip-hero, .ip-student, .ip-empty, .ip-shortcuts button {
+  min-width: 0; border: 1px solid var(--parent-border); border-radius: 16px; background: var(--parent-surface); box-shadow: var(--parent-card-shadow);
+}
+.ip-hero { padding: 16px; }
+.ip-eyebrow { font-size: 12px; font-weight: 800; letter-spacing: .09em; color: #6b5418; }
+.ip-hero h1, .ip-hero h2 { margin: 8px 0 6px; font-size: clamp(24px, 7vw, 32px); line-height: 1.16; letter-spacing: -.04em; font-weight: 800; }
+.ip-hero-copy, .ip-location p, .ip-driver p, .ip-fee p, .ip-managed-note p, .ip-empty p, .ip-loading {
+  color: var(--parent-muted); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere;
+}
+.ip-institute { display: flex; align-items: flex-start; gap: 8px; padding: 11px 12px; background: #f8f5ef; border-radius: 11px; margin-top: 12px; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.ip-institute svg, .ip-location > svg, .ip-managed-note > svg { flex: none; margin-top: 2px; }
+.ip-hero-bottom { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 11px; font-size: 13px; font-weight: 700; color: var(--parent-muted); }
+.ip-hero-bottom > span { display: inline-flex; align-items: center; gap: 6px; }
+.ip-dot, .ip-status-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #ae8016; }
+.ip-dot-green, .ip-route-assigned .ip-status-dot { background: #277457; }
+.ip-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0 22px; }
+.ip-shortcuts button { display: grid; justify-items: center; gap: 7px; padding: 10px 4px; font-size: 13px; line-height: 1.25; font-weight: 800; }
+.ip-shortcuts button > span, .ip-avatar, .ip-driver-icon, .ip-empty > span { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: #fff0b5; color: #382b0b; }
+.ip-section-title { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 19px 0 10px; }
+.ip-section-title h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.03em; }
+.ip-section-title > span { flex: none; padding: 3px 8px; border-radius: 999px; background: #fff0b5; font-size: 12px; font-weight: 800; }
+.ip-student { padding: 14px; margin-bottom: 12px; overflow-wrap: anywhere; }
+.ip-student-heading, .ip-driver { display: flex; align-items: center; gap: 10px; }
+.ip-student-name, .ip-driver > div, .ip-location > div { min-width: 0; flex: 1; }
+.ip-student h3 { font-size: 18px; font-weight: 800; line-height: 1.25; }
+.ip-student-name p { margin-top: 3px; color: var(--parent-muted); font-size: 14px; }
+.ip-route { display: flex; align-items: center; gap: 8px; padding: 9px 10px; margin: 13px 0; border-radius: 11px; background: #fff5d6; font-size: 14px; font-weight: 750; color: #694c00; }
+.ip-route-assigned { background: #edf6ee; color: #265c3b; }
+.ip-route > svg { flex: none; }
+.ip-status-dot { margin-left: auto; }
+.ip-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ip-times > div { padding: 9px 10px; border-radius: 11px; background: #f8f5ef; }
+.ip-times span { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--parent-muted); }
+.ip-times span svg { flex: none; }
+.ip-times strong { display: block; margin-top: 4px; font-size: 17px; font-weight: 800; }
+.ip-location, .ip-managed-note { display: flex; align-items: flex-start; gap: 8px; padding: 13px 1px; }
+.ip-location span, .ip-fee span, .ip-managed-note strong { font-size: 14px; font-weight: 800; }
+.ip-location p, .ip-managed-note p { margin-top: 3px; }
+.ip-driver { padding-top: 12px; border-top: 1px solid var(--parent-border); }
+.ip-driver strong { font-size: 15px; font-weight: 800; }
+.ip-driver p { margin-top: 3px; }
+.ip-driver-icon { background: #f8f5ef; }
+.ip-track, .ip-fee button, .ip-tracking-wait button {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 46px; width: 100%; margin-top: 12px; padding: 8px 12px; border-radius: 12px;
+  background: var(--parent-brand); color: #171717; font-size: 14px; font-weight: 800; text-align: left;
+}
+.ip-track svg, .ip-fee button svg, .ip-tracking-wait button svg { flex: none; }
+.ip-fee { padding: 12px; margin-bottom: 12px; border: 1px solid var(--parent-border); border-radius: 12px; background: #fff9e7; }
+.ip-fee > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 10px; }
+.ip-fee strong { font-size: 16px; font-weight: 800; }
+.ip-fee p { margin-top: 4px; }
+.ip-tracking-wait { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 7px; margin-top: 12px; padding: 11px; background: #f8f5ef; border-radius: 11px; color: var(--parent-muted); }
+.ip-tracking-wait > svg { flex: none; margin-top: 2px; }
+.ip-tracking-wait > p { flex: 1; min-width: 100px; font-size: 14px; line-height: 1.5; }
+.ip-tracking-wait button { margin-top: 3px; }
+.ip-updated { color: var(--parent-muted); font-size: 12px; text-align: center; }
+.ip-empty { padding: 22px 16px; text-align: center; }
+.ip-empty > span { margin: 0 auto 10px; }
+.ip-empty h3 { font-size: 18px; font-weight: 800; }
+.ip-empty p { margin-top: 7px; }
+.ip-error { margin-top: 12px; border: 1px solid #efb6b1; border-radius: 12px; padding: 12px; background: #fff0ef; color: #8e241c; font-size: 14px; line-height: 1.5; }
+.ip-error button { min-height: 44px; text-decoration: underline; font-weight: 800; }
+.ip-loading { padding: 24px 12px; text-align: center; }
+.ip-spinning { animation: ip-spin 1s linear infinite; }
+@keyframes ip-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ip-spinning { animation: none; } }
