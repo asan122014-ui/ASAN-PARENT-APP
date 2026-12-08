@@ -58,3 +58,39 @@
 .parent-billing__spinner { width: 38px; height: 38px; border: 4px solid #f1e5c9; border-top-color: #ffd400; border-right-color: #ac7900; border-radius: 50%; animation: parent-billing-spin .85s linear infinite; }
 @keyframes parent-billing-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .parent-billing__spinner { animation: none; } }
+
+/* Billing text stays legible on phones and follows the user's text size. */
+.parent-billing__header p, .parent-billing__note, .parent-billing__empty p,
+.parent-billing__error { font-size: .9375rem; line-height: 1.5; }
+.parent-billing__section h2 { font-size: clamp(1.25rem, 5.3vw, 1.5rem); }
+.parent-billing__count { font-size: .875rem; }
+.parent-billing-summary__label { font-size: .9375rem; }
+.parent-billing-summary__tile strong { font-size: clamp(1.375rem, 6vw, 1.625rem); }
+.parent-billing-summary__tile p { font-size: .875rem; line-height: 1.5; }
+.parent-billing__filter { min-height: 50px; font-size: .875rem; }
+.parent-billing__filter small { font-size: .8125rem; }
+.parent-billing__record-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.parent-billing__record-copy { flex: 1; min-width: 0; }
+.parent-billing__record-label, .parent-billing__record-badge { color: #285535; font-size: .875rem; font-weight: 800; line-height: 1.35; }
+.parent-billing__record-date, .parent-billing__record-note { display: block; color: #51483d; font-size: .875rem; line-height: 1.45; }
+.parent-billing__record-date { margin-top: 2px; }
+.parent-billing__record .parent-billing__record-name { margin-top: 6px; font-size: 1.0625rem; font-weight: 800; line-height: 1.35; }
+.parent-billing__record-name + .parent-billing__record-note { margin-top: 4px; }
+.parent-billing__record-payment { max-width: 44%; text-align: end; }
+.parent-billing__record-amount { font-size: 1.1875rem; line-height: 1.25; font-weight: 800; font-variant-numeric: tabular-nums; }
+.parent-billing__record-badge { margin-top: 4px; }
+.parent-billing__record-footer {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  margin-top: 12px; padding-top: 10px; border-top: 1px solid #e9dfce;
+}
+.parent-billing__record-footer > p { flex: 1 1 8.5rem; min-width: 0; }
+.parent-billing__record .parent-billing__download {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px;
+  padding: 7px 11px; border: 1px solid #e7d9bc; border-radius: 11px;
+  background: #fff7e1; color: #171717; font-size: .875rem; font-weight: 800;
+}
+.parent-billing__record .parent-billing__download:hover { background: #ffedac; }
+.parent-billing__download svg { flex: none; }
+.parent-billing__invoice-history-date { display: block; margin-top: 4px; color: #51483d; font-size: .875rem; line-height: 1.4; }
+.parent-billing__invoice .parent-billing__invoice-details { font-size: .9375rem; }
+@media (max-width: 360px) { .parent-billing__filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

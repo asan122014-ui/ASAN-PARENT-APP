@@ -29,6 +29,8 @@ import {
 const InvoiceCard = ({
   invoice,
   onPaymentVerified,
+  historyDate,
+  historyDateTime,
 }) => {
   const navigate =
     useNavigate();
@@ -353,7 +355,7 @@ const InvoiceCard = ({
           >
             <p
               className="
-                text-[8px]
+                text-[13px]
                 font-extrabold
                 uppercase
                 tracking-[1.5px]
@@ -367,7 +369,7 @@ const InvoiceCard = ({
               className="
                 mt-[2px]
                 truncate
-                text-[15px]
+                text-[17px]
                 font-extrabold
                 text-black
               "
@@ -375,6 +377,7 @@ const InvoiceCard = ({
               {invoice?.month ||
                 "N/A"}
             </h3>
+            {historyDate && <time className="parent-billing__invoice-history-date" dateTime={historyDateTime}>{historyDate}</time>}
           </div>
         </div>
 
@@ -431,7 +434,7 @@ const InvoiceCard = ({
 
           <span
             className="
-              text-[7px]
+              text-[12px]
               font-extrabold
               uppercase
               tracking-[0.5px]
@@ -499,7 +502,7 @@ const InvoiceCard = ({
           >
             <p
               className="
-                text-[8px]
+                text-[13px]
                 font-bold
                 uppercase
                 tracking-[1.2px]
@@ -513,7 +516,7 @@ const InvoiceCard = ({
               className="
                 mt-[2px]
                 truncate
-                text-[12px]
+                text-[15px]
                 font-bold
                 text-black
               "
@@ -591,7 +594,7 @@ const InvoiceCard = ({
 
                 <p
                   className={`
-                    text-[8px]
+                    text-[13px]
                     font-bold
                     uppercase
                     tracking-[1.3px]
@@ -626,7 +629,7 @@ const InvoiceCard = ({
               <p
                 className="
                   mt-2
-                  text-[8px]
+                  text-[13px]
                   font-medium
                   text-zinc-500
                 "
@@ -717,7 +720,7 @@ const InvoiceCard = ({
             <div>
               <p
                 className="
-                  text-[8px]
+                  text-[13px]
                   font-bold
                   uppercase
                   tracking-[1px]
@@ -730,7 +733,7 @@ const InvoiceCard = ({
               <p
                 className="
                   mt-[1px]
-                  text-[10px]
+                  text-[14px]
                   font-bold
                   text-black
                 "
@@ -765,7 +768,7 @@ const InvoiceCard = ({
 
             <span
               className={`
-                text-[8px]
+                text-[13px]
                 font-bold
 
                 ${status.labelColor}
@@ -782,11 +785,11 @@ const InvoiceCard = ({
         {invoice.couponAppliedAt && <p className="mt-2 text-sm font-bold text-green-700">Coupon applied - no payment collected.</p>}
         {canPayInvoice && (
           <div className="mb-2">
-            <motion.button type="button" onClick={payInvoice} disabled={paying} whileTap={{ scale: 0.98 }} className="flex h-[49px] w-full items-center justify-center gap-2 rounded-[15px] bg-black px-4 text-[11px] font-extrabold text-white shadow-[0_7px_18px_rgba(0,0,0,0.12)] transition hover:bg-zinc-800 disabled:cursor-wait disabled:opacity-60">
+            <motion.button type="button" onClick={payInvoice} disabled={paying} whileTap={{ scale: 0.98 }} className="flex h-[49px] w-full items-center justify-center gap-2 rounded-[15px] bg-black px-4 text-[15px] font-extrabold text-white shadow-[0_7px_18px_rgba(0,0,0,0.12)] transition hover:bg-zinc-800 disabled:cursor-wait disabled:opacity-60">
               {paying ? <Loader2 size={15} className="animate-spin"/> : <CreditCard size={15}/>}
               {paying ? "Opening secure checkout…" : `Pay ₹${formattedAmount} securely`}
             </motion.button>
-            {paymentError && <p role="alert" className="mt-2 rounded-xl bg-red-50 px-3 py-2 text-[10px] leading-4 text-red-700">{paymentError}</p>}
+            {paymentError && <p role="alert" className="mt-2 rounded-xl bg-red-50 px-3 py-2 text-[14px] leading-4 text-red-700">{paymentError}</p>}
           </div>
         )}
 
@@ -817,7 +820,7 @@ const InvoiceCard = ({
             rounded-[15px]
             bg-[#FFB400]
             px-4
-            text-[11px]
+            text-[15px]
             font-extrabold
             text-black
             shadow-[0_7px_18px_rgba(255,180,0,0.17)]

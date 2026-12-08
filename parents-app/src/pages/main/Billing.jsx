@@ -17,6 +17,7 @@ import {
 import SummaryCard from "../../components/billing/SummaryCard";
 import InvoiceCard from "../../components/billing/InvoiceCard";
 import BrandLogo from "../../components/BrandLogo";
+import { billingHistory, formatBillingHistoryDate } from "../../utils/billingHistory";
 import "./ParentBilling.css";
 
 import {
@@ -261,29 +262,8 @@ const Billing = () => {
      FILTER
   ======================================================= */
 
-  const filteredInvoices =
-    normalizedInvoices.filter(
-      (
-        invoice
-      ) =>
-        filterStatus ===
-          "All" ||
-        invoice.status ===
-          filterStatus
-    );
-
-  const historyBookings =
-    filterStatus === "All" || filterStatus === "Paid"
-      ? paidBookings
-      : [];
-
-  const historyLocationChanges =
-    filterStatus === "All" || filterStatus === "Paid"
-      ? paidLocationChanges
-      : [];
-
-  const historyCount =
-    filteredInvoices.length + historyBookings.length + historyLocationChanges.length;
+  const history = billingHistory(normalizedInvoices, paidBookings, paidLocationChanges, filterStatus);
+  const historyCount = history.length;
 
   /* =======================================================
      CURRENT INVOICE
@@ -424,61 +404,17 @@ const Billing = () => {
                     : "Try a different filter to see more billing records."}</p>
               </div>
             ) : (
-              <div className="parent-billing__history">
-                {filteredInvoices.map((invoice) => (
-                  <InvoiceCard key={invoice._id} invoice={{ ...invoice, month: formatMonth(invoice.month) }}
-                    onPaymentVerified={fetchInvoices} />
+              <div className="parent-billing__history" aria-label="Invoices and payments, newest first">
+                {history.map(({ type, record, date }, index) => (
+                  <div className="parent-billing__history-entry" key={`${type}-${record._id || index}`} data-history-date={date || undefined}>
+                    {type === "invoice" ? (
+                      <InvoiceCard invoice={{ ...record, month: formatMonth(record.month) }}
+                        onPaymentVerified={fetchInvoices}
+                        historyDate={date ? formatBillingHistoryDate(date) : ""}
+                        historyDateTime={date} />
+                    ) : <HistoryReceipt type={type} record={record} date={date} />}
+                  </div>
                 ))}
-                {historyBookings.map((booking) => {
-                  const child = booking.childId || booking.child || {};
-                  const childNames = (booking.children?.length ? booking.children : [child]).map((item) => item?.name).filter(Boolean).join(", ");
-                  const paidAt = booking.paymentId?.paidAt || booking.paidAt || booking.couponAppliedAt;
-                  return (
-                    <article key={`booking-receipt-${booking._id}`} className="parent-billing__record">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-[8px] font-extrabold uppercase tracking-[1.2px] text-green-700">{booking.couponAppliedAt ? "Coupon applied ·" : "Payment confirmed ·"} {paidAt ? new Date(paidAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Date unavailable"}</p>
-                          <p className="parent-billing__record-name mt-1 font-extrabold text-black">{childNames || "Monthly ride service"}</p>
-                        </div>
-                        <div className="shrink-0 text-right">
-                          <p className="text-[14px] font-extrabold text-black">₹{Number(booking.couponAppliedAt ? 0 : booking.paymentId?.amount ?? booking.quote?.totalMonthly ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
-                          <p className="mt-1 text-[8px] font-bold text-green-700">{booking.couponAppliedAt ? "₹0 collected" : "PAID"}</p>
-                        </div>
-                      </div>
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-green-50 pt-2">
-                        <p className="text-[9px] text-zinc-500">{booking.couponAppliedAt ? `Coupon: ${booking.couponCode}` : `Receipt ID: ${booking.paymentId?.paymentId || booking._id.slice(-8).toUpperCase()}`}</p>
-                        <DownloadInvoiceButton onDownload={() => { const parent = JSON.parse(localStorage.getItem("parent") || "{}"); return downloadPaidRideInvoice(booking, parent); }} className="parent-billing__download inline-flex h-9 items-center justify-center gap-1.5 rounded-[11px] border border-[#EBDCA9] bg-[#FFF9EE] px-3 text-[9px] font-extrabold text-[#8A6100] transition hover:bg-[#FFF0C2]">
-                          <Download size={13}/> Download invoice
-                        </DownloadInvoiceButton>
-                      </div>
-                    </article>
-                  );
-                })}
-                {historyLocationChanges.map((change) => {
-                  const paidAt = change.paidAt;
-                  const invoiceNumber = `ASAN-LOC-${String(change.paymentId || change._id).replace(/[^a-zA-Z0-9]/g, "").slice(-10).toUpperCase()}`;
-                  return (
-                    <article key={`location-receipt-${change._id}`} className="parent-billing__record">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-[8px] font-extrabold uppercase tracking-[1.2px] text-green-700">Location change paid · {paidAt ? new Date(paidAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Date unavailable"}</p>
-                          <p className="parent-billing__record-name mt-1 font-extrabold text-black">{change.childName || "Child"} · {change.locationType === "both" ? "Home and school" : change.locationType === "home" ? "Home pickup" : "School drop-off"}</p>
-                          <p className="mt-1 text-[8px] text-zinc-500">Route: {Number(change.oldDistanceKm || 0).toFixed(2)} km → {Number(change.newDistanceKm || 0).toFixed(2)} km</p>
-                        </div>
-                        <div className="shrink-0 text-right">
-                          <p className="text-[14px] font-extrabold text-black">₹{Number(change.amountDue || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
-                          <p className="mt-1 text-[8px] font-bold text-green-700">PAID</p>
-                        </div>
-                      </div>
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-green-50 pt-2">
-                        <p className="text-[9px] text-zinc-500">Invoice: {invoiceNumber} · Payment ID: {change.paymentId}</p>
-                        <DownloadInvoiceButton onDownload={() => { const parent = JSON.parse(localStorage.getItem("parent") || "{}"); return downloadLocationChangeInvoice(change, parent); }} className="parent-billing__download inline-flex h-9 items-center justify-center gap-1.5 rounded-[11px] border border-[#EBDCA9] bg-[#FFF9EE] px-3 text-[9px] font-extrabold text-[#8A6100] transition hover:bg-[#FFF0C2]">
-                          <Download size={13}/> Download invoice
-                        </DownloadInvoiceButton>
-                      </div>
-                    </article>
-                  );
-                })}
               </div>
             )}
           </section>
@@ -487,5 +423,54 @@ const Billing = () => {
     </div>
   );
 };
+
+const receiptCurrency = new Intl.NumberFormat("en-IN", {
+  style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2,
+});
+
+function HistoryReceipt({ type, record, date }) {
+  const isRide = type === "ride";
+  const coupon = isRide && Boolean(record.couponAppliedAt);
+  const child = record.childId || record.child || {};
+  const riderNames = (record.children?.length ? record.children : [child]).map(person => person?.name).filter(Boolean).join(", ");
+  const amount = isRide ? (coupon ? 0 : record.paymentId?.amount ?? record.quote?.totalMonthly ?? 0) : record.amountDue || 0;
+  const label = isRide ? (coupon ? "Coupon applied" : "Ride payment") : "Location change paid";
+  const locationType = record.locationType === "both" ? "Home and school" : record.locationType === "home" ? "Home pickup" : "School drop-off";
+  const title = isRide ? (riderNames || "Monthly ride service") : `${record.childName || "Child"} · ${locationType}`;
+  const receiptNumber = record.paymentId?.paymentId || String(record._id || "").slice(-8).toUpperCase();
+  const adjustmentNumber = `ASAN-LOC-${String(record.paymentId || record._id || "").replace(/[^a-zA-Z0-9]/g, "").slice(-10).toUpperCase()}`;
+  const reference = isRide
+    ? (coupon ? `Coupon: ${record.couponCode}` : `Receipt ID: ${receiptNumber}`)
+    : `Invoice: ${adjustmentNumber} · Payment ID: ${record.paymentId}`;
+
+  function download() {
+    const parent = JSON.parse(localStorage.getItem("parent") || "{}");
+    return isRide ? downloadPaidRideInvoice(record, parent) : downloadLocationChangeInvoice(record, parent);
+  }
+
+  return (
+    <article className="parent-billing__record">
+      <div className="parent-billing__record-heading">
+        <div className="parent-billing__record-copy">
+          <p className="parent-billing__record-label">{label}</p>
+          {date ? <time className="parent-billing__record-date" dateTime={date}>{formatBillingHistoryDate(date)}</time>
+            : <p className="parent-billing__record-date">Date unavailable</p>}
+          <h3 className="parent-billing__record-name">{title}</h3>
+          {!isRide && <p className="parent-billing__record-note">Route: {Number(record.oldDistanceKm || 0).toFixed(2)} km → {Number(record.newDistanceKm || 0).toFixed(2)} km</p>}
+        </div>
+        <div className="parent-billing__record-payment">
+          <p className="parent-billing__record-amount">{receiptCurrency.format(Number(amount) || 0)}</p>
+          <p className="parent-billing__record-badge">{coupon ? "₹0 collected" : "Paid"}</p>
+        </div>
+      </div>
+      <div className="parent-billing__record-footer">
+        <p className="parent-billing__record-note">{reference}</p>
+        <DownloadInvoiceButton onDownload={download} className="parent-billing__download">
+          <Download size={16} aria-hidden="true" /> Download invoice
+        </DownloadInvoiceButton>
+      </div>
+    </article>
+  );
+}
 
 export default Billing;
