@@ -127,3 +127,21 @@
 .parent-trips__institute .ip-hero h2 { margin: 0 0 4px; font-size: clamp(19px, 5.6vw, 23px); font-weight: 800; }
 .parent-trips__institute .ip-hero-bottom { margin: 0; padding: 8px 0 0; flex-wrap: wrap; }
 .parent-trips__institute .ip-track { background: var(--trips-yellow); }
+
+.parent-trips__filters {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 10px 0 12px;
+}
+.parent-trips__filters button {
+  min-height: 44px; padding: 5px 2px; border: 1px solid #e3dbcd; border-radius: 11px;
+  background: #fffdf9; color: var(--trips-ink); font-size: clamp(11px, 3.35vw, 13px);
+  font-weight: 800; line-height: 1.25; overflow-wrap: anywhere;
+}
+.parent-trips__filters button[aria-pressed=true] { background: #fff0a7; border-color: #b88f12; }
+.parent-trips__ride-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; margin-top: 4px; }
+.parent-trips__category {
+  display: inline-block; padding: 3px 7px; border-radius: 999px; background: #f4f0e8;
+  color: #51493e; font-size: 11px; font-weight: 800; line-height: 1.3;
+}
+.parent-trips__category[data-category=school] { background: #fff0be; color: #694c00; }
+.parent-trips__ride-time { color: var(--trips-muted); font-size: 11px; }
+.parent-trips__dialog-header .parent-trips__category { margin-top: 5px; }

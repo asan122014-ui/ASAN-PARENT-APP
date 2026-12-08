@@ -5,6 +5,8 @@ import {
 } from "lucide-react";
 import { API } from "../../api/api";
 import BrandLogo from "../../components/BrandLogo";
+import { Link } from "react-router-dom";
+import { completedRideHistory, filterRideHistory, rideCategoryLabels, rideHistoryFilters } from "../../utils/rideHistory";
 import "./ParentTrips.css";
 
 export default function Trips({ showChildren, onViewChange, children }) {
@@ -29,7 +31,7 @@ export default function Trips({ showChildren, onViewChange, children }) {
         </div>
 
         <main aria-label={showChildren ? "Children" : "Ride history"}>
-          {showChildren ? children : <TripHistory />}
+          {showChildren ? children : <TripHistory onOpenRequests={() => onViewChange("home")} />}
         </main>
       </div>
     </div>
@@ -38,9 +40,10 @@ export default function Trips({ showChildren, onViewChange, children }) {
 
 const NO_TRIPS = [];
 
-function TripHistory() {
+function TripHistory({ onOpenRequests }) {
   const [result, setResult] = useState(null);
   const [retry, setRetry] = useState(0);
+  const [category, setCategory] = useState("all");
   const [selectedTrip, setSelectedTrip] = useState(null);
 
   let parentId;
@@ -62,18 +65,28 @@ function TripHistory() {
   const loading = Boolean(parentId && !current);
   const loadError = current?.failed === true;
   const trips = current?.trips || NO_TRIPS;
-  const history = useMemo(() => trips
-    .filter(trip => String(trip.status || "").trim().toLowerCase() === "completed")
-    .sort((a, b) => new Date(b.startTime || b.createdAt || 0) - new Date(a.startTime || a.createdAt || 0)), [trips]);
+  const history = useMemo(() => completedRideHistory(trips), [trips]);
+  const visibleRides = filterRideHistory(history, category);
+  const commuteSelected = category === "office" || category === "tuition";
+  const categoryLabel = rideCategoryLabels[category];
 
   return (
     <section className="parent-trips__content" aria-labelledby="recent-rides-title">
       <h2 id="recent-rides-title">Recent rides</h2>
-      <dl className="parent-trips__stats" aria-label="Ride summary">
-        <Stat label="Completed" value={history.length} pending={loading || loadError} />
-        <Stat label="Morning" value={history.filter(trip => trip.tripType === "morning").length} pending={loading || loadError} />
-        <Stat label="Afternoon" value={history.filter(trip => trip.tripType === "afternoon").length} pending={loading || loadError} />
-      </dl>
+      <div className="parent-trips__filters" role="group" aria-label="Ride category filters">
+        {rideHistoryFilters.map(value => (
+          <button key={value} type="button" aria-pressed={category === value} onClick={() => setCategory(value)}>
+            {value === "all" ? "All" : rideCategoryLabels[value]}
+          </button>
+        ))}
+      </div>
+      {(!commuteSelected || visibleRides.length > 0) && (
+        <dl className="parent-trips__stats" aria-label="Ride summary">
+          <Stat label="Completed" value={visibleRides.length} pending={loading || loadError} />
+          <Stat label="Morning" value={visibleRides.filter(({ trip }) => trip.tripType === "morning").length} pending={loading || loadError} />
+          <Stat label="Afternoon" value={visibleRides.filter(({ trip }) => trip.tripType === "afternoon").length} pending={loading || loadError} />
+        </dl>
+      )}
 
       {loading ? (
         <div className="parent-trips__state" role="status">
@@ -86,21 +99,27 @@ function TripHistory() {
           <h3>Couldn't load ride history</h3><p>Check your connection and try again.</p>
           <button className="parent-trips__action" type="button" onClick={() => setRetry(value => value + 1)}>Try again</button>
         </div>
-      ) : history.length === 0 ? (
+      ) : visibleRides.length === 0 ? (
         <div className="parent-trips__state">
           <span className="parent-trips__icon" aria-hidden="true"><Route size={22} /></span>
-          <h3>No completed rides yet</h3>
-          <p>Your school rides will appear here once they're completed.</p>
+          <h3>{categoryLabel ? `No completed ${categoryLabel.toLowerCase()} rides` : "No completed rides yet"}</h3>
+          <p>{commuteSelected ? `Track your ${categoryLabel.toLowerCase()} driver requests and matches on Home.` : "Your rides will appear here once they're completed."}</p>
+          {commuteSelected && <Link className="parent-trips__action" to={`/app?tab=home&ride=${category}`}
+            onClick={event => {
+              if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onOpenRequests();
+            }}>
+            View {categoryLabel.toLowerCase()} requests <ChevronRight size={16} aria-hidden="true" />
+          </Link>}
         </div>
       ) : (
         <div className="parent-trips__list">
-          {history.map((trip, index) => (
-            <TripCard key={trip._id || index} trip={trip} onDetails={() => setSelectedTrip(trip)} />
+          {visibleRides.map((ride, index) => (
+            <TripCard key={ride.trip._id || index} {...ride} onDetails={() => setSelectedTrip(ride)} />
           ))}
         </div>
       )}
 
-      {selectedTrip && <RideDetails trip={selectedTrip} onDismiss={() => setSelectedTrip(null)} />}
+      {selectedTrip && <RideDetails {...selectedTrip} onDismiss={() => setSelectedTrip(null)} />}
     </section>
   );
 }
@@ -109,17 +128,27 @@ function Stat({ label, value, pending }) {
   return <div className="parent-trips__stat"><dt>{label}</dt><dd>{pending ? "—" : value}</dd></div>;
 }
 
-function tripTypeLabel(trip) {
-  return trip.tripType ? `${capitalize(trip.tripType)} ride` : "School ride";
+function rideTimingLabel(trip) {
+  return ["morning", "afternoon"].includes(trip.tripType) ? capitalize(trip.tripType) : "";
 }
 
-function TripCard({ trip, onDetails }) {
+function CategoryBadge({ category }) {
+  return <span className="parent-trips__category" data-category={category}>{rideCategoryLabels[category]}</span>;
+}
+
+function TripCard({ trip, category, onDetails }) {
   const date = trip.startTime || trip.createdAt;
   return (
     <article className="parent-trips__card">
       <header className="parent-trips__row">
         <span className="parent-trips__icon"><CalendarDays size={18} aria-hidden="true" /></span>
-        <div className="parent-trips__row-text"><h3>{formatDate(date)}</h3><p>{tripTypeLabel(trip)}</p></div>
+        <div className="parent-trips__row-text">
+          <h3>{formatDate(date)}</h3>
+          <div className="parent-trips__ride-meta">
+            <CategoryBadge category={category} />
+            {rideTimingLabel(trip) && <span className="parent-trips__ride-time">{rideTimingLabel(trip)}</span>}
+          </div>
+        </div>
         <StatusBadge />
       </header>
       <RideStops trip={trip} compact />
@@ -159,7 +188,7 @@ function RideStops({ trip, compact = false }) {
   </ol>;
 }
 
-function RideDetails({ trip, onDismiss }) {
+function RideDetails({ trip, category, onDismiss }) {
   const dialog = useRef(null);
   const [photoLocation, setPhotoLocation] = useState("");
   const verification = getVerification(trip);
@@ -173,7 +202,7 @@ function RideDetails({ trip, onDismiss }) {
   const fields = [
     { label: "Date", value: formatDate(date), icon: <CalendarDays size={15} aria-hidden="true" /> },
     { label: "Time", value: formatTime(date), icon: <Clock3 size={15} aria-hidden="true" /> },
-    { label: "Trip type", value: tripTypeLabel(trip), icon: <Car size={15} aria-hidden="true" /> },
+    { label: "Time of day", value: rideTimingLabel(trip) || "Not recorded", icon: <Car size={15} aria-hidden="true" /> },
     { label: "Distance", value: getDistance(trip), icon: <Navigation size={15} aria-hidden="true" /> },
   ];
 
@@ -207,7 +236,7 @@ function RideDetails({ trip, onDismiss }) {
     <dialog ref={dialog} className="parent-trips__dialog" aria-labelledby="parent-trip-details-title"
       onCancel={event => { event.preventDefault(); onDismiss(); }} onClick={closeOnBackdrop}>
       <header className="parent-trips__dialog-header">
-        <div><p>Ride summary</p><h2 id="parent-trip-details-title">Trip details</h2></div>
+        <div><p>Ride summary</p><h2 id="parent-trip-details-title">Trip details</h2><CategoryBadge category={category} /></div>
         <button type="button" autoFocus className="parent-trips__icon-button" aria-label="Close trip details" onClick={onDismiss}><X size={20} /></button>
       </header>
       <div className="parent-trips__dialog-body">
