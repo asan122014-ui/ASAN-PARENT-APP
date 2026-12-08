@@ -1390,10 +1390,6 @@ function Home({
             </Link>
           </section>
 
-          {selectedRideType === "school" ? <CurrentBookings onBookingsChange={setBookingOverview} /> : (
-            <CommuteTracker key={selectedRideType} mode={selectedRideType} label={bookingType.label} />
-          )}
-
           {selectedRideType === "school" && <section className="parent-home__overview" aria-label="Current school ride">
             {liveRideGroups.length > 0 ? liveRideGroups.map((group) => (
               <LiveRideCard key={group.driverId} childrenOnRide={group.children} onTrack={() => openDriverTracking(group.driverId)} />
@@ -1407,6 +1403,10 @@ function Home({
               </CurrentRideCard>
             )}
           </section>}
+
+          {selectedRideType === "school" ? <CurrentBookings onBookingsChange={setBookingOverview} /> : (
+            <CommuteTracker key={selectedRideType} mode={selectedRideType} label={bookingType.label} />
+          )}
         </main>
       </div>
     </div>
