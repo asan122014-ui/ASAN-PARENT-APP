@@ -40,6 +40,8 @@ export default function CommuteBooking({ mode }) {
   const [direction, setDirection] = useState("return");
   const [pickupTime, setPickupTime] = useState("");
   const [returnTime, setReturnTime] = useState("");
+  const [tuitionPickup, setTuitionPickup] = useState({ hour: "", minute: "", period: "AM" });
+  const [tuitionReturn, setTuitionReturn] = useState({ hour: "", minute: "", period: "PM" });
   const [error, setError] = useState("");
   const [reviewing, setReviewing] = useState(false);
   const [startDate, setStartDate] = useState(indiaToday);
@@ -201,8 +203,8 @@ export default function CommuteBooking({ mode }) {
               <div><dt>Vehicle</dt><dd>{fare.quote.vehicleType === "VAN" ? "Van" : "Auto"}</dd></div>
               <div><dt>Distance per ride day</dt><dd>{formatRouteKm(fare.route.dailyDistanceMeters)}{direction === "return" ? " (pickup + return)" : " (one-way)"}</dd></div>
               <div><dt>Trip type</dt><dd>{direction === "return" ? "Return" : "One-way"}</dd></div>
-              <div><dt>Pickup time</dt><dd>{formatTime(pickupTime)}</dd></div>
-              {direction === "return" && <div><dt>Return time</dt><dd>{formatTime(returnTime)}</dd></div>}
+              <div><dt>Pickup time</dt><dd>{office ? formatTime(pickupTime) : tuitionTimeLabel(tuitionPickup)}</dd></div>
+              {direction === "return" && <div><dt>Return time</dt><dd>{office ? formatTime(returnTime) : tuitionTimeLabel(tuitionReturn)}</dd></div>}
             </dl>
             <section className="commute-booking__fare" aria-label="Fare breakdown">
               <h3>Fare estimate</h3>
@@ -280,8 +282,8 @@ export default function CommuteBooking({ mode }) {
               </> : null}
             </div>}
             <div className="commute-booking__times">
-              <TimeField label="Pickup time" value={pickupTime} onChange={setPickupTime} />
-              {direction === "return" && <TimeField label="Return time" value={returnTime} onChange={setReturnTime} />}
+              {office ? <TimeField label="Pickup time" value={pickupTime} onChange={setPickupTime} /> : <TuitionTimeField label="Pickup time" value={tuitionPickup} onChange={setTuitionPickup} />}
+              {direction === "return" && (office ? <TimeField label="Return time" value={returnTime} onChange={setReturnTime} /> : <TuitionTimeField label="Return time" value={tuitionReturn} onChange={setTuitionReturn} />)}
             </div>
             <div className="commute-booking__times">
               <label className="commute-booking__field"><CalendarDays size={19} aria-hidden="true" />
@@ -322,6 +324,44 @@ function TimeField({ label, value, onChange }) {
     <span><span>{label}</span><input type="time" value={value} onChange={(event) => onChange(event.target.value)} required /></span>
   </label>;
 }
+
+const HOURS = Array.from({ length: 12 }, (_, index) => String(index + 1));
+const MINUTES = Array.from({ length: 60 }, (_, index) => String(index).padStart(2, "0"));
+
+function TuitionTimeField({ label, value, onChange }) {
+  function update(key, next) {
+    onChange((previous) => ({ ...previous, [key]: next }));
+  }
+
+  return (
+    <div className="commute-booking__field commute-booking__time commute-booking__tuition-time" role="group" aria-label={label}>
+      <Clock3 size={19} aria-hidden="true" />
+      <span>
+        <span>{label}</span>
+        <span className="commute-booking__time-parts">
+          <select aria-label={label + " hour"} required value={value.hour} onChange={(event) => update("hour", event.target.value)}>
+            <option value="">HH</option>
+            {HOURS.map((hour) => <option key={hour} value={hour}>{hour}</option>)}
+          </select>
+          <span aria-hidden="true">:</span>
+          <select aria-label={label + " minute"} required value={value.minute} onChange={(event) => update("minute", event.target.value)}>
+            <option value="">MM</option>
+            {MINUTES.map((minute) => <option key={minute} value={minute}>{minute}</option>)}
+          </select>
+          <select aria-label={label + " AM or PM"} value={value.period} onChange={(event) => update("period", event.target.value)}>
+            <option value="AM">AM</option>
+            <option value="PM">PM</option>
+          </select>
+        </span>
+      </span>
+    </div>
+  );
+}
+
+function tuitionTimeLabel({ hour, minute, period }) {
+  return hour + ":" + minute + " " + period;
+}
+
 
 const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format;
 const indiaToday = () => new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);

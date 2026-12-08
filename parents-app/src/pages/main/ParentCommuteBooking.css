@@ -41,6 +41,16 @@
 .commute-booking__choices [aria-pressed=true], .commute-booking__days [aria-pressed=true] { background: #ffd400; border-color: #c99e00; }
 .commute-booking__time { gap: 7px; padding-inline: 9px; }
 .commute-booking__time input { min-height: 25px; }
+.commute-booking__field > span > .commute-booking__time-parts {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(32px, 1fr);
+  align-items: center; gap: 2px; color: #171717; font-size: 16px; font-weight: 800;
+}
+.commute-booking__time-parts select { min-height: 30px; text-align: center; cursor: pointer; }
+.commute-booking__time-parts select:last-child { border-left: 1px solid #e2dcd0; }
+.commute-booking__time-parts select:focus-visible { border-radius: 4px; outline: 2px solid #171717; outline-offset: -2px; }
+@media (max-width: 360px) {
+  .commute-booking__tuition-time > svg { display: none; }
+}
 .commute-booking__footer { margin-top: 7px; }
 .commute-booking__cta {
   width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 49px; padding: 8px 12px;
