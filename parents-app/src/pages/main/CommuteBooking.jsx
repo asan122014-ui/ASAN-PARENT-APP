@@ -26,7 +26,7 @@ export default function CommuteBooking({ mode }) {
   const [rider, setRider] = useState("me");
   const [childId, setChildId] = useState("");
   const [childName, setChildName] = useState("");
-  const [childAge, setChildAge] = useState("");
+  const [guardianPhone, setGuardianPhone] = useState("");
   const [requestAvailability, setRequestAvailability] = useState("loading");
   const [requestStatus, setRequestStatus] = useState("");
   const [requestBusy, setRequestBusy] = useState(false);
@@ -71,11 +71,14 @@ export default function CommuteBooking({ mode }) {
     setRequestAvailability("loading");
     API.get("/bookings/commute-request/availability", { signal: controller.signal, timeout: 7500 })
       .then(({ data }) => {
-        if (!controller.signal.aborted) setRequestAvailability(data?.data?.available === true ? "ready" : "unavailable");
+        if (!controller.signal.aborted) {
+          const available = data?.data?.available === true && (!newChild || data?.data?.tuitionGuardianContact === true);
+          setRequestAvailability(available ? "ready" : "unavailable");
+        }
       })
       .catch(() => { if (!controller.signal.aborted) setRequestAvailability("unavailable"); });
     return () => controller.abort();
-  }, [reviewing]);
+  }, [reviewing, newChild]);
   const selectedChild = children.find((child) => String(child._id) === childId);
 
   const otherRider = office && rider === "other";
@@ -178,8 +181,9 @@ export default function CommuteBooking({ mode }) {
       setError("Choose a saved child or add a new child.");
       return;
     }
-    if (newChild && (!childName.trim() || !Number.isInteger(Number(childAge)) || Number(childAge) < 1 || Number(childAge) > 17)) {
-      setError("Enter the child’s name and age (1 to 17).");
+    if (newChild && !childName.trim()) { setError("Enter the child's name."); return; }
+    if (newChild && !normalizeRiderPhone(guardianPhone)) {
+      setError("Enter a valid parent or guardian contact number.");
       return;
     }
     if (otherRider && !otherName.trim()) { setError("Enter the rider's name."); return; }
@@ -236,7 +240,7 @@ export default function CommuteBooking({ mode }) {
         rider: newChild ? "new-child" : childRider ? "child" : rider,
         childId: childRider && !newChild ? childId : undefined,
         riderName: newChild ? childName.trim() : otherRider ? otherName.trim() : undefined,
-        riderAge: newChild ? Number(childAge) : undefined,
+        guardianPhone: newChild ? normalizeRiderPhone(guardianPhone) : undefined,
         riderPhone: otherRider ? normalizeRiderPhone(otherPhone) : undefined,
         pickup: pickup.address, destination: destination.address,
         pickupCoordinates: pickup.point, dropoffCoordinates: destination.point,
@@ -383,7 +387,11 @@ export default function CommuteBooking({ mode }) {
               {childrenState === "loading" && <div className="commute-booking__notice" role="status">Loading saved children…</div>}
               {newChild && <>
                 <label className="commute-booking__field"><UserRound size={19} aria-hidden="true" /><span><span>Child’s name</span><input required maxLength={100} value={childName} onChange={(event) => setChildName(event.target.value)} placeholder="Enter full name" /></span></label>
-                <label className="commute-booking__field"><span><span>Child’s age</span><input type="number" min="1" max="17" step="1" required value={childAge} onChange={(event) => setChildAge(event.target.value)} placeholder="Enter age" /></span></label>
+                <label className="commute-booking__field">
+                  <Phone size={19} aria-hidden="true" /><span><span>Parent or guardian contact number</span>
+                    <input type="tel" inputMode="tel" autoComplete="tel" required maxLength={32} value={guardianPhone} onChange={(event) => { setGuardianPhone(event.target.value); setError(""); }} placeholder="10-digit number or +country code" />
+                  </span>
+                </label>
               </>}
             </>}
             <MapField label="Pickup" icon={MapPin} pin={pickup} onSelect={() => setMapTarget("pickup")} />
