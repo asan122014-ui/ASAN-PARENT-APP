@@ -51,27 +51,61 @@
 .parent-home__location svg { flex: none; color: #171717; }
 .parent-home__location span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .parent-home__main { margin-top: 14px; }
-.parent-home__overview { display: grid; gap: 10px; margin-top: 20px; }
-.parent-home__overview > .parent-home__title { margin-bottom: 0; }
-.parent-home .parent-home__summary {
-  display: flex; align-items: center; gap: 10px; padding: 12px; color: #50483f;
-  font-size: 13px; font-weight: 650;
+.parent-home__overview { display: grid; gap: 12px; margin-top: 20px; }
+.parent-home .parent-home__current-ride {
+  overflow: hidden;
+  padding: 14px;
+  border-top: 3px solid #ffd400;
+  --ride-badge-bg: #f4f0e8;
+  --ride-badge-fg: #51493e;
+  --ride-dot: #756a5b;
 }
-.parent-home__summary-icon, .parent-home__driver-photo {
-  flex: 0 0 36px; width: 36px; height: 36px; display: grid; place-items: center;
-  border-radius: 10px; background: #fff1be; color: #6b5100; object-fit: cover;
+.parent-home__current-ride[data-tone=amber] {
+  --ride-badge-bg: #fff0be;
+  --ride-badge-fg: #694c00;
+  --ride-dot: #906500;
 }
-.parent-home__summary h3, .parent-home__live h3 {
-  color: #171717; margin: 0; font-size: 17px; font-weight: 800; line-height: 1.25; letter-spacing: -.025em;
+.parent-home__current-ride[data-tone=green] {
+  --ride-badge-bg: #e8f4e4;
+  --ride-badge-fg: #24542e;
+  --ride-dot: #438032;
 }
-.parent-home__summary p { margin: 3px 0 0; line-height: 1.4; overflow-wrap: anywhere; }
-.parent-home .parent-home__live { padding: 14px; border-color: #b9d8a9; background: #f6faef; }
-.parent-home__live-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.parent-home__live-pill {
-  display: inline-flex; align-items: center; gap: 5px; border-radius: 20px; padding: 3px 8px;
-  background: #e5f2d9; color: #24542e; font-size: 11px; font-weight: 800;
+.parent-home__current-header {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
 }
-.parent-home__live-pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #438032; }
+.parent-home__current-icon {
+  display: grid; place-items: center; width: 40px; height: 40px;
+  border-radius: 12px; background: #ffd400; color: #171400;
+}
+.parent-home__current-heading h2, .parent-home__current-heading p { margin: 0; }
+.parent-home__current-heading h2 { color: #171717; font-size: 15px; font-weight: 800; line-height: 1.25; }
+.parent-home__current-heading p {
+  display: flex; align-items: baseline; gap: 6px; margin-top: 4px;
+  color: #5b5248; font-size: 12px; font-weight: 650; line-height: 1.4;
+}
+.parent-home__current-heading p::before {
+  content: ""; flex: 0 0 6px; height: 6px; border-radius: 50%;
+  align-self: start; margin-top: .45em; background: var(--ride-dot);
+}
+.parent-home__current-pill {
+  justify-self: end; border-radius: 999px; padding: 4px 8px;
+  background: var(--ride-badge-bg); color: var(--ride-badge-fg);
+  font-size: 11px; font-weight: 800; line-height: 1.3; text-align: center;
+}
+.parent-home__current-body { margin-top: 13px; padding-top: 12px; border-top: 1px solid #e9dfce; }
+.parent-home__current-eyebrow {
+  margin: 0 0 4px; color: #695e50; font-size: 10px; font-weight: 800;
+  letter-spacing: .1em; text-transform: uppercase;
+}
+.parent-home__current-body h3 {
+  margin: 0; color: #171717; font-size: clamp(19px, 5.5vw, 23px);
+  font-weight: 800; line-height: 1.24; letter-spacing: -.03em;
+}
+.parent-home__current-body .parent-home__ride-description { margin: 5px 0 0; overflow-wrap: anywhere; }
+.parent-home__ride-schedule { margin: 7px 0 0; color: #504438; font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
 .parent-home__live-rider + .parent-home__live-rider { margin-top: 13px; padding-top: 10px; border-top: 1px solid #dce8d3; }
 .parent-home__live-name { margin: 5px 0 0; font-size: 13px; line-height: 1.45; color: #43513c; font-weight: 700; overflow-wrap: anywhere; }
 .parent-home__timeline {
@@ -85,7 +119,7 @@
 .parent-home__timeline li[data-done=true]::after { background: #4e893f; }
 .parent-home__timeline li > span {
   position: relative; z-index: 1; display: grid; place-items: center; height: 20px; width: 20px;
-  border-radius: 50%; background: #f6faef; border: 2px solid #a6b49f;
+  border-radius: 50%; background: #fffdfa; border: 2px solid #a6b49f;
 }
 .parent-home__timeline li[aria-current=step] > span { border: 3px solid #438032; }
 .parent-home__timeline li[data-done=true] > span { background: #438032; border-color: #438032; color: white; }

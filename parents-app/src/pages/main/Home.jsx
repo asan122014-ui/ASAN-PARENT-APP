@@ -1,5 +1,5 @@
 import { bindSessionSocket } from '../../session/session';
-import { bookingStatus as getBookingStatus } from "../../utils/bookingStatus";
+import { schoolRideStatus } from "../../utils/schoolRideStatus";
 import {
 
   useEffect,
@@ -36,7 +36,7 @@ import { io } from "socket.io-client";
 
 
 
-import { ArrowRight, Bell, BookOpen, BriefcaseBusiness, Car, Check, ChevronDown, Clock3, MapPin, Navigation, School } from "lucide-react";
+import { ArrowRight, Bell, BookOpen, BriefcaseBusiness, Check, ChevronDown, MapPin, Navigation, Route, School } from "lucide-react";
 
 
 
@@ -1288,100 +1288,6 @@ function Home({
 
   const liveTrip = sortedTrips.find(isChildOnLiveRide) || null;
 
-  const driverName =
-
-    liveTrip
-
-      ?.driver
-
-      ?.name ||
-
-    liveTrip
-
-      ?.driverName ||
-
-    liveTrip
-
-      ?.driver
-
-      ?.fullName ||
-
-    (
-
-      typeof assignedDriver ===
-
-        "object"
-
-        ? assignedDriver
-
-            ?.name
-
-        : ""
-
-    ) ||
-
-    "";
-
-
-
-  const driverPhoto =
-
-    liveTrip
-
-      ?.driver
-
-      ?.profilePhoto ||
-
-    (
-
-      typeof assignedDriver ===
-
-        "object"
-
-        ? assignedDriver
-
-            ?.profilePhoto
-
-        : null
-
-    ) ||
-
-    null;
-
-
-
-  const vehicleNumber =
-
-    liveTrip
-
-      ?.vehicleNumber ||
-
-    liveTrip
-
-      ?.driver
-
-      ?.vehicleNumber ||
-
-    (
-
-      typeof assignedDriver ===
-
-        "object"
-
-        ? assignedDriver
-
-            ?.vehicleNumber
-
-        : ""
-
-    ) ||
-
-    "";
-
-
-
-
-
   const openDriverTracking = (driverId) => {
     if (driverId) localStorage.setItem("selectedTrackingDriverId", driverId);
     else localStorage.removeItem("selectedTrackingDriverId");
@@ -1391,11 +1297,9 @@ function Home({
     setPreviousTab?.("home");
     setTab("notifications");
   };
-  const scheduledBooking = bookingOverview?.find((booking) => booking.status === "active");
-  const pendingBooking = bookingOverview?.find((booking) => booking.status !== "active");
   const homeAddress = typeof parent?.address === "string" ? parent.address.trim() : "";
   const bookingType = RIDE_TYPES.find((option) => option.id === selectedRideType);
-  const pickupTime = formatPickupTime(scheduledBooking?.route?.pickupTime);
+  const rideStatus = schoolRideStatus(bookingOverview, { loading, hasAssignedDriver });
 
   async function saveHomeLocation() {
     if (!draftHome || homeSaveInFlight.current) return;
@@ -1490,31 +1394,17 @@ function Home({
             <CommuteTracker key={selectedRideType} mode={selectedRideType} label={bookingType.label} />
           )}
 
-          {selectedRideType === "school" && <section className="parent-home__overview" aria-labelledby="school-live-trip-title">
-            <h2 id="school-live-trip-title" className="parent-home__title">Live trip</h2>
+          {selectedRideType === "school" && <section className="parent-home__overview" aria-label="Current school ride">
             {liveRideGroups.length > 0 ? liveRideGroups.map((group) => (
               <LiveRideCard key={group.driverId} childrenOnRide={group.children} onTrack={() => openDriverTracking(group.driverId)} />
             )) : liveTrip ? (
               <LiveRideCard childrenOnRide={[{ trip: liveTrip, child: liveTrip.child }]} onTrack={hasAssignedDriver ? () => openDriverTracking() : undefined} />
-            ) : loading ? (
-              <div className="parent-home__ride-card parent-home__summary" role="status"><Clock3 size={19} aria-hidden="true" /> Checking your ride status…</div>
-            ) : scheduledBooking ? (
-              <div className="parent-home__ride-card parent-home__summary">
-                <span className="parent-home__summary-icon"><Clock3 size={19} aria-hidden="true" /></span>
-                <div><h3>{pickupTime ? "Scheduled pickup" : "School ride scheduled"}</h3>
-                  <p>{[pickupTime, scheduledBooking.children?.[0]?.school || scheduledBooking.child?.school].filter(Boolean).join(" · ") || "Your trip will appear here when it starts."}</p>
-                </div>
-              </div>
-            ) : pendingBooking ? (
-              <div className="parent-home__ride-card parent-home__summary">
-                <span className="parent-home__summary-icon"><Clock3 size={19} aria-hidden="true" /></span>
-                <div><h3>{getBookingStatus(pendingBooking).title}</h3><p>{getBookingStatus(pendingBooking).detail}</p></div>
-              </div>
             ) : (
-              <div className="parent-home__ride-card parent-home__summary">
-                {driverPhoto ? <img className="parent-home__driver-photo" src={driverPhoto} alt="" /> : <span className="parent-home__summary-icon"><Car size={19} aria-hidden="true" /></span>}
-                <div><h3>No live ride right now</h3><p>{hasAssignedDriver ? [driverName || "Driver assigned", vehicleNumber].filter(Boolean).join(" · ") : "Your school trip will appear here when it starts."}</p></div>
-              </div>
+              <CurrentRideCard {...rideStatus}>
+                <h3>{rideStatus.title}</h3>
+                <p className="parent-home__ride-description">{rideStatus.detail}</p>
+                {rideStatus.schedule && <p className="parent-home__ride-schedule">{rideStatus.schedule}</p>}
+              </CurrentRideCard>
             )}
           </section>}
         </main>
@@ -1529,24 +1419,31 @@ const RIDE_TYPES = [
   { id: "tuition", label: "Tuition", Icon: BookOpen, path: "/book-tuition" },
 ];
 
-function formatPickupTime(value) {
-  const match = typeof value === "string" && /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value.trim());
-  if (!match) return "";
-  const hour = Number(match[1]);
-  return (hour % 12 || 12) + ":" + match[2] + (hour < 12 ? " AM" : " PM");
-}
-
 function isChildOnLiveRide(trip) {
   const status = normalizeStatus(trip.child?.status || trip.childStatus || trip.uiStatus);
   return status !== "absent" && isRideActive(trip.status || trip.uiStatus) && getRideStage(trip) < 3;
 }
 
-function LiveRideCard({ childrenOnRide, onTrack }) {
-  return <article className="parent-home__ride-card parent-home__live">
-    <header className="parent-home__live-header">
-      <h3>Live school ride</h3>
-      <span className="parent-home__live-pill">Live</span>
+function CurrentRideCard({ badge, caption, tone, children }) {
+  return <article className="parent-home__ride-card parent-home__current-ride" data-tone={tone}>
+    <header className="parent-home__current-header">
+      <span className="parent-home__current-icon"><Route size={20} aria-hidden="true" /></span>
+      <div className="parent-home__current-heading">
+        <h2>Current Ride</h2>
+        <p>{caption}</p>
+      </div>
+      <span className="parent-home__current-pill">{badge}</span>
     </header>
+    <div className="parent-home__current-body">
+      <p className="parent-home__current-eyebrow">Ride status</p>
+      {children}
+    </div>
+  </article>;
+}
+
+function LiveRideCard({ childrenOnRide, onTrack }) {
+  return <CurrentRideCard badge="Live" caption="Trip in progress" tone="green">
+    <h3>Live school ride</h3>
     {childrenOnRide.map(({ trip, child }, index) => {
       const stage = getRideStage(trip);
       const name = child?.name || trip.childName || "School rider";
@@ -1570,7 +1467,7 @@ function LiveRideCard({ childrenOnRide, onTrack }) {
     {onTrack && <button type="button" onClick={onTrack} className="parent-home__track">
       <Navigation size={15} aria-hidden="true" /> Track live
     </button>}
-  </article>;
+  </CurrentRideCard>;
 }
 
 function isRideActive(
