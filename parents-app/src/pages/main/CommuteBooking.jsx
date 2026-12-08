@@ -432,7 +432,6 @@ export default function CommuteBooking({ mode }) {
             {error && <p role="alert" className="commute-booking__error">{error}</p>}
             <footer className="commute-booking__footer">
               <button type="submit" className="commute-booking__cta" disabled={routeLoading}>{quoteLoading ? "Calculating fare..." : "Review " + planLabel + " price"} <ArrowRight size={18} aria-hidden="true" /></button>
-              {office && <p>Fare estimate only. No payment or booking is made.</p>}
             </footer>
             </fieldset>
           </form>

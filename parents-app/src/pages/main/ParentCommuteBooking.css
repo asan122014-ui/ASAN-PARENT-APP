@@ -86,7 +86,6 @@
   width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 49px; padding: 8px 12px;
   border-radius: 12px; background: #ffd400; color: #171400; font-size: 15px; font-weight: 800;
 }
-.commute-booking__footer p { margin: 7px 0 0; color: #5c554a; font-size: 11px; text-align: center; }
 .commute-booking :is(button, a):focus-visible { outline: 2px solid #171717; outline-offset: 2px; }
 .commute-booking__notice, .commute-booking__error { display: grid; gap: 4px; padding: 10px 12px; border-radius: 11px; font-size: 12px; line-height: 1.45; }
 .commute-booking__notice { background: #fff4cf; color: #57451a; }
