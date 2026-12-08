@@ -8,7 +8,7 @@ const PRIVACY_SETTINGS = [
   {
     id: "location", icon: MapPin, title: "Location access",
     summary: "How location is used for rides",
-    details: "During a ride, location data helps show vehicle movement, the route and trip progress.",
+    details: "We use location to show ride progress. When you confirm a new child pickup or drop-off pin, Google Maps may resolve its address.",
   },
   {
     id: "protection", icon: ShieldCheck, title: "Data protection",

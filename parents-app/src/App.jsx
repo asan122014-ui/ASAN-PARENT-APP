@@ -519,7 +519,7 @@ function App() {
                     5,
 
                   visibility:
-                    1,
+                    0,
 
                   sound:
                     "default",

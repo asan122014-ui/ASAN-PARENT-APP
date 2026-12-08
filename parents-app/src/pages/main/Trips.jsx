@@ -190,7 +190,6 @@ function RideStops({ trip, compact = false }) {
 
 function RideDetails({ trip, category, onDismiss }) {
   const dialog = useRef(null);
-  const [photoLocation, setPhotoLocation] = useState("");
   const verification = getVerification(trip);
   const lat = verification?.latitude;
   const lng = verification?.longitude;
@@ -217,18 +216,6 @@ function RideDetails({ trip, category, onDismiss }) {
     const rect = event.currentTarget.getBoundingClientRect();
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
       onDismiss();
-    }
-  }
-
-  async function loadPhotoLocation() {
-    setPhotoLocation("Loading location…");
-    try {
-      const query = new URLSearchParams({ format: "json", lat, lon: lng });
-      const response = await fetch(`https://nominatim.openstreetmap.org/reverse?${query}`);
-      const result = await response.json();
-      setPhotoLocation(result.display_name || "Location not available");
-    } catch {
-      setPhotoLocation("Location not available");
     }
   }
 
@@ -259,11 +246,8 @@ function RideDetails({ trip, category, onDismiss }) {
             : <div className="parent-trips__proof-empty"><ImageIcon size={21} aria-hidden="true" /> No photo available</div>}
           {coordinatesAvailable && <div className="parent-trips__photo-location">
             <h4>Photo location</h4>
-            {photoLocation ? <p role="status">{photoLocation}</p> : (
-              <button type="button" className="parent-trips__text-button" onClick={loadPhotoLocation}>Show address</button>
-            )}
             <a className="parent-trips__text-button" href={`https://www.google.com/maps?q=${Number(lat)},${Number(lng)}`}
-              target="_blank" rel="noreferrer"><MapPin size={15} aria-hidden="true" /> View on map</a>
+              target="_blank" rel="noreferrer"><MapPin size={15} aria-hidden="true" /> Open in Google Maps</a>
           </div>}
         </section>
         <button type="button" className="parent-trips__action parent-trips__action--brand" onClick={onDismiss}>Done</button>

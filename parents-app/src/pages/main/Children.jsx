@@ -1,3 +1,4 @@
+import { resolveConfirmedChildAddress } from "../../utils/childLocationAddress";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -68,16 +69,18 @@ function GoogleLocationPicker({ mapType, initialCoords, initialAddress, onConfir
     ? { lat: Number(initialCoords.lat), lng: Number(initialCoords.lng) }
     : null;
 
-  const [markerPosition, setMarkerPosition] = useState(validInitialCoords || FALLBACK_LOCATION);
+  const [markerPosition, setMarkerPosition] = useState(validInitialCoords);
   const [mapCenter, setMapCenter] = useState(validInitialCoords || FALLBACK_LOCATION);
   const [selectedAddress, setSelectedAddress] = useState(initialAddress || "");
   const [searchValue, setSearchValue] = useState(initialAddress || "");
   const [geocoding, setGeocoding] = useState(false);
-  const [locatingUser, setLocatingUser] = useState(!validInitialCoords);
+  const [locatingUser, setLocatingUser] = useState(false);
   const [searching, setSearching] = useState(false);
   const [mapError, setMapError] = useState("");
 
   const mapRef = useRef(null);
+  const selectionRevision = useRef(0);
+  const confirming = useRef(false);
   const advancedMarkerRef = useRef(null);
   const autocompleteHostRef = useRef(null);
   const autocompleteElementRef = useRef(null);
@@ -88,70 +91,22 @@ function GoogleLocationPicker({ mapType, initialCoords, initialAddress, onConfir
     libraries: GOOGLE_MAP_LIBRARIES,
   });
 
-  const reverseGeocode = async (lat, lng) => {
-    setGeocoding(true);
-    try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`,
-        { headers: { Accept: "application/json" } }
-      );
-      if (!response.ok) throw new Error(`Reverse geocoding failed (${response.status})`);
-      const data = await response.json();
-      const address = data?.display_name || `${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}`;
-      setSelectedAddress(address);
-      setSearchValue(address);
-      return address;
-    } catch (error) {
-      console.warn("Reverse geocoding failed:", error);
-      const fallback = `${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)}`;
-      setSelectedAddress(fallback);
-      setSearchValue(fallback);
-      return fallback;
-    } finally {
-      setGeocoding(false);
-    }
-  };
-
-  const movePin = (coords, zoom = 17, resolveAddress = true) => {
+  const movePin = (coords, zoom = 17, address = "") => {
     if (!hasValidCoords(coords)) return;
+    selectionRevision.current += 1;
     const next = { lat: Number(coords.lat), lng: Number(coords.lng) };
     setMarkerPosition(next);
     setMapCenter(next);
+    setSelectedAddress(address);
+    setSearchValue(address);
+    setMapError("");
     if (mapRef.current) {
       mapRef.current.panTo(next);
       mapRef.current.setZoom(zoom);
     }
-    if (resolveAddress) reverseGeocode(next.lat, next.lng);
   };
 
-  useEffect(() => {
-    if (!googleMapsLoaded || googleMapsLoadError) return;
-    if (validInitialCoords) {
-      setLocatingUser(false);
-      if (!initialAddress) reverseGeocode(validInitialCoords.lat, validInitialCoords.lng);
-      return;
-    }
-    if (!navigator.geolocation) {
-      setLocatingUser(false);
-      if (!initialAddress) reverseGeocode(FALLBACK_LOCATION.lat, FALLBACK_LOCATION.lng);
-      return;
-    }
-    setLocatingUser(true);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const coords = { lat: position.coords.latitude, lng: position.coords.longitude };
-        movePin(coords, 17, true);
-        setLocatingUser(false);
-      },
-      (error) => {
-        console.warn("Unable to get current location:", error);
-        setLocatingUser(false);
-        if (!initialAddress) reverseGeocode(FALLBACK_LOCATION.lat, FALLBACK_LOCATION.lng);
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
-    );
-  }, [googleMapsLoaded, googleMapsLoadError]);
-
+  useEffect(() => () => { selectionRevision.current += 1; }, []);
   useEffect(() => {
     if (!googleMapsLoaded || !window.google?.maps?.places || !autocompleteHostRef.current) return;
     if (!window.google.maps.places.PlaceAutocompleteElement) return;
@@ -171,21 +126,19 @@ function GoogleLocationPicker({ mapType, initialCoords, initialAddress, onConfir
     host.appendChild(autocomplete);
 
     const handleSelect = async (event) => {
+      const revision = ++selectionRevision.current;
       try {
         setSearching(true);
         const prediction = event.placePrediction;
         if (!prediction) return;
         const place = prediction.toPlace();
         await place.fetchFields({ fields: ["displayName", "formattedAddress", "location"] });
-        if (!place.location) return;
+        if (!place.location || revision !== selectionRevision.current) return;
         const coords = { lat: place.location.lat(), lng: place.location.lng() };
         const address = place.formattedAddress || place.displayName || `${coords.lat}, ${coords.lng}`;
-        setSelectedAddress(address);
-        setSearchValue(address);
-        movePin(coords, 17, false);
-      } catch (error) {
-        console.error("Place search failed:", error);
-        setMapError("Unable to open that search result. Please try another location.");
+        movePin(coords, 17, address);
+      } catch {
+        if (revision === selectionRevision.current) setMapError("Unable to open that search result. Please try another location.");
       } finally {
         setSearching(false);
       }
@@ -200,7 +153,7 @@ function GoogleLocationPicker({ mapType, initialCoords, initialAddress, onConfir
   }, [googleMapsLoaded, mapType]);
 
   useEffect(() => {
-    if (!googleMapsLoaded || !mapRef.current || !window.google?.maps?.marker?.AdvancedMarkerElement) return;
+    if (!googleMapsLoaded || !markerPosition || !mapRef.current || !window.google?.maps?.marker?.AdvancedMarkerElement) return;
 
     if (!advancedMarkerRef.current) {
       const marker = new window.google.maps.marker.AdvancedMarkerElement({
@@ -214,7 +167,7 @@ function GoogleLocationPicker({ mapType, initialCoords, initialAddress, onConfir
         if (!position) return;
         const lat = typeof position.lat === "function" ? position.lat() : Number(position.lat);
         const lng = typeof position.lng === "function" ? position.lng() : Number(position.lng);
-        movePin({ lat, lng }, mapRef.current?.getZoom() || 17, true);
+        movePin({ lat, lng }, mapRef.current?.getZoom() || 17);
       });
       advancedMarkerRef.current = marker;
     } else {
@@ -232,7 +185,7 @@ function GoogleLocationPicker({ mapType, initialCoords, initialAddress, onConfir
 
   const handleMapClick = (event) => {
     if (!event.latLng) return;
-    movePin({ lat: event.latLng.lat(), lng: event.latLng.lng() }, mapRef.current?.getZoom() || 17, true);
+    movePin({ lat: event.latLng.lat(), lng: event.latLng.lng() }, mapRef.current?.getZoom() || 17);
   };
 
   const handleCurrentLocation = () => {
@@ -242,23 +195,43 @@ function GoogleLocationPicker({ mapType, initialCoords, initialAddress, onConfir
     }
     setMapError("");
     setLocatingUser(true);
+    const revision = ++selectionRevision.current;
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        movePin({ lat: position.coords.latitude, lng: position.coords.longitude }, 17, true);
+        if (revision === selectionRevision.current) movePin({ lat: position.coords.latitude, lng: position.coords.longitude }, 17);
         setLocatingUser(false);
       },
-      (error) => {
-        console.warn("Current location failed:", error);
+      () => {
         setLocatingUser(false);
-        setMapError("Unable to access your current location. Please allow location permission and try again.");
+        if (revision === selectionRevision.current) setMapError("Unable to access your current location. Please allow location permission and try again.");
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
     );
   };
 
-  const handleConfirm = () => {
-    if (!hasValidCoords(markerPosition) || !selectedAddress.trim()) return;
-    onConfirm({ address: selectedAddress.trim(), lat: Number(markerPosition.lat), lng: Number(markerPosition.lng) });
+  const handleConfirm = async () => {
+    if (!hasValidCoords(markerPosition) || confirming.current) return;
+    const lat = Number(markerPosition.lat);
+    const lng = Number(markerPosition.lng);
+    const revision = selectionRevision.current;
+    confirming.current = true;
+    setGeocoding(true);
+    try {
+      const address = await resolveConfirmedChildAddress({
+        coordinates: { lat, lng },
+        selectedAddress,
+        lookup: async (location) => {
+          const Geocoder = window.google?.maps?.Geocoder;
+          if (!Geocoder) return "";
+          const { results } = await new Geocoder().geocode({ location });
+          return results?.[0]?.formatted_address;
+        },
+      });
+      if (revision === selectionRevision.current) onConfirm({ address, lat, lng });
+    } finally {
+      confirming.current = false;
+      setGeocoding(false);
+    }
   };
 
   const isPickup = mapType === "pickup";
@@ -362,7 +335,7 @@ function GoogleLocationPicker({ mapType, initialCoords, initialAddress, onConfir
               {geocoding ? (
                 <div className="mt-1 flex items-center gap-2 text-[14px] font-semibold text-zinc-500"><Loader2 size={13} className="animate-spin text-[#6B5418]" /><span>Fetching address...</span></div>
               ) : (
-                <p className="mt-1 line-clamp-2 text-[14px] font-bold leading-tight text-black">{selectedAddress || "Tap the map or search to place the pin"}</p>
+                <p className="mt-1 line-clamp-2 text-[14px] font-bold leading-tight text-black">{selectedAddress || (markerPosition ? "Pin selected. Confirm to look up the address." : "Tap the map or search to place the pin")}</p>
               )}
               {hasValidCoords(markerPosition) && <p className="mt-0.5 text-[13px] font-medium text-[#565049]">{Number(markerPosition.lat).toFixed(5)}, {Number(markerPosition.lng).toFixed(5)}</p>}
             </div>
@@ -370,13 +343,13 @@ function GoogleLocationPicker({ mapType, initialCoords, initialAddress, onConfir
 
           <button
             type="button"
-            disabled={!selectedAddress.trim() || geocoding || !hasValidCoords(markerPosition)}
+            disabled={geocoding || searching || locatingUser || !hasValidCoords(markerPosition)}
             onClick={handleConfirm}
             className="mt-3.5 flex h-[52px] w-full items-center justify-between rounded-[16px] bg-[#FFD400] px-4 font-extrabold text-black shadow-md transition active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50"
           >
             <div className="text-left">
               <p className="text-[14px] font-extrabold">Confirm {isPickup ? "Home" : "School"} Location</p>
-              <p className="text-[14px] font-semibold text-black/60">Save this address to child profile</p>
+              <p className="text-[14px] font-semibold text-black/60">Confirm your pin. Google Maps resolves the address if needed.</p>
             </div>
             <div className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-black text-white"><Check size={16} /></div>
           </button>

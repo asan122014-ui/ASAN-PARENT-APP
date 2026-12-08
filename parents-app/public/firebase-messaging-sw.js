@@ -41,38 +41,13 @@ const messaging =
    BACKGROUND NOTIFICATIONS
 ========================================================= */
 
-messaging.onBackgroundMessage(
-  (payload) => {
-    console.log(
-      "Background notification received:",
-      payload
-    );
-
-    const notification =
-      payload?.notification || {};
-
-    const title =
-      notification.title ||
-      "ASANRIDES";
-
-    const options = {
-      body:
-        notification.body ||
-        "You have a new notification.",
-
-      icon:
-        "/Icon.png",
-
-      badge:
-        "/Icon.png",
-
-      data:
-        payload?.data || {},
-    };
-
-    self.registration.showNotification(
-      title,
-      options
-    );
-  }
-);
+messaging.onBackgroundMessage((payload) => {
+  // Firebase already displays notification messages in the background.
+  // Data-only messages are rendered here without child or payment details.
+  if (payload?.notification) return;
+  return self.registration.showNotification("Asan Rides", {
+    body: "Open the app to see your latest update.",
+    icon: "/Icon.png",
+    badge: "/Icon.png",
+  });
+});
