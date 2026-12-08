@@ -31,6 +31,28 @@
 .commute-booking__group { min-width: 0; padding: 0; margin: 0; border: 0; }
 .commute-booking__group legend { padding: 0; margin-bottom: 7px; font-size: 18px; font-weight: 800; letter-spacing: -.025em; }
 .commute-booking__schedule { margin-top: 3px; }
+.commute-booking__ride-choice legend {
+  display: flex; align-items: center; gap: 6px; font-size: 14px;
+}
+.commute-booking__ride-options {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+}
+.commute-booking__ride-options--stacked { grid-template-columns: minmax(0, 1fr); }
+.commute-booking__ride-options label {
+  position: relative; display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; min-height: 46px; min-width: 0; padding: 8px 12px;
+  border: 1px solid #e2dcd0; border-radius: 11px; background: #faf7f0;
+  color: #171717; font-size: 14px; font-weight: 800; cursor: pointer;
+}
+.commute-booking__ride-options label > span { min-width: 0; overflow-wrap: anywhere; }
+.commute-booking__ride-options label > svg { flex: 0 0 auto; visibility: hidden; }
+.commute-booking__ride-options input {
+  position: absolute; inset-inline-start: 9px; width: 1px; height: 1px; opacity: 0;
+}
+.commute-booking__ride-options label:has(input:checked) { background: #ffd400; border-color: #c99e00; }
+.commute-booking__ride-options label:has(input:checked) > svg { visibility: visible; }
+.commute-booking__ride-options label:has(input:focus-visible) { outline: 2px solid #171717; outline-offset: 2px; }
+.commute-booking__ride-options label:has(input:disabled) { cursor: default; opacity: .65; }
 .commute-booking__choices, .commute-booking__times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .commute-booking__times:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
 .commute-booking__choices button, .commute-booking__days button {

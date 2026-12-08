@@ -235,14 +235,9 @@ export default function CommuteBooking({ mode }) {
               </span>
             </label>}
             {childRider && (childrenState === "ready" && children.length > 0 ? (
-              <label className="commute-booking__field">
-                <UserRound size={22} aria-hidden="true" />
-                <span><span>Child</span><select required value={childId} onChange={(event) => { setChildId(event.target.value); setError(""); }}>
-                  <option value="">Select your child</option>
-                  {children.map((child) => <option value={String(child._id)} key={child._id}>{child.name}</option>)}
-                </select></span>
-                <ChevronDown size={16} aria-hidden="true" className="commute-booking__chevron" />
-              </label>
+              <RideChoiceField label="Choose your child" name="tuition-child" icon={UserRound} value={childId}
+                options={children.map((child) => ({ value: String(child._id), label: child.name }))}
+                onChange={(value) => { setChildId(value); setError(""); }} stacked />
             ) : (
               <div className="commute-booking__notice" role="status">
                 {childrenState === "error" ? <><span>Couldn’t load your saved children.</span><button type="button" onClick={() => setRetry((n) => n + 1)}>Try again</button></>
@@ -289,15 +284,17 @@ export default function CommuteBooking({ mode }) {
               <label className="commute-booking__field"><CalendarDays size={19} aria-hidden="true" />
                 <span><span>Start date</span><input type="date" required min={indiaToday()} value={startDate} onChange={(event) => setStartDate(event.target.value)} /></span>
               </label>
-              <label className="commute-booking__field"><Car size={19} aria-hidden="true" />
+              {office && <label className="commute-booking__field"><Car size={19} aria-hidden="true" />
                 <span><span>Vehicle</span><select value={vehicleType} onChange={(event) => setVehicleType(event.target.value)}><option value="AUTO">Auto</option><option value="VAN">Van</option></select></span>
                 <ChevronDown size={16} className="commute-booking__chevron" aria-hidden="true" />
-              </label>
+              </label>}
             </div>
+            {!office && <RideChoiceField label="Vehicle" name="tuition-vehicle" icon={Car} value={vehicleType}
+              options={[{ value: "AUTO", label: "Auto" }, { value: "VAN", label: "Van" }]} onChange={setVehicleType} />}
             {error && <p role="alert" className="commute-booking__error">{error}</p>}
             <footer className="commute-booking__footer">
               <button type="submit" className="commute-booking__cta" disabled={routeLoading}>{quoteLoading ? "Calculating fare..." : "Review " + planLabel + " price"} <ArrowRight size={18} aria-hidden="true" /></button>
-              <p>Fare estimate only. No payment or booking is made.</p>
+              {office && <p>Fare estimate only. No payment or booking is made.</p>}
             </footer>
             </fieldset>
           </form>
@@ -306,6 +303,25 @@ export default function CommuteBooking({ mode }) {
     </main>
   );
 }
+
+function RideChoiceField({ label, name, icon: Icon, value, options, onChange, stacked = false }) {
+  return (
+    <fieldset className="commute-booking__group commute-booking__ride-choice">
+      <legend><Icon size={17} aria-hidden="true" /> {label}</legend>
+      <div className={"commute-booking__ride-options" + (stacked ? " commute-booking__ride-options--stacked" : "")}>
+        {options.map((option) => (
+          <label key={option.value}>
+            <input type="radio" name={name} required value={option.value} checked={value === option.value}
+              onChange={() => onChange(option.value)} />
+            <span>{option.label}</span>
+            <Check size={17} aria-hidden="true" />
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 
 function Toggle({ active, onClick, children }) {
   return <button type="button" aria-pressed={active} onClick={onClick}>{active && <Check size={16} aria-hidden="true" />}{children}</button>;
