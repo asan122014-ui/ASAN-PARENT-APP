@@ -72,6 +72,13 @@
 @media (max-width: 360px) {
   .commute-booking__time > svg { display: none; }
 }
+.commute-booking__rider-contact { display: grid; gap: 8px; }
+.commute-booking__contact-pick, .commute-booking__contact-numbers button {
+  display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px;
+  color: #171717; border: 1px solid #e2dcd0; border-radius: 11px; background: #fff7df; font-weight: 800;
+}
+.commute-booking__contact-numbers { display: grid; gap: 5px; }
+.commute-booking__contact-help, .commute-booking__contact-numbers p { margin: 0; font-size: 12px; color: #514320; }
 .commute-booking__footer { margin-top: 7px; }
 .commute-booking__receipt > p:not(.commute-booking__flag) { margin: 10px 0 18px; line-height: 1.55; }
 .commute-booking__edit { display: block; width: 100%; min-height: 44px; margin-top: 7px; font-weight: 800; text-decoration: underline; }

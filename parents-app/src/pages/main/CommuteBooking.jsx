@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, Car, Check, ChevronRight, Clock3, GraduationCap, MapPin, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, Car, Check, ChevronRight, Clock3, GraduationCap, MapPin, Phone, UserRound } from "lucide-react";
 import { Link } from "react-router-dom";
 import { API } from "../../api/api";
+import { normalizeRiderPhone, riderFromContact } from "../../utils/commuteRiderContact";
 import MapPicker from "../../components/MapPicker";
 import { calculateCommuteQuote, CommuteQuoteInputError } from "../../utils/commuteFarePreview";
 import { commuteDistance, formatRouteKm, mapLocation, parentHomePoint } from "../../utils/commuteDistance";
@@ -37,6 +38,11 @@ export default function CommuteBooking({ mode }) {
   const [destination, setDestination] = useState(null);
   const [period, setPeriod] = useState("monthly");
   const [otherName, setOtherName] = useState("");
+  const [otherPhone, setOtherPhone] = useState("");
+  const [contactNumbers, setContactNumbers] = useState([]);
+  const [contactNotice, setContactNotice] = useState("");
+  const [pickingContact, setPickingContact] = useState(false);
+  const supportsContactPicker = typeof navigator !== "undefined" && typeof navigator.contacts?.select === "function";
   const [mapTarget, setMapTarget] = useState(null);
   const [routeEstimate, setRouteEstimate] = useState(null);
   const [routeLoading, setRouteLoading] = useState(false);
@@ -133,9 +139,37 @@ export default function CommuteBooking({ mode }) {
     setError("");
     if (value === rider) return;
     setChildId("");
+    if (value !== "other") {
+      setOtherName("");
+      setOtherPhone("");
+      setContactNumbers([]);
+      setContactNotice("");
+    }
     setRider(value);
   }
 
+
+  async function pickRiderContact() {
+    if (!supportsContactPicker || pickingContact) return;
+    setPickingContact(true);
+    setContactNotice("");
+    try {
+      const [contact] = await navigator.contacts.select(["name", "tel"], { multiple: false });
+      if (!contact) return;
+      const { name, phones } = riderFromContact(contact);
+      setOtherName(name);
+      setOtherPhone(phones.length === 1 ? phones[0] : "");
+      setContactNumbers(phones.length > 1 ? phones : []);
+      setError("");
+      if (!phones.length || !name) {
+        setContactNotice("This contact is missing a usable name or number. Fill in the missing details below.");
+      }
+    } catch (failure) {
+      if (failure?.name !== "AbortError") setContactNotice("Couldn’t open contacts. Enter the name and phone number below.");
+    } finally {
+      setPickingContact(false);
+    }
+  }
 
   async function handleReview(event) {
     event.preventDefault();
@@ -149,6 +183,7 @@ export default function CommuteBooking({ mode }) {
       return;
     }
     if (otherRider && !otherName.trim()) { setError("Enter the rider's name."); return; }
+    if (otherRider && !normalizeRiderPhone(otherPhone)) { setError("Enter a 10-digit Indian number or include the country code."); return; }
     if (!pickup?.point || !destination?.point) { setError("Confirm both locations on the map."); return; }
     if (!days.length) {
       setError("Choose at least one day for your ride.");
@@ -202,6 +237,7 @@ export default function CommuteBooking({ mode }) {
         childId: childRider && !newChild ? childId : undefined,
         riderName: newChild ? childName.trim() : otherRider ? otherName.trim() : undefined,
         riderAge: newChild ? Number(childAge) : undefined,
+        riderPhone: otherRider ? normalizeRiderPhone(otherPhone) : undefined,
         pickup: pickup.address, destination: destination.address,
         pickupCoordinates: pickup.point, dropoffCoordinates: destination.point,
         pickupTime: time24(pickupTime),
@@ -263,6 +299,7 @@ export default function CommuteBooking({ mode }) {
             <h2>Your {planLabel} ride</h2>
             <dl>
               <div><dt>Rider</dt><dd>{newChild ? childName.trim() : childRider ? selectedChild?.name : otherRider ? otherName.trim() : "You"}</dd></div>
+              {otherRider && <div><dt>Rider phone</dt><dd>{normalizeRiderPhone(otherPhone)}</dd></div>}
               <div><dt>Pickup</dt><dd>{pickup.address}</dd></div>
               <div><dt>{destinationLabel}</dt><dd>{destination.address}</dd></div>
               <div><dt>{office ? "Workdays" : "Class days"}</dt><dd>{DAYS.filter((day) => days.includes(day)).join(", ")}</dd></div>
@@ -303,11 +340,28 @@ export default function CommuteBooking({ mode }) {
                 ))}
               </div>
             </fieldset>}
-            {otherRider && <label className="commute-booking__field">
-              <UserRound size={22} aria-hidden="true" /><span><span>Rider name</span>
-                <input required maxLength={100} value={otherName} onChange={(event) => setOtherName(event.target.value)} placeholder="Enter rider name" />
-              </span>
-            </label>}
+            {otherRider && <fieldset className="commute-booking__group commute-booking__rider-contact" disabled={pickingContact}>
+              <legend>Rider details</legend>
+              {supportsContactPicker && <button type="button" className="commute-booking__contact-pick" onClick={pickRiderContact}>
+                <UserRound size={17} aria-hidden="true" /> {pickingContact ? "Opening contacts…" : "Choose from contacts"}
+              </button>}
+              {contactNotice && <p className="commute-booking__notice" role="status">{contactNotice}</p>}
+              <label className="commute-booking__field">
+                <UserRound size={19} aria-hidden="true" /><span><span>Rider name</span>
+                  <input required maxLength={100} value={otherName} onChange={(event) => { setOtherName(event.target.value); setError(""); }} placeholder="Enter rider name" />
+                </span>
+              </label>
+              {contactNumbers.length > 1 && <div className="commute-booking__contact-numbers" role="group" aria-label="Choose a phone number from this contact">
+                <p>Choose a phone number or type one below.</p>
+                {contactNumbers.map((number) => <button type="button" key={number} onClick={() => { setOtherPhone(number); setContactNumbers([]); setError(""); }}>{number}</button>)}
+              </div>}
+              <label className="commute-booking__field">
+                <Phone size={19} aria-hidden="true" /><span><span>Rider phone number</span>
+                  <input type="tel" inputMode="tel" required maxLength={32} value={otherPhone} onChange={(event) => { setOtherPhone(event.target.value); setError(""); }} placeholder="10-digit number or +country code" />
+                </span>
+              </label>
+              <p className="commute-booking__contact-help">We share this number with the ASAN rides team when you send the request.</p>
+            </fieldset>}
             {childRider && <>
               <RideChoiceField label="Choose your child" name="tuition-child" icon={UserRound} value={childId}
                 options={[...children.map((child) => ({ value: String(child._id), label: child.name })), { value: "new-child", label: "+ Add a new child" }]}
