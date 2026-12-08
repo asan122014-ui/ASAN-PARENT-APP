@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, Car, Check, ChevronDown, ChevronRight, Clock3, GraduationCap, MapPin, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, Car, Check, ChevronRight, Clock3, GraduationCap, MapPin, UserRound } from "lucide-react";
 import { Link } from "react-router-dom";
 import { API } from "../../api/api";
 import MapPicker from "../../components/MapPicker";
@@ -359,13 +359,9 @@ export default function CommuteBooking({ mode }) {
               <label className="commute-booking__field"><CalendarDays size={19} aria-hidden="true" />
                 <span><span>Start date</span><input type="date" required min={indiaToday()} value={startDate} onChange={(event) => setStartDate(event.target.value)} /></span>
               </label>
-              {office && <label className="commute-booking__field"><Car size={19} aria-hidden="true" />
-                <span><span>Vehicle</span><select value={vehicleType} onChange={(event) => setVehicleType(event.target.value)}><option value="AUTO">Auto</option><option value="VAN">Van</option></select></span>
-                <ChevronDown size={16} className="commute-booking__chevron" aria-hidden="true" />
-              </label>}
             </div>
-            {!office && <RideChoiceField label="Vehicle" name="tuition-vehicle" icon={Car} value={vehicleType}
-              options={[{ value: "AUTO", label: "Auto" }, { value: "VAN", label: "Van" }]} onChange={setVehicleType} />}
+            <RideChoiceField label="Vehicle" name="commute-vehicle" icon={Car} value={vehicleType}
+              options={[{ value: "AUTO", label: "Auto" }, { value: "VAN", label: "Van" }]} onChange={setVehicleType} />
             {error && <p role="alert" className="commute-booking__error">{error}</p>}
             <footer className="commute-booking__footer">
               <button type="submit" className="commute-booking__cta" disabled={routeLoading}>{quoteLoading ? "Calculating fare..." : "Review " + planLabel + " price"} <ArrowRight size={18} aria-hidden="true" /></button>
