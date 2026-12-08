@@ -17,7 +17,8 @@ import { API } from "../../api/api";
  
 
 
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import CommuteTracker from "./CommuteTracker";
 import CurrentBookings from "./CurrentBookings";
 import BrandLogo from "../../components/BrandLogo";
 import MapPicker from "../../components/MapPicker";
@@ -70,7 +71,11 @@ function Home({
 }) {
 
   const [bookingOverview, setBookingOverview] = useState(null);
-  const [selectedRideType, setSelectedRideType] = useState("school");
+  const { search } = useLocation();
+  const [selectedRideType, setSelectedRideType] = useState(() => {
+    const rideType = new URLSearchParams(search).get("ride");
+    return rideType === "office" || rideType === "tuition" ? rideType : "school";
+  });
   const [showHomeMap, setShowHomeMap] = useState(false);
   const [draftHome, setDraftHome] = useState(null);
   const [savingHome, setSavingHome] = useState(false);
@@ -1466,7 +1471,7 @@ function Home({
         </header>
 
         <main className="parent-home__main" aria-label="Parent dashboard">
-          {hasRideOverview && <section className="parent-home__overview" aria-label="Ride overview">
+          {selectedRideType === "school" && hasRideOverview && <section className="parent-home__overview" aria-label="Ride overview">
             {liveRideGroups.length > 0 ? liveRideGroups.map((group) => (
               <LiveRideCard key={group.driverId} childrenOnRide={group.children} onTrack={() => openDriverTracking(group.driverId)} />
             )) : liveTrip ? (
@@ -1509,7 +1514,9 @@ function Home({
             </Link>
           </section>
 
-          <CurrentBookings onBookingsChange={setBookingOverview} />
+          {selectedRideType === "school" ? <CurrentBookings onBookingsChange={setBookingOverview} /> : (
+            <CommuteTracker key={selectedRideType} mode={selectedRideType} label={bookingType.label} />
+          )}
         </main>
       </div>
     </div>

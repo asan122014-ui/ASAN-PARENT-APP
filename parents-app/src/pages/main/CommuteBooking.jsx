@@ -295,7 +295,7 @@ export default function CommuteBooking({ mode }) {
             <p>{requestStatus === "Pending" ? "We’re looking for a driver and will let you know in Notifications when we find one."
               : requestStatus === "Assigned" ? "A driver has agreed to your request. Check Notifications for the update."
               : "This request is no longer open. Contact support if you’d like help."}</p>
-            <Link to="/app" className="commute-booking__cta">Back to Home</Link>
+            <Link to={"/app?ride=" + mode} className="commute-booking__cta">Back to Home</Link>
           </section>
         ) : reviewing ? (
           <section className="commute-booking__review">
