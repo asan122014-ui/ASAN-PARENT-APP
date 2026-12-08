@@ -278,6 +278,7 @@ const InvoiceCard = ({
           0.3,
       }}
       className="
+        parent-billing__invoice
         relative
         overflow-hidden
         rounded-[24px]
@@ -287,52 +288,6 @@ const InvoiceCard = ({
         shadow-[0_9px_26px_rgba(79,61,12,0.05)]
       "
     >
-      {/* =================================================
-          TOP ACCENT
-      ================================================= */}
-
-      <div
-        className="
-          absolute
-          left-0
-          right-0
-          top-0
-          h-[4px]
-          bg-[#FFB400]
-        "
-      />
-
-      {/* =================================================
-          BACKGROUND
-      ================================================= */}
-
-      <div
-        className="
-          pointer-events-none
-          absolute
-          -right-[60px]
-          -top-[60px]
-          h-[150px]
-          w-[150px]
-          rounded-full
-          bg-[#FFF0B8]
-        "
-      />
-
-      <div
-        className="
-          pointer-events-none
-          absolute
-          right-[35px]
-          top-[75px]
-          h-[62px]
-          w-[62px]
-          rounded-full
-          border-[12px]
-          border-[#FFF2C2]
-        "
-      />
-
       {/* =================================================
           HEADER
       ================================================= */}
@@ -852,6 +807,7 @@ const InvoiceCard = ({
               0.98,
           }}
           className="
+            parent-billing__invoice-details
             group
             flex
             h-[49px]
