@@ -567,6 +567,15 @@ function MapPicker({
      UI
   ======================================================= */
 
+  if (googleMapsLoadError) {
+    return (
+      <div className="fixed inset-0 z-[100] grid place-content-center gap-4 bg-[#FFF9EE] p-5 text-center">
+        <p role="alert" className="text-base font-semibold">The map couldn’t load. Go back and try again.</p>
+        <button type="button" onClick={onBack} className="min-h-[46px] rounded-xl bg-[#FFD400] px-4 font-bold">Back</button>
+      </div>
+    );
+  }
+
   return (
     <div
       className="
@@ -686,6 +695,7 @@ function MapPicker({
           >
             <button
               type="button"
+              aria-label="Back"
               onClick={onBack}
               className="
                 flex
