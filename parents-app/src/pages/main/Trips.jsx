@@ -102,7 +102,7 @@ function TripHistory({ onOpenRequests }) {
       ) : visibleRides.length === 0 ? (
         <div className="parent-trips__state">
           <span className="parent-trips__icon" aria-hidden="true"><Route size={22} /></span>
-          <h3>{categoryLabel ? `No completed ${categoryLabel.toLowerCase()} rides` : "No completed rides yet"}</h3>
+          <h3>{commuteSelected ? `No ${categoryLabel.toLowerCase()} rides` : categoryLabel ? `No completed ${categoryLabel.toLowerCase()} rides` : "No completed rides yet"}</h3>
           <p>{commuteSelected ? `Track your ${categoryLabel.toLowerCase()} driver requests and matches on Home.` : "Your rides will appear here once they're completed."}</p>
           {commuteSelected && <Link className="parent-trips__action" to={`/app?tab=home&ride=${category}`}
             onClick={event => {

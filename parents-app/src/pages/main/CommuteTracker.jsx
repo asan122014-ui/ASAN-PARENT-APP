@@ -91,7 +91,7 @@ export default function CommuteTracker({ mode, label }) {
     </div>
     {!requests && !error && <p className="mt-3 text-sm text-[#675B46]" role="status">Checking your {label} ride status…</p>}
     {error && <p className="mt-3 text-sm text-[#7E2E24]" role="status">{requests ? "Couldn’t refresh. Showing the last loaded status." : "Couldn’t load your ride status. Tap refresh to try again."}</p>}
-    {!error && requests && !sections.some(({ list }) => list.length) && <p className="mt-3 text-sm text-[#675B46]">No {label} driver requests or matched rides yet.</p>}
+    {!error && requests && !sections.some(({ list }) => list.length) && <p className="mt-3 text-sm text-[#675B46]">No driver requests or matched rides yet.</p>}
     {feedback && <p role={feedback.error ? "alert" : "status"} className={"mt-3 text-sm " + (feedback.error ? "text-[#7E2E24]" : "text-[#25613A]")}>{feedback.text}</p>}
     {sections.map(({ title, list, status, detail, Icon }) => list.length > 0 && (
       <div key={title} className="mt-4">
