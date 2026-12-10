@@ -1,0 +1,26 @@
+#asan-launch {
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #fffbef;
+  color: #211c13;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+#asan-launch[hidden], #asan-launch-retry[hidden] { display: none; }
+#asan-launch section { max-width: 24rem; text-align: center; }
+#asan-launch h1 { margin: 0 0 8px; font-size: 24px; }
+#asan-launch p { margin: 0 0 15px; }
+#asan-launch-retry {
+  border: 1px solid #6c5600;
+  border-radius: 12px;
+  padding: 10px 24px;
+  min-height: 44px;
+  background: #ffd400;
+  color: #211c13;
+  font: inherit;
+  font-weight: 700;
+}
+#asan-launch-retry:focus-visible { outline: 3px solid #211c13; outline-offset: 3px; }
