@@ -12,7 +12,6 @@
   "dependencies": {
     "@capacitor/android": "^8.6.2",
     "@capacitor/app": "^8.1.0",
-    "@capacitor/cli": "^8.6.2",
     "@capacitor/core": "^8.6.2",
     "@capacitor/push-notifications": "^8.0.3",
     "@capacitor/toast": "^8.0.1",
@@ -27,9 +26,10 @@
     "react-dom": "^18.3.1",
     "react-leaflet": "^4.2.1",
     "react-router-dom": "7.18.7",
-    "socket.io-client": "^4.8.3"
+    "socket.io-client": "^4.8.4"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.6.2",
     "@eslint/js": "^9.39.4",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
@@ -44,6 +44,20 @@
     "vite": "^8.0.1"
   },
   "overrides": {
-    "@grpc/grpc-js": "^1.14.0"
+    "@grpc/grpc-js": "^1.14.0",
+    "faye-websocket": {
+      "websocket-driver": "0.8.3"
+    },
+    "engine.io-client@6": {
+      "ws": "8.23.2"
+    },
+    "cross-spawn@7": "7.1.2",
+    "glob@14": {
+      "minimatch": "11.0.12"
+    },
+    "@capacitor/cli": {
+      ".": "$@capacitor/cli",
+      "tar": "8.1.7"
+    }
   }
 }
