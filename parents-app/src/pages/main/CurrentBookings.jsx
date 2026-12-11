@@ -81,7 +81,7 @@ function CurrentBookings({ onBookingsChange } = {}) {
       )}
 
       {loading ? (
-        <div className="mt-4 flex items-center gap-2 rounded-[17px] bg-[#FFF9EE] p-4 text-[11px] text-[#817669]"><RefreshCw size={14} className="animate-spin" /> Loading your booking status.</div>
+        <div className="mt-4 flex items-center gap-2 rounded-[17px] bg-[#FFF9EE] p-4 text-[11px] text-[#817669]"><RefreshCw size={14} className="animate-spin" /> Loading your booking status…</div>
       ) : error && bookings.length === 0 && renewals.length === 0 ? (
         <button type="button" onClick={() => loadBookings()} className="mt-4 min-h-11 w-full rounded-xl border border-[#EBDCA9] px-4 text-sm font-bold">Retry loading bookings</button>
       ) : bookings.length === 0 ? (renewals.length === 0 &&
@@ -113,11 +113,11 @@ function CurrentBookings({ onBookingsChange } = {}) {
                   </div>
                   <p className="parent-home__booking-detail mt-2 text-[10px] leading-4 text-[#756B5F]">{status.detail}</p>
                   <div className="parent-home__booking-route mt-3 space-y-1.5 rounded-[13px] bg-[#FFF8E8] p-3 text-[9px] leading-4 text-[#51483B]">
-                    <p className="truncate"><b>Home:</b> {booking.route?.pickup || "-"}{booking.route?.pickupTime ? ` � ${booking.route.pickupTime}` : ""}</p>
-                    <p className="truncate"><b>School:</b> {booking.route?.dropoff || "-"}{booking.route?.schoolPickupTime ? ` � ${booking.route.schoolPickupTime}` : ""}</p>
+                    <p className="truncate"><b>Home:</b> {booking.route?.pickup || "—"}{booking.route?.pickupTime ? ` · ${booking.route.pickupTime}` : ""}</p>
+                    <p className="truncate"><b>School:</b> {booking.route?.dropoff || "—"}{booking.route?.schoolPickupTime ? ` · ${booking.route.schoolPickupTime}` : ""}</p>
                     <div className="flex items-center justify-between gap-2 border-t border-[#EFE4D0] pt-2 text-[#817669]">
-                      <span>{booking.route?.distanceKm || "-"} km � {booking.quote?.vehicleType || "Ride"}</span>
-                      <b className="shrink-0 text-[11px] text-[#8A6100]">?{Number(booking.quote?.totalMonthly || 0).toLocaleString("en-IN")} / month</b>
+                      <span>{booking.route?.distanceKm || "—"} km · {booking.quote?.vehicleType || "Ride"}</span>
+                      <b className="shrink-0 text-[11px] text-[#8A6100]">₹{Number(booking.quote?.totalMonthly || 0).toLocaleString("en-IN")} / month</b>
                     </div>
                   </div>
                   {paymentAction && <Link to={paymentAction.to} className="mt-3 flex h-11 items-center justify-center rounded-[13px] bg-[#FFB400] text-xs font-extrabold text-black">{paymentAction.label}</Link>}
@@ -128,7 +128,7 @@ function CurrentBookings({ onBookingsChange } = {}) {
                       <p className="mt-1 text-[9px] leading-4 text-[#8C625B]">{booking.status === "awaiting_payment" ? "The booking and payment access will be cancelled. Any payment completed at the same time will be refunded." : "The driver offer will be withdrawn. You can submit a new request later."}</p>
                       <div className="mt-2 flex gap-2">
                         <button type="button" onClick={() => setCancelId("")} disabled={busyId === booking._id} className="h-9 flex-1 rounded-[11px] border border-[#E7D9D6] bg-white text-[9px] font-bold text-[#6D6255]">Keep request</button>
-                        <button type="button" onClick={() => cancelBooking(booking._id)} disabled={busyId === booking._id} className="h-9 flex-1 rounded-[11px] bg-[#B83E32] text-[9px] font-extrabold text-white disabled:opacity-50">{busyId === booking._id ? "Cancelling." : "Confirm cancellation"}</button>
+                        <button type="button" onClick={() => cancelBooking(booking._id)} disabled={busyId === booking._id} className="h-9 flex-1 rounded-[11px] bg-[#B83E32] text-[9px] font-extrabold text-white disabled:opacity-50">{busyId === booking._id ? "Cancelling…" : "Confirm cancellation"}</button>
                       </div>
                     </div>
                   ) : (
