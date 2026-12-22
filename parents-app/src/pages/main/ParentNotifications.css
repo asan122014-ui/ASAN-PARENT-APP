@@ -5,17 +5,16 @@
   color: #171717; font-family: var(--parent-font);
 }
 .parent-notifications__shell { width: min(100%, 435px); margin-inline: auto; }
-.parent-notifications__top { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: center; }
-.parent-notifications__logo { width: min(100%, 178px); height: auto; justify-self: center; }
+.parent-notifications__top { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; align-items: center; }
 .parent-notifications__control {
   width: 44px; height: 44px; display: grid; place-items: center;
   border: 1px solid #e7d9bc; border-radius: 12px; background: #fffaf0; color: #171717;
 }
 .parent-notifications__control:disabled { opacity: .6; }
 .parent-notifications h1 {
-  margin: 19px 0 0; font-size: clamp(26px, 8vw, 34px); font-weight: 800; line-height: 1.12; letter-spacing: -.045em;
+  margin: 0; min-width: 0; text-align: center; overflow-wrap: anywhere; font-size: clamp(22px, 6.5vw, 30px); font-weight: 800; line-height: 1.12; letter-spacing: -.045em;
 }
-.parent-notifications__intro { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: #534c40; }
+.parent-notifications__intro { margin: 10px 0 0; text-align: center; font-size: 14px; line-height: 1.45; color: #534c40; }
 .parent-notifications__content { margin-top: 20px; }
 .parent-notifications__feed { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px 12px; margin-bottom: 14px; }
 .parent-notifications__feed h2, .parent-notifications__state h2 { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 800; letter-spacing: -.025em; }

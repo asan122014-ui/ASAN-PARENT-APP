@@ -16,7 +16,6 @@ import {
 
 import SummaryCard from "../../components/billing/SummaryCard";
 import InvoiceCard from "../../components/billing/InvoiceCard";
-import BrandLogo from "../../components/BrandLogo";
 import { billingHistory, formatBillingHistoryDate } from "../../utils/billingHistory";
 import "./ParentBilling.css";
 
@@ -293,14 +292,13 @@ const Billing = () => {
     <div className="parent-billing">
       <div className="parent-billing__shell app-screen-width">
         <header className="parent-billing__header">
-          <div className="parent-billing__brand">
-            <BrandLogo className="parent-billing__logo" />
+          <div className="parent-billing__title-row">
+            <h1>Billing</h1>
             <button type="button" className="parent-billing__refresh" onClick={handleRefresh}
               aria-label="Refresh billing">
               <RefreshCw size={18} aria-hidden="true" />
             </button>
           </div>
-          <h1>Billing</h1>
           <p>View monthly invoices, ride receipts and location change charges.</p>
         </header>
 

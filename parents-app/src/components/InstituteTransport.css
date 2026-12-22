@@ -10,6 +10,8 @@
 .ip-header, .ip-header-actions, .ip-brand { display: flex; align-items: center; gap: 8px; }
 .ip-header { justify-content: space-between; margin-bottom: 16px; }
 .ip-brand img { display: block; width: clamp(135px, 43vw, 180px); height: auto; }
+.ip-child-header-label { min-width: 0; font-size: 15px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.parent-trips__institute .ip-header-actions { flex: none; }
 .ip-header-actions button, .ip-call { display: grid; flex: none; width: 44px; height: 44px; place-items: center; border: 1px solid var(--parent-border); border-radius: 12px; background: var(--parent-surface); }
 .ip-hero, .ip-student, .ip-empty, .ip-shortcuts button {
   min-width: 0; border: 1px solid var(--parent-border); border-radius: 16px; background: var(--parent-surface); box-shadow: var(--parent-card-shadow);

@@ -4,7 +4,6 @@ import {
   Clock3, Image as ImageIcon, Loader2, MapPin, Navigation, Route, User, UsersRound, X,
 } from "lucide-react";
 import { API } from "../../api/api";
-import BrandLogo from "../../components/BrandLogo";
 import { Link } from "react-router-dom";
 import { completedRideHistory, filterRideHistory, rideCategoryLabels, rideHistoryFilters } from "../../utils/rideHistory";
 import "./ParentTrips.css";
@@ -14,7 +13,6 @@ export default function Trips({ showChildren, onViewChange, children }) {
     <div className="parent-trips">
       <div className="parent-trips__shell app-screen-width">
         <header className="parent-trips__header">
-          <BrandLogo className="parent-trips__logo" />
           <div className="parent-trips__heading">
             <div><h1>Trips</h1><p>Ride history and child profiles</p></div>
             <span className="parent-trips__icon parent-trips__icon--brand"><Route size={20} aria-hidden="true" /></span>

@@ -13,9 +13,8 @@
 }
 .parent-trips__shell { width: min(100%, 475px); margin-inline: auto; padding-inline: clamp(16px, 5vw, 24px); }
 .parent-trips__header { padding-top: calc(18px + var(--asan-inset-top, 0px)); }
-.parent-trips__logo { width: clamp(142px, 49vw, 196px); height: auto; }
 .parent-trips__heading, .parent-trips__title-row, .parent-trips__dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.parent-trips__heading { margin-top: 16px; }
+.parent-trips__heading { margin-top: 0; min-height: 44px; }
 .parent-trips__heading h1 { margin: 0; font-size: clamp(24px, 7.4vw, 30px); line-height: 1.15; font-weight: 800; letter-spacing: -.045em; }
 .parent-trips__heading p, .parent-trips__title-row p { margin: 4px 0 0; color: var(--trips-muted); font-size: 13px; line-height: 1.45; }
 .parent-trips__icon {

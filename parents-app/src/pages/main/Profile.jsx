@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bell, ChevronRight, Headphones, IdCard, LogOut, Mail, MapPin, Pencil, Phone, ShieldCheck, Trash2, User, X } from "lucide-react";
-import BrandLogo from "../../components/BrandLogo";
 import MapPicker from "../../components/MapPicker";
 import { API, clearAccessToken } from "../../api/api";
 import { getParentProfile, logoutParent, updateParentProfile } from "../../api/parentApi";
@@ -282,7 +281,6 @@ function Profile({ setTab, onDeleteAccount }) {
     <main className="parent-profile">
       <div className="parent-profile__shell">
         <header className="parent-profile__header">
-          <BrandLogo className="parent-profile__logo" />
           <h1>Profile</h1>
         </header>
 

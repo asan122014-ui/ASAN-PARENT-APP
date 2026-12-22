@@ -10,7 +10,6 @@ import {
   io,
 } from "socket.io-client";
 
-import BrandLogo from "../../components/BrandLogo";
 import "./ParentNotifications.css";
 
 import {
@@ -664,13 +663,12 @@ function Notifications({
             <button type="button" className="parent-notifications__control" onClick={handleBack} aria-label="Back">
               <ArrowLeft size={21} aria-hidden="true" />
             </button>
-            <BrandLogo className="parent-notifications__logo" />
+            <h1>Notifications</h1>
             <button type="button" className="parent-notifications__control" disabled={refreshing}
               onClick={() => fetchNotifications(true)} aria-label="Refresh notifications">
               <RefreshCw size={19} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
             </button>
           </div>
-          <h1>Notifications</h1>
           <p className="parent-notifications__intro">Ride, safety and account updates.</p>
         </header>
 

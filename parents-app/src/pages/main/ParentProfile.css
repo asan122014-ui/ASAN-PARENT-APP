@@ -15,9 +15,8 @@
   background: linear-gradient(180deg, #fbf5e8 0, #fffdf8 230px, #fffdf8 100%);
 }
 .parent-profile__shell { width: min(100%, 475px); margin-inline: auto; padding-inline: clamp(16px, 5vw, 24px); }
-.parent-profile__logo { width: clamp(142px, 49vw, 196px); height: auto; }
 .parent-profile__header h1 {
-  margin-block: 20px 12px;
+  margin-block: 0 16px;
   font-size: clamp(1.625rem, 7.4vw, 2rem);
   font-weight: 800;
   line-height: 1.12;
