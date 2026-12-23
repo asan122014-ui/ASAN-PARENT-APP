@@ -23,6 +23,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SessionVaultPlugin.class);
         registerPlugin(InvoiceFilesPlugin.class);
         registerPlugin(RiderContactsPlugin.class);
+        registerPlugin(ParentPermissionsPlugin.class);
         super.onCreate(savedInstanceState);
         // Always consume Android hardware and gesture Back, even before React is ready.
         // Never delegate to WebView history or to the OS default task-exit action.

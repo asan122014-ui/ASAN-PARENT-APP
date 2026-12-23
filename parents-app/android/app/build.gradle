@@ -8,13 +8,21 @@ android {
         applicationId "com.asan.parent"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 13
-        versionName "13.0"
+        versionCode 15
+        versionName "15.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+
+    // Keep Firebase configuration in the base APK for every device language.
+    // Play delivery of a stale language split must not override the Parent key.
+    bundle {
+        language {
+            enableSplit = false
         }
     }
 
@@ -72,3 +80,43 @@ dependencies {
 
 apply from: 'capacitor.build.gradle'
 apply plugin: 'com.google.gms.google-services' // Applied at the bottom
+
+// ASAN Parent Firebase resource verification: inspect the actual outgoing bundle,
+// not only generated values.xml. This also detects stale localized resources.
+// Never print key values in build logs.
+def verifyParentFirebaseBundle = { File bundleFile ->
+    def config = new groovy.json.JsonSlurper().parse(file('google-services.json'))
+    def client = config.client.find { it.client_info.android_client_info.package_name == 'com.asan.parent' }
+    if (client == null || client.api_key.size() != 1 || !client.api_key[0].current_key) {
+        throw new GradleException('Parent Firebase configuration is missing or ambiguous.')
+    }
+    def expected = client.api_key[0].current_key
+    if (!bundleFile.isFile()) {
+        throw new GradleException('Parent release bundle is missing. Generate your release bundle first.')
+    }
+    def firebaseKeys = [] as Set
+    new java.util.zip.ZipFile(bundleFile).withCloseable { zip ->
+        def resourceTables = zip.entries().findAll { it.name.endsWith('/resources.pb') }
+        if (resourceTables.isEmpty()) {
+            throw new GradleException('No resource tables found in Parent release bundle.')
+        }
+        resourceTables.each { entry ->
+            def table = new String(zip.getInputStream(entry).bytes, java.nio.charset.StandardCharsets.ISO_8859_1)
+            firebaseKeys.addAll(table.findAll(/AIza[0-9A-Za-z_-]{35}/))
+        }
+    }
+    if (!firebaseKeys.contains(expected) || firebaseKeys.any { it != expected }) {
+        throw new GradleException('Parent release Firebase resource mismatch. Do not upload this bundle. Clean and rebuild with the dedicated Parent key.')
+    }
+    logger.lifecycle('Parent Firebase resource verification passed for all bundle resource tables.')
+}
+
+def parentReleaseBundle = layout.buildDirectory.file('outputs/bundle/release/app-release.aab')
+tasks.register('verifyParentReleaseFirebaseResources') {
+    group = 'verification'
+    description = 'Checks the existing Parent AAB for stale Firebase keys without building it.'
+    doLast { verifyParentFirebaseBundle(parentReleaseBundle.get().asFile) }
+}
+tasks.matching { it.name == 'bundleRelease' }.configureEach {
+    doLast { verifyParentFirebaseBundle(parentReleaseBundle.get().asFile) }
+}

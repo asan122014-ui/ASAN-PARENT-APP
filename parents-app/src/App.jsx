@@ -1,6 +1,7 @@
 import { API } from "./api/api";
 import { useLocation, useNavigate } from "react-router-dom";
 import { androidBackDestination, shouldExitOnBack } from "./utils/androidBackNavigation";
+import { hasReviewedParentPermissions } from "./utils/parentPermissionReview";
 import ConnectionNotice from "./components/ConnectionNotice";
 import NotificationAccess, { requestExplainedPushPermission, requestExplainedWebPermission } from "./components/NotificationAccess";
 import {
@@ -208,6 +209,8 @@ function App() {
   ======================================================= */
 
   useEffect(() => {
+    // New installations must complete terms and the permission review first.
+    if (showOnboarding) return;
     let registrationListener =
       null;
 
@@ -238,15 +241,15 @@ function App() {
                 .checkPermissions();
 
             if (
-              permission.receive ===
-              "prompt"
+              permission.receive === "prompt" &&
+              !hasReviewedParentPermissions(localStorage)
             ) {
               permission =
                 await requestExplainedPushPermission(PushNotifications);
             }
 
             if (
-              permission.receive !==
+              cancelled || permission.receive !==
               "granted"
             ) {
               return;
@@ -481,7 +484,7 @@ function App() {
       actionListener
         ?.remove?.();
     };
-  }, []);
+  }, [showOnboarding]);
 
   /* Native back has one active listener; never traverse arbitrary WebView history. */
   useEffect(() => {

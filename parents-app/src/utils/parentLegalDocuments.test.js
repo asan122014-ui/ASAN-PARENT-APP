@@ -22,7 +22,7 @@ test("Get Started opens modal instead of bypassing agreement",()=>{
   const onboarding=readFileSync(new URL("../components/Onboarding.jsx",import.meta.url),"utf8");
   const modal=readFileSync(new URL("../components/ParentLegalModal.jsx",import.meta.url),"utf8");
   assert.match(onboarding,/onClick=\{\(\) => setShowLegal\(true\)\}>Get started/);
-  assert.match(onboarding,/<ParentLegalModal requireAgreement[^\n]*onAgree=\{onComplete\}/);
+  assert.match(onboarding,/<ParentLegalModal requireAgreement[^\n]*onAgree=\{afterAgreement\}/);
   assert.match(modal,/disabled=\{!termsApproved \|\| !checked\}/);
   assert.match(modal,/title="ASAN Rides published Privacy Policy" src=\{privacyPolicyUrl\}/);
   assert.match(modal,/useState\(false\)/);
