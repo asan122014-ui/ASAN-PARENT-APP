@@ -111,12 +111,29 @@ def verifyParentFirebaseBundle = { File bundleFile ->
     logger.lifecycle('Parent Firebase resource verification passed for all bundle resource tables.')
 }
 
-def parentReleaseBundle = layout.buildDirectory.file('outputs/bundle/release/app-release.aab')
-tasks.register('verifyParentReleaseFirebaseResources') {
-    group = 'verification'
-    description = 'Checks the existing Parent AAB for stale Firebase keys without building it.'
-    doLast { verifyParentFirebaseBundle(parentReleaseBundle.get().asFile) }
-}
-tasks.matching { it.name == 'bundleRelease' }.configureEach {
-    doLast { verifyParentFirebaseBundle(parentReleaseBundle.get().asFile) }
+// AGP supplies the final artifact location, including Android Studio's signed
+// bundle destination override. Never infer it from a hardcoded build folder.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        if (variant.name == "release") {
+            def parentReleaseBundle = variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.BUNDLE.INSTANCE)
+            tasks.register('verifyParentReleaseFirebaseResources') {
+                group = 'verification'
+                description = 'Checks an existing Parent AAB without building; optional -PasanParentBundlePath identifies a specific signed file.'
+                doLast {
+                    def explicitPath = providers.gradleProperty('asanParentBundlePath').orNull
+                    def bundle = explicitPath ? file(explicitPath) : parentReleaseBundle.get().asFile
+                    verifyParentFirebaseBundle(bundle)
+                    logger.lifecycle("Verified bundle: " + bundle.absolutePath)
+                }
+            }
+            tasks.matching { it.name == 'bundleRelease' }.configureEach {
+                doLast {
+                    def bundle = parentReleaseBundle.get().asFile
+                    verifyParentFirebaseBundle(bundle)
+                    logger.lifecycle("Verified bundle: " + bundle.absolutePath)
+                }
+            }
+        }
+    }
 }
