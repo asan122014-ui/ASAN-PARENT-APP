@@ -8,6 +8,7 @@ import { calculateCommuteQuote, CommuteQuoteInputError } from "../../utils/commu
 import { commuteDistance, formatRouteKm, mapLocation, parentHomePoint } from "../../utils/commuteDistance";
 import "./ParentCommuteBooking.css";
 import { scrollAppTo } from "../../layout/appViewport";
+import { time24, timePartsFrom24 } from "../../utils/commuteTime.js";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const FULL_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -54,7 +55,7 @@ export default function CommuteBooking({ mode }) {
   const [returnTime, setReturnTime] = useState({ hour: "", minute: "", period: "PM" });
   const [error, setError] = useState("");
   const [reviewing, setReviewing] = useState(false);
-  const [startDate, setStartDate] = useState(indiaToday);
+  const [startDate, setStartDate] = useState("");
   const [vehicleType, setVehicleType] = useState("AUTO");
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [fare, setFare] = useState(null);
@@ -189,6 +190,7 @@ export default function CommuteBooking({ mode }) {
     if (otherRider && !otherName.trim()) { setError("Enter the rider's name."); return; }
     if (otherRider && !normalizeRiderPhone(otherPhone)) { setError("Enter a 10-digit Indian number or include the country code."); return; }
     if (!pickup?.point || !destination?.point) { setError("Confirm both locations on the map."); return; }
+    if (!startDate || startDate < indiaToday()) { setError("Choose your preferred start date, today or later."); return; }
     if (!days.length) {
       setError("Choose at least one day for your ride.");
       daysRef.current?.focus();
@@ -214,7 +216,7 @@ export default function CommuteBooking({ mode }) {
         estimate = await calculateCommuteQuote(input, async () => routeEstimate);
       }
       if (controller.signal.aborted) return;
-      if (!Number.isFinite(estimate?.quote?.total)) throw new Error("No fare was returned.");
+      if (!Number.isFinite(estimate?.quote?.total) || estimate.startDate !== startDate || !estimate.lastDate) throw new Error("The selected service dates could not be confirmed. Review again.");
       setFare(estimate);
       setReviewing(true);
     } catch (failure) {
@@ -230,6 +232,7 @@ export default function CommuteBooking({ mode }) {
 
   async function sendRideRequest() {
     if (requestAvailability !== "ready" || requestController.current || !fare) return;
+    if (!startDate || fare.startDate !== startDate || startDate < indiaToday()) { setError("Choose your start date and review the fare again."); return; }
     const controller = new AbortController();
     requestController.current = controller;
     setRequestBusy(true);
@@ -318,7 +321,7 @@ export default function CommuteBooking({ mode }) {
               <h2 id="commute-fare-title">Estimated {planLabel} total</h2>
               <p className="commute-booking__total-amount">{money(fare.quote.total)}</p>
               <p className="commute-booking__duration">
-                <span>Booking duration</span>
+                <span>Service &amp; billing period</span>
                 <strong><time dateTime={fare.startDate}>{dateLabel(fare.startDate)}</time> to <time dateTime={fare.lastDate}>{dateLabel(fare.lastDate)}</time></strong>
               </p>
             </section>
@@ -409,12 +412,12 @@ export default function CommuteBooking({ mode }) {
               </> : null}
             </div>}
             <div className="commute-booking__times">
-              <RideTimeField label="Pickup time" value={pickupTime} onChange={setPickupTime} />
-              {direction === "return" && <RideTimeField label="Return time" value={returnTime} onChange={setReturnTime} />}
+              <RideTimeField label="Pickup time" value={pickupTime} onChange={setPickupTime} nativeClock={office} />
+              {direction === "return" && <RideTimeField label="Return time" value={returnTime} onChange={setReturnTime} nativeClock={office} />}
             </div>
             <div className="commute-booking__times">
               <label className="commute-booking__field"><CalendarDays size={19} aria-hidden="true" />
-                <span><span>Start date</span><input type="date" required min={indiaToday()} value={startDate} onChange={(event) => setStartDate(event.target.value)} /></span>
+                <span><span>Preferred start date *</span><input aria-label="Preferred start date" type="date" required min={indiaToday()} value={startDate} onChange={(event) => { setStartDate(event.target.value); setError(""); }} /></span>
               </label>
             </div>
             <RideChoiceField label="Vehicle" name="commute-vehicle" icon={Car} value={vehicleType}
@@ -465,7 +468,16 @@ function MapField({ label, icon: Icon, pin, onSelect }) {
 const HOURS = Array.from({ length: 12 }, (_, index) => String(index + 1));
 const MINUTES = Array.from({ length: 60 }, (_, index) => String(index).padStart(2, "0"));
 
-function RideTimeField({ label, value, onChange }) {
+function RideTimeField({ label, value, onChange, nativeClock }) {
+  if (nativeClock) {
+    return <label className="commute-booking__field commute-booking__time commute-booking__time--clock">
+      <Clock3 size={19} aria-hidden="true" />
+      <span>
+        <span>{label}</span>
+        <input type="time" lang="en-US" step={60} required aria-label={label} value={time24(value)} onChange={(event) => onChange(timePartsFrom24(event.target.value, value.period))} className="commute-booking__clock" />
+      </span>
+    </label>;
+  }
   function update(key, next) {
     onChange((previous) => ({ ...previous, [key]: next }));
   }
@@ -495,9 +507,6 @@ function RideTimeField({ label, value, onChange }) {
   );
 }
 
-function time24({ hour, minute, period }) {
-  return String(Number(hour) % 12 + (period === "PM" ? 12 : 0)).padStart(2, "0") + ":" + minute;
-}
 
 
 const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format;
