@@ -1,4 +1,5 @@
 import { paymentDriverIdentity } from "../../utils/paymentDriverIdentity";
+import { monthlyRideChargeRows, sumMonthlyRideCharges } from "../../utils/monthlyRideChargeRows";
 import { schoolServicePeriod, servicePeriodLabel } from "../../utils/schoolServicePeriod";
 import ServiceRenewalPanel from '../../components/ServiceRenewalPanel';
 import { paymentPresentation } from "../../utils/paymentPresentation";
@@ -128,6 +129,7 @@ export default function BookingPayment() {
   const payment = details?.payment;
   const monthlyRide = details?.monthlyRide;
   const monthlyQuote = monthlyRide?.quote || booking?.quote;
+  const chargeRows = monthlyRideChargeRows(monthlyQuote);
   const paymentState = paymentPresentation(payment, checkoutState);
   const cancelled = booking?.status === "cancelled";
   const plannedPeriod = schoolServicePeriod(booking?.startDate);
@@ -169,12 +171,8 @@ export default function BookingPayment() {
         <div className="mb-3 flex flex-wrap items-start justify-between gap-3"><div><h3 className="text-base font-extrabold text-black">This month’s ride payment</h3><p className="mt-1 text-[14px] text-zinc-500">{waived ? "Monthly booking covered by coupon" : "Original monthly booking payment"}</p></div><span className="rounded-full bg-[#EAF5ED] px-2.5 py-1 text-[14px] font-extrabold text-[#35764B]">{waived ? "COUPON APPLIED" : "PAID"}</span></div>
         <div className="mb-3 flex flex-wrap gap-x-3 gap-y-1 text-[14px] text-zinc-500"><span>{Number(monthlyRide?.distanceKm ?? booking.route?.distanceKm ?? 0).toFixed(2)} km route</span><span>{monthlyQuote?.vehicleType || "Vehicle"}</span><span>{Number(monthlyQuote?.childCount || booking.children?.length || 1)} {Number(monthlyQuote?.childCount || booking.children?.length || 1) === 1 ? "child" : "children"}</span></div>
         <div className="space-y-2 text-[14px] text-zinc-600">
-          <div><div className="flex justify-between gap-3"><span>Transport charge</span><strong className="parent-money text-black">₹{money(monthlyQuote?.distanceCharge)}</strong></div></div>
-          {Number(monthlyQuote?.additionalChildCharge) > 0 && <div className="flex justify-between gap-3"><span>Additional child charge</span><strong className="parent-money text-black">₹{money(monthlyQuote.additionalChildCharge)}</strong></div>}
-          {Number(monthlyQuote?.platformFee) > 0 && <div className="flex justify-between gap-3"><span>Platform fee ({Math.round(Number(monthlyQuote?.platformFeeRate || 0) * 100)}%)</span><strong className="parent-money text-black">₹{money(monthlyQuote.platformFee)}</strong></div>}
-          {Number(monthlyQuote?.tax) > 0 && <div className="flex justify-between gap-3"><span>Tax</span><strong className="parent-money text-black">₹{money(monthlyQuote.tax)}</strong></div>}
-          {Number(monthlyQuote?.discount) > 0 && <div className="flex justify-between gap-3"><span>Discount</span><strong className="text-black">−₹{money(monthlyQuote.discount)}</strong></div>}
-          <div className="flex justify-between gap-3"><span>Ride subtotal</span><strong className="parent-money text-black">₹{money(monthlyQuote?.rideSubtotal)}</strong></div>
+          {chargeRows.map(({ key, label, paise }) => <div key={key} className="flex justify-between gap-3"><span>{label}</span><strong className="parent-money text-black">{paise < 0 ? "-" : ""}₹{money(Math.abs(paise) / 100)}</strong></div>)}
+          <div className="flex justify-between gap-3"><span>Ride subtotal</span><strong className="parent-money text-black">₹{money(sumMonthlyRideCharges(chargeRows))}</strong></div>
         </div>
         <div className="mt-3 border-t border-[#E9DFCE] pt-3"><div className="flex justify-between gap-3 rounded-[12px] bg-[#EAF5ED] px-3 py-2 text-[14px] font-extrabold text-[#35764B]"><span>{waived ? "Covered by coupon" : "Paid this month"}</span><span>₹{money(waived ? booking.waivedAmount : monthlyRide?.amountPaid || payment?.amount)}</span></div>{waived && <p className="mt-2 text-[14px]">Amount collected: ₹0.00</p>}</div>
       </div>}
