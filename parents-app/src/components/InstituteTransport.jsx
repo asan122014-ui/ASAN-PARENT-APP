@@ -1,3 +1,4 @@
+import InstituteDutyPhotoReview from './InstituteDutyPhotoReview';
 import { createElement, useState } from 'react';
 import { ArrowRight, Bell, Building2, BusFront, ChevronRight, Clock3, GraduationCap, MapPin, Phone, ReceiptText, RefreshCw, Route, UsersRound } from 'lucide-react';
 import useInstituteTransport from '../hooks/useInstituteTransport';
@@ -16,7 +17,7 @@ function transportTime(value) {
   const hour = Number(match[1]);
   return `${hour % 12 || 12}:${match[2]} ${hour >= 12 ? 'PM' : 'AM'}`;
 }
-function StudentCard({ child, driver, detailed, navigate, openInvoice }) {
+function StudentCard({ child, driver, detailed, navigate, openInvoice, managed }) {
   const [checking, setChecking] = useState(false);
   const [trackingMessage, setTrackingMessage] = useState('');
   const [openingInvoice, setOpeningInvoice] = useState(false);
@@ -56,6 +57,7 @@ function StudentCard({ child, driver, detailed, navigate, openInvoice }) {
     {detailed && <div className="ip-fee"><div><span>Monthly transport fee</span><strong>{money(child.monthlyTransportFee)}</strong></div><p>{child.monthlyTransportFee == null ? 'Your institute will confirm the fee with the route.' : 'Open your invoice to review the amount and payment status.'}</p>{child.monthlyTransportFee != null && <button disabled={openingInvoice} onClick={payPayment}>{openingInvoice ? 'Opening invoice…' : 'View invoice'} <ArrowRight size={16} /></button>}</div>}
     <div className="ip-driver"><span className="ip-driver-icon"><BusFront size={20} /></span><div><strong>{driver?.name || 'Driver not assigned yet'}</strong><p>{driver ? [driver.driverId, driver.vehicleNumber].filter(Boolean).join(' · ') : 'Your institute will update your assignment here.'}</p></div>{driver?.phone && <a href={`tel:${driver.phone}`} aria-label={`Call ${driver.name}`} className="ip-call"><Phone size={18} /></a>}</div>
     {driver && (access?.canTrack ? <button className="ip-track" disabled={checking} onClick={liveRide}>{checking ? 'Checking live trip…' : 'View live ride'} <ArrowRight size={18} /></button> : <div className="ip-tracking-wait"><Clock3 size={17}/><p>{access?.reason === 'payment_required' ? 'Complete this month’s payment to enable live tracking when the trip starts.' : 'Live tracking will appear when your child’s paid trip starts.'}</p>{access?.reason === 'payment_required' && <button disabled={openingInvoice} onClick={payPayment}>{openingInvoice ? 'Opening invoice…' : 'View invoice'} <ArrowRight size={15}/></button>}</div>)}
+    {managed && import.meta.env.VITE_TRACKING_V2 === "true" && <InstituteDutyPhotoReview key={[child.parentId?._id ?? child.parentId, child._id, child.driverId].join(":")} child={child} />}
     {trackingMessage && <p className="ip-error" role="status">{trackingMessage}</p>}
   </article>;
 }
@@ -73,7 +75,7 @@ export function InstituteTransportView({ data, error, loading, updatedAt, refres
     {error && <div role="alert" className="ip-error"><p>{error}</p><button disabled={loading} onClick={refresh}>Try again</button></div>}
     {!data && !error && <div role="status" className="ip-loading">Loading your family’s transport details…</div>}
     {data && <section className="ip-children" aria-label={childrenView ? 'Enrolled children' : 'Family transport'}><div className="ip-section-title"><div><h2>{childrenView ? 'Student details' : 'Your rides'}</h2></div><span>{children.length}</span></div>
-      {children.length ? children.map(child => <StudentCard key={child._id} child={child} driver={(data.drivers || []).find(driver => driver.driverId === child.driverId)} detailed={childrenView} navigate={navigate} openInvoice={openInvoice} />) : <div className="ip-empty"><span><GraduationCap size={32} /></span><h3>A new journey starts here</h3><p>Your institute will add your children and their transport details. They’ll appear here as soon as enrollment is complete.</p></div>}
+      {children.length ? children.map(child => <StudentCard key={child._id} child={child} driver={(data.drivers || []).find(driver => driver.driverId === child.driverId)} detailed={childrenView} navigate={navigate} openInvoice={openInvoice} managed={data.managed === true} />) : <div className="ip-empty"><span><GraduationCap size={32} /></span><h3>A new journey starts here</h3><p>Your institute will add your children and their transport details. They’ll appear here as soon as enrollment is complete.</p></div>}
     </section>}
     <aside className="ip-managed-note"><Building2 size={20} /><div><strong>Managed by your institute</strong><p>Need to change a pickup, route or student detail? Contact your transport coordinator.</p></div></aside>
     {updatedAt && <p className="ip-updated" role="status">Last updated {updatedAt.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</p>}

@@ -1,3 +1,4 @@
+import { parentOrigins } from './parentOrigins.mjs';
 import axios from 'axios';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { createSessionController } from './sessionController';
@@ -8,7 +9,7 @@ const storage = {
   set: async value => { if (native) await vault.set({value}); else localStorage.setItem('asanRefreshToken',value); },
   remove: async () => { if (native) await vault.remove(); else localStorage.removeItem('asanRefreshToken'); },
 };
-const base = (import.meta.env.VITE_API_BASE_URL || 'https://asan-driverapp.onrender.com/api').replace(/\/+$/, '');
+const base = parentOrigins.apiBase;
 const transport = axios.create({baseURL:base,timeout:30000});
 export const session = createSessionController({
  vault:storage,

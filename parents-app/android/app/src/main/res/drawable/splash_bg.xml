@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@android:color/white" />
-</layer-list>
+    <layer-list xmlns:android="http://schemas.android.com/apk/res/android"
+        android:opacity="opaque">
+        <!-- 1. The Solid Background Color (White) -->
+        <item android:drawable="@android:color/white" />
+
+        <!-- 2. Your app logo centered on the splash screen -->
+        <item
+            android:width="240dp"
+            android:height="240dp"
+            android:gravity="center">
+            <bitmap
+                android:src="@drawable/app_logo_splash"
+                android:gravity="fill"
+                android:antialias="true" />
+        </item>
+    </layer-list>

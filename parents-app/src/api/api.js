@@ -1,3 +1,4 @@
+import { parentOrigins } from '../session/parentOrigins.mjs';
 import { attachSession, session } from '../session/session';
 import axios from "axios";
 
@@ -5,10 +6,7 @@ import axios from "axios";
    API BASE URL
 ========================================================= */
 
-const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ||
-  "https://asan-driverapp.onrender.com/api"
-).replace(/\/+$/, "");
+const API_BASE_URL = parentOrigins.apiBase;
 
 /* =========================================================
    AXIOS INSTANCE

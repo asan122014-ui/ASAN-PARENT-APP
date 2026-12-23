@@ -1,3 +1,4 @@
+import { parentOrigins, parentSocketTransports } from '../../session/parentOrigins.mjs';
 import { bindSessionSocket } from '../../session/session';
 import { schoolRideStatus } from "../../utils/schoolRideStatus";
 import {
@@ -48,9 +49,7 @@ import { ArrowRight, Bell, BookOpen, BriefcaseBusiness, Check, ChevronDown, MapP
 
 
 
-const SOCKET_URL =
-
-  "https://asan-driverapp.onrender.com";
+const SOCKET_URL = parentOrigins.socketOrigin;
 
 
 
@@ -585,13 +584,13 @@ function Home({
 
         {
 
-          transports: [
+          transports: parentSocketTransports([
 
             "websocket",
 
             "polling",
 
-          ],
+          ]),
 
 
 

@@ -1,0 +1,11 @@
+.duplicate-ride-warning { position:fixed; inset:0; margin:auto; width:min(calc(100% - 32px), 390px); max-height:85dvh; border:1px solid #ebdca9; border-radius:20px; padding:0; overflow:auto; background:#fffdf8; color:#211b11; box-shadow:0 18px 60px #211b1138; }
+.duplicate-ride-warning::backdrop { background:#211b1166; }
+.duplicate-ride-warning__content { padding:20px; }
+.duplicate-ride-warning__icon { width:44px; height:44px; display:grid; place-items:center; border-radius:12px; color:#775000; background:#fff0b0; margin-bottom:12px; }
+.duplicate-ride-warning h2 { font-size:20px; line-height:1.35; font-weight:800; margin:0 0 10px; }
+.duplicate-ride-warning p { font-size:14px; line-height:1.5; margin:0 0 12px; overflow-wrap:anywhere; }
+.duplicate-ride-warning__note { color:#6d6255; }
+.duplicate-ride-warning__actions { display:flex; gap:8px; margin-top:16px; }
+.duplicate-ride-warning__actions button { flex:1; min-height:46px; padding:8px; border:1px solid #e9dfce; border-radius:12px; font-weight:800; font-size:14px; }
+.duplicate-ride-warning__actions button:last-child { background:#ffd400; border-color:#ffd400; }
+.duplicate-ride-warning button:focus-visible { outline:2px solid #775000; outline-offset:2px; }

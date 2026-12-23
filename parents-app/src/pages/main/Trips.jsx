@@ -189,6 +189,30 @@ function RideStops({ trip, compact = false }) {
 function RideDetails({ trip, category, onDismiss }) {
   const dialog = useRef(null);
   const verification = getVerification(trip);
+  const protectedPhoto = Boolean(trip.trackingRunId);
+  const [signedPhoto, setSignedPhoto] = useState(null);
+  const tripId = trip._id || trip.id;
+  const direction = trip.tripType === "morning" ? "morning-drop" : "afternoon-pickup";
+  useEffect(() => {
+    setSignedPhoto(null);
+    if (!protectedPhoto || !tripId) return;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => setSignedPhoto(null), 55000);
+    API.get(`/trip/photo/${direction}/${encodeURIComponent(tripId)}`, { signal: controller.signal })
+      .then(({ data }) => {
+        if (!controller.signal.aborted && /^https:\/\//.test(data?.url || "")) {
+          setSignedPhoto({ tripId, url: data.url });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      controller.abort();
+      clearTimeout(timeout);
+    };
+  }, [protectedPhoto, tripId, direction]);
+  const photoUrl = protectedPhoto
+    ? (signedPhoto?.tripId === tripId ? signedPhoto.url : null)
+    : verification?.imageUrl;
   const lat = verification?.latitude;
   const lng = verification?.longitude;
   const coordinatesAvailable = lat != null && lng != null && lat !== "" && lng !== ""
@@ -208,6 +232,15 @@ function RideDetails({ trip, category, onDismiss }) {
     element.showModal();
     return () => element.close();
   }, []);
+
+  useEffect(() => {
+    const onBack = event => {
+      event.preventDefault(); event.detail?.handle?.(); event.stopImmediatePropagation();
+      onDismiss();
+    };
+    window.addEventListener("asan:android-back", onBack, true);
+    return () => window.removeEventListener("asan:android-back", onBack, true);
+  }, [onDismiss]);
 
   function closeOnBackdrop(event) {
     if (event.target !== event.currentTarget) return;
@@ -239,8 +272,8 @@ function RideDetails({ trip, category, onDismiss }) {
         <section className="parent-trips__detail-section"><h3>Route details</h3><RideStops trip={trip} /></section>
         <section className="parent-trips__detail-section">
           <h3>{label}</h3>
-          {verification?.imageUrl
-            ? <img className="parent-trips__proof" src={verification.imageUrl} alt={label} />
+          {photoUrl
+            ? <img className="parent-trips__proof" src={photoUrl} referrerPolicy="no-referrer" alt={label} />
             : <div className="parent-trips__proof-empty"><ImageIcon size={21} aria-hidden="true" /> No photo available</div>}
           {coordinatesAvailable && <div className="parent-trips__photo-location">
             <h4>Photo location</h4>

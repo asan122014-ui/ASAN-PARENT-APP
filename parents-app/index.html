@@ -12,10 +12,20 @@
       gtag('js', new Date());
       gtag('config', 'G-SRCC4DMW6P');
     </script>
+    <link rel="stylesheet" href="/asan-launch.css" />
     <title>Asanrides-Parent App</title>
   </head>
   <body>
+    <div id="asan-launch" data-state="loading">
+      <section aria-label="ASAN Rides startup">
+        <img class="asan-launch-splash" src="/asan-native-splash.png" width="864" height="864" alt="ASAN Rides" fetchpriority="high" draggable="false" />
+        <p id="asan-launch-hint" role="status">Opening the app…</p>
+        <button type="button" id="asan-launch-retry" hidden>Try again</button>
+        <noscript><p>JavaScript is unavailable. Try opening ASAN Rides in an updated browser.</p></noscript>
+      </section>
+    </div>
     <div id="root"></div>
+    <script src="/asan-launch.js"></script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

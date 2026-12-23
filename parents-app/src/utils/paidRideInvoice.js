@@ -1,3 +1,4 @@
+import { servicePeriodLabel } from "./schoolServicePeriod.js";
 import { saveInvoiceFile } from './saveInvoiceFile.js';
 const clean = (value) => String(value ?? "--")
   .normalize("NFKD")
@@ -31,7 +32,7 @@ export function createPaidRideInvoicePdf(booking, parent = {}) {
     ["School destination", booking?.route?.dropoff || "--"],
     ["Route distance", `${Number(booking?.route?.distanceKm || 0).toFixed(2)} km one way`],
     ["Vehicle", booking?.quote?.vehicleType || "--"],
-    ["Service period", `${date ? new Date(date).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "--"} - ${booking?.serviceEndsAt ? new Date(booking.serviceEndsAt).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "One month"}`],
+    ["Service period", servicePeriodLabel(booking?.serviceStartsAt, booking?.serviceEndsAt)],
   ];
 
   const commands = [];

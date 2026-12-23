@@ -848,6 +848,23 @@ function Login() {
       );
     };
 
+  useEffect(() => {
+    const onBack = event => {
+      if (!mapMode && step === "login" && !loading) return;
+      event.preventDefault();
+      event.detail?.handle?.();
+      event.stopImmediatePropagation();
+      if (loading) return;
+      if (mapMode) setMapMode(null);
+      else {
+        setError("");
+        setStep(step === "verify-register" ? "register" : "login");
+      }
+    };
+    window.addEventListener("asan:android-back", onBack, true);
+    return () => window.removeEventListener("asan:android-back", onBack, true);
+  }, [mapMode, step, loading]);
+
   /* =======================================================
      UI
   ======================================================= */

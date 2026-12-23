@@ -1,6 +1,7 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import BrandLogo from "./BrandLogo";
+import ParentLegalModal from "./ParentLegalModal";
 import "./Onboarding.css";
 
 const slides = [
@@ -14,6 +15,7 @@ export default function Onboarding({ onComplete }) {
   const railRef = useRef(null);
   const dotsRef = useRef(null);
   const [current, setCurrent] = useState(0);
+  const [showLegal, setShowLegal] = useState(false);
   const last = slides.length - 1;
   const clamp = (index) => Math.max(0, Math.min(index, last));
 
@@ -33,6 +35,18 @@ export default function Onboarding({ onComplete }) {
     indicator?.style.setProperty("--intro-dot-stretch", (1 + Math.sin(Math.PI * fraction) * 0.35).toFixed(4));
     setCurrent(Math.round(progress));
   }
+
+  useEffect(() => {
+    const onBack = event => {
+      if (showLegal || current === 0) return;
+      event.preventDefault();
+      event.detail?.handle?.();
+      event.stopImmediatePropagation();
+      goTo(current - 1);
+    };
+    window.addEventListener("asan:android-back", onBack, true);
+    return () => window.removeEventListener("asan:android-back", onBack, true);
+  }, [current, showLegal]);
 
   function handleKeys(event) {
     const actions = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: last };
@@ -92,9 +106,10 @@ export default function Onboarding({ onComplete }) {
 
       <footer className="parent-intro__action">
         {current === last && (
-          <button type="button" className="parent-intro__start" onClick={onComplete}>Get started</button>
+          <button type="button" className="parent-intro__start" onClick={() => setShowLegal(true)}>Get started</button>
         )}
       </footer>
+      {showLegal && <ParentLegalModal requireAgreement onClose={() => setShowLegal(false)} onAgree={onComplete} />}
     </main>,
     document.getElementById("root")
   );

@@ -1,3 +1,4 @@
+import { parentOrigins, parentSocketTransports } from '../../session/parentOrigins.mjs';
 import { bindSessionSocket } from '../../session/session';
 import {
   Fragment,
@@ -46,8 +47,7 @@ import {
    CONFIG
 ========================================================= */
 
-const SOCKET_URL =
-  "https://asan-driverapp.onrender.com";
+const SOCKET_URL = parentOrigins.socketOrigin;
 
 const GOOGLE_MAPS_API_KEY =
   import.meta.env
@@ -519,10 +519,7 @@ function Tracking({ setTab }) {
 
       return {
         path:
-          window.google
-            .maps
-            .SymbolPath
-            .CIRCLE,
+          window.google.maps.SymbolPath?.CIRCLE ?? "M 0,-1 A 1,1 0 1,1 0,1 A 1,1 0 1,1 0,-1 Z",
 
         fillColor,
 
@@ -541,7 +538,7 @@ function Tracking({ setTab }) {
   const getVehicleMarker = () => {
     if (!window.google?.maps) return undefined;
     return {
-      path: window.google.maps.SymbolPath.FORWARD_CLOSED_ARROW,
+      path: window.google.maps.SymbolPath?.FORWARD_CLOSED_ARROW ?? "M 0,-2 L 1.25,1.4 L 0,.65 L -1.25,1.4 Z",
       fillColor: "#FFB400",
       fillOpacity: 1,
       strokeColor: "#FFFFFF",
@@ -643,7 +640,7 @@ function Tracking({ setTab }) {
               ),
 
               API.get(
-                `/children/parent/${encodeURIComponent(
+                `${import.meta.env.VITE_TRACKING_V2 === "true" ? "/child" : "/children"}/parent/${encodeURIComponent(
                   parentId
                 )}`
               ),
@@ -870,6 +867,12 @@ function Tracking({ setTab }) {
   ======================================================= */
 
   useEffect(() => {
+    const trackingV2 = import.meta.env.VITE_TRACKING_V2 === "true";
+    const runId = driver?.runId;
+    const childId = localStorage.getItem("selectedTrackingChildId");
+    const exactId = /^[a-f0-9]{24}$/i;
+    if (trackingV2 && (!exactId.test(runId || "") || !exactId.test(childId || ""))) return;
+
     const accessToken =
       localStorage.getItem(
         "accessToken"
@@ -885,17 +888,18 @@ function Tracking({ setTab }) {
 
     const socket =
       io(
-        SOCKET_URL,
+        trackingV2 ? (SOCKET_URL || window.location.origin) + "/asan-tracking-v2" : SOCKET_URL,
         {
-          transports: [
+          transports: parentSocketTransports([
             "websocket",
             "polling",
-          ],
+          ]),
 
           reconnection:
             true,
 
           auth: {
+            ...(trackingV2 ? { version: 2, kind: "parent" } : {}),
             token:
               accessToken,
           },
@@ -918,6 +922,10 @@ function Tracking({ setTab }) {
           "Parent tracking socket connected:",
           socket.id
         );
+        if (trackingV2) {
+          socket.emit("tracking:subscribe", { version: 2, childId, runId });
+          return;
+        }
         socket.emit(
           "join_driver_room",
 
@@ -969,12 +977,13 @@ function Tracking({ setTab }) {
     ===================================================== */
 
     socket.on(
-      "live_location",
+      trackingV2 ? "tracking:location:v2" : "live_location",
 
       (
         data
       ) => {
         if (data?.driverId !== driverId) return;
+        if (trackingV2 && (data.runId !== runId || data.childId !== childId)) return;
         if (
           data?.lat ==
             null ||
@@ -1055,7 +1064,12 @@ function Tracking({ setTab }) {
        CLEANUP
     ===================================================== */
 
+    const heartbeat = trackingV2 ? setInterval(() => {
+      if (socket.connected) socket.volatile.emit("tracking:heartbeat", { version: 2 });
+    }, 15000) : null;
+
     return () => {
+      if (heartbeat !== null) clearInterval(heartbeat);
 [
         "student_picked_up",
         "student_dropped",
@@ -1079,6 +1093,7 @@ function Tracking({ setTab }) {
   }, [
     driverId,
     fetchTrackingData,
+    driver?.runId,
     parentId,
   ]);
 

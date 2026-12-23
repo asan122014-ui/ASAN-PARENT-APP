@@ -1,7 +1,10 @@
 {
-  "appId": "com.parents.app",
+  "appId": "com.asan.parent",
   "appName": "ASAN",
   "webDir": "dist",
+  "android": {
+    "zoomEnabled": false
+  },
   "plugins": {
     "SystemBars": {
       "style": "LIGHT",

@@ -6,8 +6,8 @@ import {
   useNavigate,
 } from "react-router-dom";
 
-import DriverChoiceStep from "../../components/onboarding/DriverChoiceStep";
-import DriverIdStep from "../../components/onboarding/DriverIdStep";
+import DriverChoiceStep from "./onboarding/DriverChoiceStep";
+import DriverIdStep from "./onboarding/DriverIdStep";
 
 import {
   linkDriver,

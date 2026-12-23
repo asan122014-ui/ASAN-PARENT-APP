@@ -60,3 +60,58 @@
 .parent-book-ride__calculate > svg { grid-area: 1 / 3; }
 .parent-book-ride__calculate:disabled { opacity: .6; cursor: default; }
 @media (hover: hover) { .parent-book-ride__calculate:not(:disabled):hover { background: #f1c900; } }
+
+/* A two-line label on a narrow phone must not lower just one value field. */
+.parent-book-ride__estimate-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 12px;
+}
+.parent-book-ride__estimate-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+.parent-book-ride__estimate-field .parent-book-ride__field {
+  margin-top: auto;
+  flex: none;
+}
+
+.parent-book-ride__quote-timer {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: #674d00; background: #fff1b0; padding: 4px 8px;
+  border-radius: 8px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.parent-book-ride__quote-timer[data-urgent="true"] { background: #fff0ef; color: #8e241c; }
+
+.parent-book-ride__driver-options {
+  display: grid; gap: 10px;
+}
+.parent-book-ride__driver-option {
+  display: grid; grid-template-columns: 40px minmax(0,1fr) 24px;
+  align-items: center; gap: 10px;
+  width: 100%; min-height: 76px; padding: 12px;
+  border: 2px solid #d9cdb4; border-radius: 15px;
+  background: #fff; color:#171717; text-align: start;
+  font-family: inherit; box-shadow: 0 2px 0 #e9dfce;
+  cursor: pointer;
+}
+.parent-book-ride__driver-option[aria-pressed="true"] {
+  border-color: #a57c00; background: #fff2b1; box-shadow: 0 2px 0 #e4c54e;
+}
+.parent-book-ride__driver-option:disabled { opacity:.6; cursor:default; }
+.parent-book-ride__driver-option:not(:disabled):active { transform: translateY(1px); box-shadow:none; }
+.parent-book-ride__driver-icon {
+  display:grid; place-items:center; width:40px; height:40px;
+  border-radius:12px; color:#64501f; background:#fff2c0;
+}
+.parent-book-ride__driver-option[aria-pressed="true"] .parent-book-ride__driver-icon { background:#ffd400; color:#171717; }
+.parent-book-ride__driver-copy { min-width:0; overflow-wrap:anywhere; }
+.parent-book-ride__driver-copy strong { display:block; font-size:15px; font-weight:800; line-height:1.35; }
+.parent-book-ride__driver-copy > span { display:block; margin-top:4px; color:#514b42; font-size:13px; line-height:1.4; }
+.parent-book-ride__driver-indicator { display:grid; place-items:center; color:#6b5418; }
+.parent-book-ride__driver-option[aria-pressed="true"] .parent-book-ride__driver-indicator { color:#171717; }

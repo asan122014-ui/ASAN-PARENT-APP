@@ -1,0 +1,48 @@
+#asan-launch {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  overflow-y: auto;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #fff;
+  color: #211c13;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+#asan-launch[hidden], #asan-launch-retry[hidden] { display: none; }
+#asan-launch section { width: min(100%, 24rem); text-align: center; }
+/* Match the existing Android system splash artwork on white. */
+#asan-launch .asan-launch-splash {
+  display: block;
+  width: min(100%, 288px, 55vh);
+  height: auto;
+  margin: 0 auto;
+  object-fit: contain;
+}
+#asan-launch:not([data-state="loading"]) .asan-launch-splash {
+  margin-bottom: 16px;
+}
+#asan-launch[data-state="loading"] #asan-launch-hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#asan-launch p { margin: 0 0 15px; }
+#asan-launch-retry {
+  border: 1px solid #6c5600;
+  border-radius: 12px;
+  padding: 10px 24px;
+  min-height: 44px;
+  background: #ffd400;
+  color: #211c13;
+  font: inherit;
+  font-weight: 700;
+}
+#asan-launch-retry:focus-visible { outline: 3px solid #211c13; outline-offset: 3px; }

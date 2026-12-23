@@ -371,125 +371,27 @@ function MainScreen() {
      CHANGE TAB WITHOUT ADDING HISTORY
   ======================================================= */
 
-  const goBackToTab =
-    useCallback(
-      (
-        targetTab
-      ) => {
-        if (
-          !isValidTab(
-            targetTab
-          )
-        ) {
-          targetTab =
-            "home";
-        }
+  const goBackToTab = useCallback((targetTab) => {
+    const target = isValidTab(targetTab) ? targetTab : "home";
+    const previous = tabHistoryRef.current.at(-1) || "home";
+    previousTabRef.current = previous;
+    setPreviousTab(previous);
+    currentTabRef.current = target;
+    setTab(target);
+    localStorage.setItem("activeTab", target);
+    localStorage.setItem("previousTab", previous);
+  }, []);
 
-        const currentTab =
-          currentTabRef.current;
-
-        setPreviousTab(
-          currentTab
-        );
-
-        previousTabRef.current =
-          currentTab;
-
-        setTab(
-          targetTab
-        );
-
-        currentTabRef.current =
-          targetTab;
-      },
-      []
-    );
-
-  /* =======================================================
-     FIND PREVIOUS TAB
-  ======================================================= */
-
-  const getPreviousTab =
-    useCallback(
-      () => {
-        const currentTab =
-          currentTabRef.current;
-
-        /* =================================================
-           NOTIFICATIONS
-        ================================================= */
-
-        if (
-          currentTab ===
-          "notifications"
-        ) {
-          const notificationPrevious =
-            previousTabRef.current;
-
-          if (
-            isValidTab(
-              notificationPrevious
-            ) &&
-            notificationPrevious !==
-              "notifications"
-          ) {
-            const stack =
-              tabHistoryRef.current;
-
-            if (
-              stack.length >
-                0 &&
-              stack[
-                stack.length -
-                  1
-              ] ===
-                notificationPrevious
-            ) {
-              stack.pop();
-            }
-
-            return notificationPrevious;
-          }
-        }
-
-        /* =================================================
-           NORMAL TAB HISTORY
-        ================================================= */
-
-        while (
-          tabHistoryRef.current
-            .length >
-          0
-        ) {
-          const previous =
-            tabHistoryRef.current.pop();
-
-          if (
-            isValidTab(
-              previous
-            ) &&
-            previous !==
-              currentTab
-          ) {
-            return previous;
-          }
-        }
-
-        /* =================================================
-           FALLBACK
-        ================================================= */
-
-        if (
-          currentTab !==
-          "home"
-        ) {
-          return "home";
-        }
-
-        return null;
-      },
-      []
-    );
+  const getPreviousTab = useCallback(() => {
+    const current = currentTabRef.current;
+    while (tabHistoryRef.current.length) {
+      const previous = tabHistoryRef.current.pop();
+      if (isValidTab(previous) && previous !== current) return previous;
+    }
+    if (current === "privacy" || current === "support") return "profile";
+    if (current === "children") return "trips";
+    return current !== "home" ? "home" : null;
+  }, []);
 
   /* =======================================================
      ANDROID BACK BUTTON
@@ -500,6 +402,7 @@ function MainScreen() {
       (
         event
       ) => {
+        if (event.defaultPrevented) return;
         const currentTab =
           currentTabRef.current;
 

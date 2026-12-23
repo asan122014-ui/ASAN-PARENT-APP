@@ -1,5 +1,7 @@
-export function bookingStatus(booking) {
+import { serviceDateLabel } from "./schoolServicePeriod.js";
+export function bookingStatus(booking, now = Date.now()) {
   const status = booking.status;
+  if (status === "active" && booking.serviceStartsAt && +new Date(booking.serviceStartsAt) > now) return { title: "Service scheduled", detail: `Your monthly ride begins on ${serviceDateLabel(booking.serviceStartsAt)}.`, tone: "green" };
   if (["active", "expired", "cancelled"].includes(status)) {
     return status === "active" ? { title: "Service active", detail: "Your monthly ride service is ready. Upcoming journeys appear on Home.", tone: "green" }
       : { title: status === "cancelled" ? "Booking cancelled" : "Service ended", detail: "You can book another ride from Home.", tone: "amber" };

@@ -1,3 +1,4 @@
+import { parentOrigins, parentSocketTransports } from '../../session/parentOrigins.mjs';
 import { bindSessionSocket } from '../../session/session';
 import {
   useEffect,
@@ -35,8 +36,7 @@ import {
    SOCKET
 ========================================================= */
 
-const SOCKET_URL =
-  "https://asan-driverapp.onrender.com";
+const SOCKET_URL = parentOrigins.socketOrigin;
 
 /* =========================================================
    NOTIFICATIONS
@@ -383,9 +383,9 @@ function Notifications({
       io(
         SOCKET_URL,
         {
-          transports: [
+          transports: parentSocketTransports([
             "websocket",
-          ],
+          ]),
 
           reconnection:
             true,

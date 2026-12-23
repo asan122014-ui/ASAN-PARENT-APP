@@ -269,6 +269,20 @@ export default function CommuteBooking({ mode }) {
     setReviewing(false);
   }
 
+  useEffect(() => {
+    const onBack = event => {
+      if (!mapTarget && (!reviewing || requestStatus) && !requestBusy && !quoteLoading) return;
+      event.preventDefault();
+      event.detail?.handle?.();
+      event.stopImmediatePropagation();
+      if (requestBusy || quoteLoading) return;
+      if (mapTarget) setMapTarget(null);
+      else { setError(""); setReviewing(false); }
+    };
+    window.addEventListener("asan:android-back", onBack, true);
+    return () => window.removeEventListener("asan:android-back", onBack, true);
+  }, [mapTarget, reviewing, requestStatus, requestBusy, quoteLoading]);
+
   if (mapTarget) {
     const pin = mapTarget === "pickup" ? pickup : destination;
     const mapLabel = mapTarget === "pickup" ? "pickup location" : destinationLabel.toLowerCase();

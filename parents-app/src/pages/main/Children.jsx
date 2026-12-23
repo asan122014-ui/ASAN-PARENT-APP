@@ -1701,7 +1701,7 @@ function Children() {
           "Delete Child?",
 
         message:
-          "This child profile and its saved ride information will be permanently removed. This action cannot be undone.",
+          "This permanently removes the child profile and personal details. Past trip and payment records are retained. Existing rides, open requests or unresolved payments must be resolved first.",
 
         confirmText:
           "Delete",
@@ -1712,9 +1712,10 @@ function Children() {
         onConfirm:
           async () => {
             try {
-              await API.delete(
-                `/children/${id}`
+              const response = await API.delete(
+                `/child/${encodeURIComponent(id)}`
               );
+              if (response.data?.success !== true) throw new Error("Deletion was not confirmed.");
 
               setChildren(
                 (
@@ -1737,7 +1738,7 @@ function Children() {
                   "Child Removed",
 
                 message:
-                  "The child profile was deleted successfully.",
+                  "The child profile was removed. Past trip and payment records are retained.",
               });
             } catch (
               err
@@ -1767,6 +1768,24 @@ function Children() {
           },
       });
     };
+
+  useEffect(() => {
+    const onBack = event => {
+      if (!dialog.open && !showForm && !mapType && !locationRequestLoading && !loading) return;
+      event.preventDefault(); event.detail?.handle?.(); event.stopImmediatePropagation();
+      // Never confirm a destructive action or start/cancel a payment on Back.
+      if (loading || locationRequestLoading) return;
+      if (dialog.open) closeDialog();
+      else if (locationPaymentPreview) setLocationPaymentPreview(null);
+      else if (pendingLocationPayment) setPendingLocationPayment(null);
+      else if (locationChoiceType) setLocationChoiceType("");
+      else if (locationScopeChoice) setLocationScopeChoice(false);
+      else if (mapType) setMapType(null);
+      else if (showForm) closeForm();
+    };
+    window.addEventListener("asan:android-back", onBack, true);
+    return () => window.removeEventListener("asan:android-back", onBack, true);
+  }, [dialog.open, showForm, mapType, loading, locationRequestLoading, locationPaymentPreview, pendingLocationPayment, locationChoiceType, locationScopeChoice]);
 
   /* =======================================================
      ADD / EDIT CHILD SCREEN

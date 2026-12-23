@@ -1,4 +1,6 @@
 import { API } from "./api/api";
+import { useLocation, useNavigate } from "react-router-dom";
+import { androidBackDestination, shouldExitOnBack } from "./utils/androidBackNavigation";
 import ConnectionNotice from "./components/ConnectionNotice";
 import NotificationAccess, { requestExplainedPushPermission, requestExplainedWebPermission } from "./components/NotificationAccess";
 import {
@@ -35,102 +37,11 @@ import {
 
 import Onboarding from "./components/Onboarding";
 
-/* =========================================================
-   CONFIGURATION
-========================================================= */
-
-/*
-  Add the route used by your actual Parent Home screen here.
-
-  I have included the common possibilities below.
-
-  The activeTab check further below also detects "home"
-  when MainScreen uses tabs instead of separate URLs.
-*/
-
-const HOME_ROUTES = new Set([
-  "/home",
-  "/dashboard",
-  "/main",
-  "/mainscreen",
-]);
-
-/*
-  Login/authentication pages.
-
-  We never want Android back from the authenticated
-  application to accidentally return to these pages.
-*/
-
-const AUTH_ROUTES = new Set([
-  "/",
-  "/login",
-  "/forgot-password",
-]);
-
-/*
-  Double-back time window.
-*/
-
-const EXIT_BACK_DELAY = 2000;
-
-/* =========================================================
-   NORMALIZE PATH
-========================================================= */
-
-const normalizePath = (
-  path
-) => {
-  if (
-    !path
-  ) {
-    return "/";
-  }
-
-  let normalized =
-    String(
-      path
-    )
-      .trim()
-      .toLowerCase();
-
-  /*
-    Remove query/hash information if somehow included.
-  */
-
-  normalized =
-    normalized.split("?")[0];
-
-  normalized =
-    normalized.split("#")[0];
-
-  /*
-    Remove trailing slash except root.
-  */
-
-  if (
-    normalized.length >
-      1 &&
-    normalized.endsWith(
-      "/"
-    )
-  ) {
-    normalized =
-      normalized.slice(
-        0,
-        -1
-      );
-  }
-
-  return (
-    normalized ||
-    "/"
-  );
-};
-
 const ONBOARDING_KEY = "asanrides_onboarding_completed";
 
 function App() {
+  const navigate = useNavigate();
+  const location = useLocation();
   useEffect(() => {
     document.documentElement.classList.toggle("native-parent-app", Capacitor.isNativePlatform());
     return () => document.documentElement.classList.remove("native-parent-app");
@@ -203,8 +114,9 @@ function App() {
   const lastBackPressRef =
     useRef(0);
 
-  const backProcessingRef =
-    useRef(false);
+  const backProcessingRef = useRef(false);
+  const backContextRef = useRef({ navigate, showOnboarding });
+  backContextRef.current = { navigate, showOnboarding };
 
   /* =======================================================
      CHECK ASAN PARENT SESSION
@@ -226,164 +138,6 @@ function App() {
         accessToken &&
         parent
       );
-    };
-
-  /* =======================================================
-     CHECK HOME SCREEN
-  ======================================================= */
-
-  const isHomeScreen =
-    () => {
-      const pathname =
-        normalizePath(
-          window.location
-            .pathname
-        );
-
-      /*
-        Case 1:
-        Home has its own URL.
-      */
-
-      if (
-        HOME_ROUTES.has(
-          pathname
-        )
-      ) {
-        return true;
-      }
-
-      /*
-        Case 2:
-        MainScreen uses internal tabs and keeps
-        something like:
-
-        localStorage.activeTab = "home"
-      */
-
-      const activeTab =
-        String(
-          localStorage.getItem(
-            "activeTab"
-          ) || ""
-        )
-          .trim()
-          .toLowerCase();
-
-      if (
-        activeTab ===
-        "home"
-      ) {
-        return true;
-      }
-
-      /*
-        Root "/" is login in your Parent app,
-        so DON'T treat it as Home when there is
-        no authenticated Parent session.
-
-        If MainScreen happens to stay on "/" after
-        login and activeTab is unavailable, an
-        authenticated session identifies it as
-        application Home.
-      */
-
-      if (
-        pathname === "/" &&
-        hasParentSession()
-      ) {
-        return true;
-      }
-
-      return false;
-    };
-
-  /* =======================================================
-     CHECK AUTH PAGE
-  ======================================================= */
-
-  const isAuthScreen =
-    () => {
-      const pathname =
-        normalizePath(
-          window.location
-            .pathname
-        );
-
-      return (
-        AUTH_ROUTES.has(
-          pathname
-        ) &&
-        !hasParentSession()
-      );
-    };
-
-  /* =======================================================
-     SHOW EXIT TOAST
-  ======================================================= */
-
-  const showExitToast =
-    async () => {
-      try {
-        await Toast.show({
-          text:
-            "Press back again to exit",
-
-          duration:
-            "short",
-
-          position:
-            "bottom",
-        });
-      } catch (
-        error
-      ) {
-        console.warn(
-          "Unable to show exit toast:",
-          error
-        );
-      }
-    };
-
-  /* =======================================================
-     EXIT OR WAIT FOR SECOND BACK
-  ======================================================= */
-
-  const handleExitBack =
-    async () => {
-      const now =
-        Date.now();
-
-      const elapsed =
-        now -
-        lastBackPressRef.current;
-
-      if (
-        elapsed <
-        EXIT_BACK_DELAY
-      ) {
-        lastBackPressRef.current =
-          0;
-
-        try {
-          await CapacitorApp
-            .exitApp();
-        } catch (
-          error
-        ) {
-          console.error(
-            "Unable to exit app:",
-            error
-          );
-        }
-
-        return;
-      }
-
-      lastBackPressRef.current =
-        now;
-
-      await showExitToast();
     };
 
   /* =======================================================
@@ -730,314 +484,80 @@ function App() {
     };
   }, []);
 
-  /* =======================================================
-     ANDROID HARDWARE / GESTURE BACK BUTTON
-
-     BEHAVIOUR:
-
-     Child page
-          ↓
-     previous page
-          ↓
-     previous page
-          ↓
-     Home
-          ↓
-     "Press back again to exit"
-          ↓
-     second back
-          ↓
-     Exit
-  ======================================================= */
-
+  /* Native back has one active listener; never traverse arbitrary WebView history. */
   useEffect(() => {
-    if (
-      !Capacitor.isNativePlatform()
-    ) {
-      return;
-    }
+    if (!Capacitor.isNativePlatform()) return;
+    let disposed = false;
+    let listenerHandle;
+    let releaseTimer;
+    const resetExit = () => { lastBackPressRef.current = 0; };
 
-    let listenerHandle =
-      null;
+    const onBack = () => {
+      if (disposed || backProcessingRef.current) return;
+      backProcessingRef.current = true;
+      try {
+        let handled = false;
+        const event = new CustomEvent("asan:android-back", {
+          cancelable: true, detail: { handle: () => { handled = true; } },
+        });
+        window.dispatchEvent(event);
+        if (handled || event.defaultPrevented) { resetExit(); return; }
 
-    let cancelled =
-      false;
-
-    const registerBackButton =
-      async () => {
-        try {
-          listenerHandle =
-            await CapacitorApp
-              .addListener(
-                "backButton",
-
-                async () => {
-                  /*
-                    Avoid two back operations executing
-                    simultaneously when Android sends
-                    rapid events.
-                  */
-
-                  if (
-                    backProcessingRef.current
-                  ) {
-                    return;
-                  }
-
-                  backProcessingRef.current =
-                    true;
-
-                  try {
-                    /* =====================================
-                       1. ALLOW CURRENT SCREEN/MODAL
-                          TO CONSUME BACK FIRST
-                    ===================================== */
-
-                    let handledByScreen =
-                      false;
-
-                    const backEvent =
-                      new CustomEvent(
-                        "asan:android-back",
-                        {
-                          cancelable:
-                            true,
-
-                          detail: {
-                            handle: () => {
-                              handledByScreen =
-                                true;
-                            },
-                          },
-                        }
-                      );
-
-                    window.dispatchEvent(
-                      backEvent
-                    );
-
-                    if (
-                      handledByScreen ||
-                      backEvent
-                        .defaultPrevented
-                    ) {
-                      lastBackPressRef.current =
-                        0;
-
-                      return;
-                    }
-
-                    /* =====================================
-                       2. HOME SCREEN
-                    ===================================== */
-
-                    if (
-                      isHomeScreen()
-                    ) {
-                      await handleExitBack();
-
-                      return;
-                    }
-
-                    /* =====================================
-                       3. LOGIN / AUTH SCREEN
-
-                       At login there normally isn't a
-                       previous application page.
-
-                       So use double-back-to-exit.
-                    ===================================== */
-
-                    if (
-                      isAuthScreen()
-                    ) {
-                      await handleExitBack();
-
-                      return;
-                    }
-
-                    /*
-                      We moved away from Home, so a prior
-                      first-back press must no longer count.
-                    */
-
-                    lastBackPressRef.current =
-                      0;
-
-                    /* =====================================
-                       4. REACT ROUTER HISTORY INDEX
-                    ===================================== */
-
-                    const historyState =
-                      window.history
-                        .state;
-
-                    const historyIndex =
-                      Number(
-                        historyState
-                          ?.idx
-                      );
-
-                    if (
-                      Number.isFinite(
-                        historyIndex
-                      ) &&
-                      historyIndex >
-                        0
-                    ) {
-                      window.history.back();
-
-                      return;
-                    }
-
-                    /* =====================================
-                       5. GENERIC BROWSER HISTORY
-                    ===================================== */
-
-                    if (
-                      window.history
-                        .length >
-                      1
-                    ) {
-                      window.history.back();
-
-                      return;
-                    }
-
-                    /* =====================================
-                       6. NO HISTORY AVAILABLE
-
-                       If the authenticated app was opened
-                       directly on a child page, send it
-                       back to the Home/Main screen instead
-                       of exiting immediately.
-                    ===================================== */
-
-                    if (
-                      hasParentSession()
-                    ) {
-                      /*
-                        Your MainScreen appears to use tabs.
-
-                        Set home so that the app knows which
-                        tab should be selected.
-                      */
-
-                      localStorage.setItem(
-                        "activeTab",
-                        "home"
-                      );
-
-                      /*
-                        Components can listen for this event
-                        and switch to Home without requiring
-                        a full reload.
-                      */
-
-                      window.dispatchEvent(
-                        new CustomEvent(
-                          "asan:navigate-home"
-                        )
-                      );
-
-                      /*
-                        If your Parent Home uses /home,
-                        uncomment the following line:
-
-                        window.location.replace("/home");
-
-                        If it uses /dashboard:
-
-                        window.location.replace("/dashboard");
-
-                        We don't force one here because your
-                        MainScreen is tab-based.
-                      */
-
-                      return;
-                    }
-
-                    /* =====================================
-                       7. FINAL FALLBACK
-                    ===================================== */
-
-                    await handleExitBack();
-                  } catch (
-                    error
-                  ) {
-                    console.error(
-                      "Android back button error:",
-                      error
-                    );
-                  } finally {
-                    /*
-                      Small delay prevents Android from
-                      producing duplicate back events during
-                      navigation animation.
-                    */
-
-                    window.setTimeout(
-                      () => {
-                        backProcessingRef.current =
-                          false;
-                      },
-                      120
-                    );
-                  }
-                }
-              );
-        } catch (
-          error
-        ) {
-          console.error(
-            "Unable to register Android back button:",
-            error
-          );
+        const context = backContextRef.current;
+        const action = androidBackDestination({
+          pathname: window.location.pathname,
+          signedIn: hasParentSession(),
+          activeTab: localStorage.getItem("activeTab"),
+          onboarding: context.showOnboarding,
+        });
+        if (action.kind === "route") {
+          resetExit();
+          if (action.tab) {
+            localStorage.setItem("activeTab", action.tab);
+            localStorage.setItem("previousTab", "home");
+          }
+          // Replace the stale route rather than entering the sign-in or OS history.
+          context.navigate(action.to, { replace: true });
+          if (action.tab === "home") window.dispatchEvent(new CustomEvent("asan:reset-main-navigation"));
+          return;
         }
-      };
 
-    registerBackButton();
-
-    return () => {
-      cancelled =
-        true;
-
-      if (
-        listenerHandle
-          ?.remove
-      ) {
-        listenerHandle.remove();
+        const now = Date.now();
+        if (shouldExitOnBack(lastBackPressRef.current, now)) {
+          resetExit();
+          void CapacitorApp.exitApp().catch(() => {});
+        } else {
+          lastBackPressRef.current = now;
+          void Toast.show({text:"Press back again to exit",duration:"short",position:"bottom"}).catch(() => {});
+        }
+      } catch (error) {
+        resetExit();
+        console.warn("Unable to navigate back", error);
+      } finally {
+        releaseTimer = window.setTimeout(() => { backProcessingRef.current = false; }, 250);
       }
     };
-  }, []);
 
-  /* =======================================================
-     RESET DOUBLE-BACK WHEN NAVIGATION OCCURS
-  ======================================================= */
-
-  useEffect(() => {
-    const resetBackPress =
-      () => {
-        if (
-          !isHomeScreen()
-        ) {
-          lastBackPressRef.current =
-            0;
-        }
-      };
-
-    window.addEventListener(
-      "popstate",
-      resetBackPress
-    );
-
+    // StrictMode can unmount before the native async registration finishes.
+    // The late handle must be removed, not left to deliver duplicate events.
+    CapacitorApp.addListener("backButton", onBack).then(handle => {
+      if (disposed) void handle.remove();
+      else listenerHandle = handle;
+    }).catch(error => console.warn("Unable to register Android back button", error));
+    document.addEventListener("pointerdown", resetExit, true);
+    document.addEventListener("visibilitychange", resetExit);
     return () => {
-      window.removeEventListener(
-        "popstate",
-        resetBackPress
-      );
+      disposed = true;
+      if (listenerHandle) void listenerHandle.remove();
+      window.clearTimeout(releaseTimer);
+      backProcessingRef.current = false;
+      resetExit();
+      document.removeEventListener("pointerdown", resetExit, true);
+      document.removeEventListener("visibilitychange", resetExit);
     };
   }, []);
+
+  useEffect(() => { lastBackPressRef.current = 0; }, [location.key]);
 
   /* =======================================================
      ROUTES

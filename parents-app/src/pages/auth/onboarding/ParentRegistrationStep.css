@@ -1,0 +1,149 @@
+.parent-signup {
+  min-height: 100dvh;
+  padding: calc(20px + var(--asan-inset-top, 0px)) clamp(16px, 6vw, 26px) calc(18px + var(--asan-inset-bottom, 0px));
+  background: linear-gradient(180deg, #fff0cb 0, #fff8e9 150px, #fff 370px);
+  color: #151515;
+  font-family: "ASAN Onboarding Manrope", "Segoe UI", sans-serif;
+}
+.parent-signup__body { width: min(100%, 365px); margin-inline: auto; }
+.parent-signup__header { position: relative; text-align: center; }
+.parent-signup__logo { width: min(66%, 236px); height: auto; margin: 0 auto; }
+.parent-signup__back {
+  position: absolute; top: 0; inset-inline-start: 0;
+  display: grid; place-items: center; min-width: 44px; min-height: 44px;
+  border-radius: 12px;
+}
+.parent-signup__header h1 {
+  margin: 17px 0 0;
+  font-size: clamp(25px, 7.6vw, 34px);
+  font-weight: 800; line-height: 1.09; letter-spacing: -.045em;
+}
+.parent-signup__header p { margin: 6px 0 0; color: #5c5141; font-size: 14px; line-height: 1.4; }
+.parent-signup__form { display: grid; gap: 12px; margin-top: 19px; }
+.parent-signup__label, .parent-signup__location-label {
+  display: block; margin-bottom: 5px; font-size: 13px; line-height: 1.4; font-weight: 800;
+}
+.parent-signup__field, .parent-signup__location {
+  display: flex; align-items: center; min-height: 48px;
+  width: 100%; min-width: 0; border: 1px solid #cdcdcd; border-radius: 15px;
+  background: #fff; color: #151515;
+}
+.parent-signup__field {
+  min-height: 47px;
+  border-color: #ded9cf;
+  border-radius: 10px;
+  background: #f7f5f0;
+}
+.parent-signup__field:focus-within {
+  border-color: #151515;
+  outline: 1px solid #151515;
+  outline-offset: 0;
+  background: #fff;
+}
+.parent-signup__prefix {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  margin-inline-start: 12px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: #ede8de;
+  color: #383127;
+  font-size: 13px;
+  font-weight: 800;
+}
+.parent-signup__prefix svg { flex: none; border-radius: 2px; }
+.parent-signup__field input {
+  flex: 1; min-width: 0; min-height: 46px; width: 100%; padding: 0 12px;
+  border: 0; outline: none; background: transparent; font: inherit; font-size: 16px; color: inherit;
+}
+.parent-signup__field input:focus-visible { outline: none; }
+.parent-signup__field input::placeholder { color: #626262; opacity: 1; }
+.parent-signup__location-label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.parent-signup__selected { display: inline-flex; gap: 4px; align-items: center; color: #186044; font-size: 12px; }
+.parent-signup__location { gap: 10px; min-height: 54px; padding: 6px 11px; text-align: start; font-size: 14px; font-weight: 700; }
+.parent-signup__location span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.parent-signup__map-icon {
+  display: grid; place-items: center; flex: 0 0 32px;
+  width: 32px; height: 32px; border-radius: 9px; background: #fff4bd;
+}
+.parent-signup__chevron { flex: none; }
+.parent-signup__field--error, .parent-signup__location[aria-describedby] { border-color: #b42318; }
+.parent-signup__field-error { margin: 5px 0 0; color: #8f1c14; font-size: 13px; font-weight: 700; }
+.parent-signup__alert {
+  display: flex; gap: 7px; align-items: flex-start; margin: 0; padding: 8px 10px;
+  background: #fff1f0; border: 1px solid #f2b8b5; border-radius: 10px; color: #8f1c14;
+  font-size: 13px; font-weight: 700;
+}
+.parent-signup__alert svg { flex: none; }
+.parent-signup__submit {
+  width: 100%; min-height: 50px; border-radius: 16px; background: #ffd400;
+  color: #171400; font-size: 18px; font-weight: 800;
+}
+.parent-signup__actions p, .parent-signup__signin {
+  margin: 7px 0 0; color: #494949; text-align: center; font-size: 13px; line-height: 1.45;
+}
+.parent-signup__signin { margin-top: 5px; }
+.parent-signup__signin button { min-height: 44px; padding-inline: 4px; color: #151515; font-weight: 800; text-decoration: underline; }
+.parent-signup button:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+.parent-signup button:disabled { opacity: .65; }
+@media (max-height: 650px) and (orientation: portrait) {
+  .parent-signup { padding-top: calc(13px + var(--asan-inset-top, 0px)); }
+  .parent-signup__header h1 { margin-top: 10px; }
+  .parent-signup__form { margin-top: 13px; gap: 9px; }
+}
+
+.parent-home-picker { position: fixed; inset: 0; z-index: 10000; background: #fff; color: #151515; font-family: "ASAN Onboarding Manrope", "Segoe UI", sans-serif; }
+.parent-home-picker__panel { display: flex; flex-direction: column; height: 100%; width: min(100%, 475px); margin-inline: auto; background: #fff; }
+.parent-home-picker__header { position: relative; z-index: 30; flex: none; padding: calc(14px + var(--asan-inset-top, 0px)) clamp(16px, 6vw, 26px) 12px; background: linear-gradient(180deg, #fff0cb 0%, #fff8e9 56%, #fff 100%); }
+.parent-home-picker__heading { margin: 0; font-size: clamp(23px, 6.6vw, 29px); font-weight: 800; line-height: 1.13; letter-spacing: -.035em; }
+.parent-home-picker__close, .parent-home-picker__clear { display: grid; place-items: center; flex: 0 0 44px; min-height: 44px; border-radius: 10px; }
+.parent-home-picker__close { border: 1px solid #ded9cf; background: #fff; }
+.parent-home-picker__search { display: flex; align-items: center; gap: 8px; min-height: 48px; padding-inline: 12px 4px; border: 1px solid #ded9cf; border-radius: 10px; background: #f7f5f0; }
+.parent-home-picker__search:focus-within { border-color: #151515; outline: 1px solid #151515; background: #fff; }
+.parent-home-picker__input { flex: 1; min-width: 0; min-height: 46px; border: 0; background: transparent; font: inherit; font-size: 16px; color: inherit; }
+.parent-home-picker__search input:focus, .parent-home-picker__search input:focus-visible { outline: none; }
+.parent-home-picker__input::placeholder { color: #626262; opacity: 1; }
+.parent-home-picker__hint { margin: 6px 0 0; color: #5c5141; font-size: 13px; line-height: 1.4; }
+.parent-home-picker__footer { position: relative; z-index: 30; flex: none; padding: 10px clamp(16px, 6vw, 26px) calc(12px + var(--asan-inset-bottom, 0px)); border-top: 1px solid #eae4d8; background: #fff; }
+.parent-home-picker__address { padding: 9px 10px; border: 1px solid #ded9cf; border-radius: 10px; background: #f7f5f0; overflow-wrap: anywhere; }
+.parent-home-picker__confirm { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; margin-top: 9px; padding: 8px 12px; border-radius: 16px; background: #ffd400; color: #171400; font-size: 17px; font-weight: 800; }
+.parent-home-picker__confirm:disabled { opacity: .55; cursor: not-allowed; }
+.parent-home-picker button:focus-visible { outline: 2px solid #151515; outline-offset: 1px; }
+@media (max-height: 520px) and (orientation: landscape) {
+  .parent-home-picker__panel { overflow-y: auto; }
+  .parent-home-picker__map { min-height: 160px; }
+}
+
+.parent-home-picker__address-label {
+  margin: 0;
+  color: #54401c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.parent-home-picker__address-text {
+  margin: 3px 0 0;
+  color: #151515;
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 650;
+}
+.parent-home-picker__error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid #e8aaa6;
+  border-radius: 10px;
+  background: #fff0ef;
+  color: #861a13;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.parent-home-picker__error svg { flex: none; margin-top: 1px; }
+.parent-home-picker__error p { margin: 0; }
+.parent-home-picker__footer .parent-home-picker__error { margin-bottom: 8px; }

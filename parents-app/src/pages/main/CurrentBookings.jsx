@@ -2,28 +2,35 @@ import { isCurrentBooking } from '../../utils/bookingVisibility';
 import { getHomePaymentAction, selectHomeRenewals } from '../../utils/homeRenewal';
 import { bookingStatus as getStatus } from "../../utils/bookingStatus";
 import ServiceRenewalPanel from '../../components/ServiceRenewalPanel';
-import { Link } from "react-router-dom";
-import { useCallback, useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { canReplaceDriverRequest, withdrawForDriverReplacement } from "../../utils/driverReplacement";
+import { cancelSchoolBooking } from "../../utils/requestCancellation";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { API } from "../../api/api";
 import { AlertCircle, CheckCircle2, Clock3, RefreshCw, Route, X } from "lucide-react";
 
 const canCancelStatuses = new Set(["awaiting_driver", "driver_searching", "awaiting_payment"]);
 
 function CurrentBookings({ onBookingsChange } = {}) {
+  const navigate = useNavigate();
   const [bookings, setBookings] = useState([]);
   const [renewals, setRenewals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [cancelId, setCancelId] = useState("");
+  const [replacementMode, setReplacementMode] = useState(false);
   const [busyId, setBusyId] = useState("");
   const [notice, setNotice] = useState("");
+  const [cancelError, setCancelError] = useState("");
+  const cancellationInFlight = useRef(false);
+  const cancelledIds = useRef(new Set());
 
   const loadBookings = useCallback(async (quiet = false) => {
     if (quiet) setRefreshing(true);
     try {
       const response = await API.get("/bookings/mine");
-      const all = Array.isArray(response.data?.data) ? response.data.data.filter(Boolean) : [];
+      const all = Array.isArray(response.data?.data) ? response.data.data.filter(booking => booking && !cancelledIds.current.has(booking._id)) : [];
       const current = all.filter(booking => isCurrentBooking(booking));
       setBookings(current);
       setRenewals(selectHomeRenewals(all));
@@ -43,18 +50,26 @@ function CurrentBookings({ onBookingsChange } = {}) {
     return () => { window.clearTimeout(initialLoad); window.clearInterval(timer); };
   }, [loadBookings]);
 
-  const cancelBooking = async (bookingId) => {
+  const cancelBooking = async (bookingId, replace = false) => {
+    if (cancellationInFlight.current) return;
+    cancellationInFlight.current = true;
     setBusyId(bookingId);
-    setError("");
+    setCancelError("");
     try {
-      await API.put(`/bookings/mine/${bookingId}/cancel`);
+      if (replace) await withdrawForDriverReplacement(API, bookingId);
+      else await cancelSchoolBooking(API, bookingId);
+      cancelledIds.current.add(bookingId);
+      setBookings(current => current.filter(booking => booking._id !== bookingId));
       setCancelId("");
+      setReplacementMode(false);
+      if (replace) { navigate(`/book-ride?from=${encodeURIComponent(bookingId)}&replaceDriver=1`); return; }
       setNotice("Booking request cancelled.");
       await loadBookings(true);
     } catch (requestError) {
-      setError(requestError?.response?.data?.message || "Unable to cancel this booking request.");
+      setCancelError(requestError?.response?.data?.message || requestError.message || "Unable to cancel this booking request.");
       await loadBookings(true);
     } finally {
+      cancellationInFlight.current = false;
       setBusyId("");
     }
   };
@@ -71,6 +86,7 @@ function CurrentBookings({ onBookingsChange } = {}) {
         </button>
       </div>
 
+      {cancelError && <p role="alert" className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{cancelError}</p>}
       {notice && <p className="mt-3 rounded-[13px] bg-[#EEF8F1] px-3 py-2 text-[10px] font-bold text-[#2F7149]">{notice}</p>}
       {error && <p className="mt-3 flex items-start gap-2 rounded-[13px] bg-red-50 px-3 py-2 text-[10px] font-semibold text-red-700"><AlertCircle size={14} className="mt-0.5 shrink-0" />{error}</p>}
 
@@ -124,16 +140,17 @@ function CurrentBookings({ onBookingsChange } = {}) {
                   <ServiceRenewalPanel booking={booking} onChange={() => loadBookings(true)} />
                   {cancellable && (cancelId === booking._id ? (
                     <div className="mt-3 rounded-[13px] border border-[#F0D9D5] bg-[#FFF7F5] p-3">
-                      <p className="text-[10px] font-bold text-[#7C342D]">Cancel this ride request?</p>
-                      <p className="mt-1 text-[9px] leading-4 text-[#8C625B]">{booking.status === "awaiting_payment" ? "The booking and payment access will be cancelled. Any payment completed at the same time will be refunded." : "The driver offer will be withdrawn. You can submit a new request later."}</p>
+                      <p className="text-[10px] font-bold text-[#7C342D]">{replacementMode ? "Request another driver?" : "Cancel this ride request?"}</p>
+                      <p className="mt-1 text-[9px] leading-4 text-[#8C625B]">{replacementMode ? "The previous request will be withdrawn first. Your child, route and start date are kept for a new price and driver selection." : booking.status === "awaiting_payment" ? "The unpaid booking will be cancelled. If payment has already started, its status must be checked first." : "The driver offer will be withdrawn. Your saved child profile will stay available."}</p>
                       <div className="mt-2 flex gap-2">
-                        <button type="button" onClick={() => setCancelId("")} disabled={busyId === booking._id} className="h-9 flex-1 rounded-[11px] border border-[#E7D9D6] bg-white text-[9px] font-bold text-[#6D6255]">Keep request</button>
-                        <button type="button" onClick={() => cancelBooking(booking._id)} disabled={busyId === booking._id} className="h-9 flex-1 rounded-[11px] bg-[#B83E32] text-[9px] font-extrabold text-white disabled:opacity-50">{busyId === booking._id ? "Cancelling…" : "Confirm cancellation"}</button>
+                        <button type="button" onClick={() => {setCancelId(""); setReplacementMode(false);}} disabled={!!busyId} className="h-9 flex-1 rounded-[11px] border border-[#E7D9D6] bg-white text-[9px] font-bold text-[#6D6255]">Keep request</button>
+                        <button type="button" onClick={() => cancelBooking(booking._id, replacementMode)} disabled={!!busyId} className="h-9 flex-1 rounded-[11px] bg-[#B83E32] text-[9px] font-extrabold text-white disabled:opacity-50">{busyId === booking._id ? "Cancelling…" : "Confirm cancellation"}</button>
                       </div>
                     </div>
                   ) : (
-                    <button type="button" onClick={() => { setNotice(""); setCancelId(booking._id); }} className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-[11px] border border-[#E7D9D6] bg-white px-3 text-[9px] font-bold text-[#8D4B43]"><X size={13} /> {booking.status === "awaiting_payment" ? "Cancel booking" : "Cancel request"}</button>
+                    <button type="button" disabled={!!busyId} onClick={() => { setNotice(""); setCancelError(""); setReplacementMode(false); setCancelId(booking._id); }} className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-[11px] border border-[#E7D9D6] bg-white px-3 text-[9px] font-bold text-[#8D4B43]"><X size={13} /> {booking.status === "awaiting_payment" ? "Cancel booking" : "Cancel request"}</button>
                   ))}
+                  {canReplaceDriverRequest(booking) && cancelId !== booking._id && <button type="button" disabled={!!busyId} onClick={() => {setNotice(""); setCancelError(""); setReplacementMode(true); setCancelId(booking._id);}} className="mt-3 ml-2 inline-flex min-h-9 items-center rounded-[11px] border border-[#E9DFCE] bg-[#FFF8E8] px-3 text-[10px] font-bold text-[#785B12]">Request another driver</button>}
                 </div>
               </article>
             );
