@@ -5,6 +5,7 @@ import android.os.SystemClock;
 import android.webkit.WebView;
 import com.getcapacitor.WebViewListener;
 import androidx.core.view.WindowCompat;
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.splashscreen.SplashScreen;
 import com.getcapacitor.BridgeActivity;
 import com.parents.app.SessionVaultPlugin;
@@ -23,6 +24,13 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(InvoiceFilesPlugin.class);
         registerPlugin(RiderContactsPlugin.class);
         super.onCreate(savedInstanceState);
+        // Always consume Android hardware and gesture Back, even before React is ready.
+        // Never delegate to WebView history or to the OS default task-exit action.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                if (getBridge() != null) getBridge().triggerWindowJSEvent("asan:native-back");
+            }
+        });
         // Disable native WebView page zoom, not OS text size or JavaScript map zoom.
         WebView webView = getBridge().getWebView();
         webView.getSettings().setSupportZoom(false);

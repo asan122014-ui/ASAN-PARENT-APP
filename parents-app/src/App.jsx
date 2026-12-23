@@ -21,10 +21,6 @@ import {
   App as CapacitorApp,
 } from "@capacitor/app";
 
-import {
-  Toast,
-} from "@capacitor/toast";
-
 import AppRoutes from "./routes/AppRoutes";
 
 import {
@@ -115,6 +111,9 @@ function App() {
     useRef(0);
 
   const backProcessingRef = useRef(false);
+  const [exitPrompt, setExitPrompt] = useState(false);
+  const exitPromptVisibleRef = useRef(false);
+  useEffect(() => { exitPromptVisibleRef.current = exitPrompt; }, [exitPrompt]);
   const backContextRef = useRef({ navigate, showOnboarding });
   backContextRef.current = { navigate, showOnboarding };
 
@@ -490,7 +489,13 @@ function App() {
     let disposed = false;
     let listenerHandle;
     let releaseTimer;
-    const resetExit = () => { lastBackPressRef.current = 0; };
+    let promptTimer;
+    const resetExit = () => {
+      lastBackPressRef.current = 0;
+      exitPromptVisibleRef.current = false;
+      window.clearTimeout(promptTimer);
+      if (!disposed) setExitPrompt(false);
+    };
 
     const onBack = () => {
       if (disposed || backProcessingRef.current) return;
@@ -522,13 +527,16 @@ function App() {
           return;
         }
 
-        const now = Date.now();
-        if (shouldExitOnBack(lastBackPressRef.current, now)) {
+        const now = performance.now();
+        if (exitPromptVisibleRef.current && shouldExitOnBack(lastBackPressRef.current, now)) {
           resetExit();
-          void CapacitorApp.exitApp().catch(() => {});
+          // Return to the launcher without destroying our task or entering stale history.
+          void CapacitorApp.minimizeApp().catch(() => {});
         } else {
+          resetExit();
           lastBackPressRef.current = now;
-          void Toast.show({text:"Press back again to exit",duration:"short",position:"bottom"}).catch(() => {});
+          setExitPrompt(true);
+          promptTimer = window.setTimeout(resetExit, 2000);
         }
       } catch (error) {
         resetExit();
@@ -538,6 +546,9 @@ function App() {
       }
     };
 
+    // New Android builds deliver a single window event from MainActivity.
+    // Retain the Capacitor listener for legacy installed builds.
+    window.addEventListener("asan:native-back", onBack);
     // StrictMode can unmount before the native async registration finishes.
     // The late handle must be removed, not left to deliver duplicate events.
     CapacitorApp.addListener("backButton", onBack).then(handle => {
@@ -549,6 +560,7 @@ function App() {
     return () => {
       disposed = true;
       if (listenerHandle) void listenerHandle.remove();
+      window.removeEventListener("asan:native-back", onBack);
       window.clearTimeout(releaseTimer);
       backProcessingRef.current = false;
       resetExit();
@@ -557,7 +569,15 @@ function App() {
     };
   }, []);
 
-  useEffect(() => { lastBackPressRef.current = 0; }, [location.key]);
+  useEffect(() => {
+    lastBackPressRef.current = 0;
+    exitPromptVisibleRef.current = false;
+    setExitPrompt(false);
+  }, [location.key]);
+
+  const exitNotice = exitPrompt && (
+    <div role="status" aria-live="polite" className="asan-exit-notice">Press back again to exit</div>
+  );
 
   /* =======================================================
      ROUTES
@@ -565,14 +585,14 @@ function App() {
 
   if (showOnboarding) {
     return (
-      <Onboarding
+      <><Onboarding
         onComplete={completeOnboarding}
-      />
+      />{exitNotice}</>
     );
   }
 
   return (
-    <><ConnectionNotice /><NotificationAccess role="parent" readNotification={(id) => API.put(`/notifications/${id}/read`)} /><AppRoutes /></>
+    <><ConnectionNotice /><NotificationAccess role="parent" readNotification={(id) => API.put(`/notifications/${id}/read`)} /><AppRoutes />{exitNotice}</>
   );
 }
 

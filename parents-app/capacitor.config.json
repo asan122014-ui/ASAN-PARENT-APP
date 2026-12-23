@@ -6,6 +6,9 @@
     "zoomEnabled": false
   },
   "plugins": {
+    "App": {
+      "disableBackButtonHandler": true
+    },
     "SystemBars": {
       "style": "LIGHT",
       "insetsHandling": "disable"

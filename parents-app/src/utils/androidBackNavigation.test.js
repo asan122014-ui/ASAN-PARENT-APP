@@ -42,3 +42,24 @@ test("child dialog Back dismisses without invoking destructive or payment confir
  assert.match(handler,/if \(mapType\) setMapType\(null\)/);
  assert.doesNotMatch(handler,/confirmDialog\(|API\.|continuePendingLocationPayment\(/);
 });
+
+test("native Android callback never falls back to WebView or OS Back",()=>{
+ const activity=readFileSync(new URL("../../android/app/src/main/java/com/asan/parent/MainActivity.java",import.meta.url),"utf8");
+ const config=JSON.parse(readFileSync(new URL("../../capacitor.config.json",import.meta.url),"utf8"));
+ assert.equal(config.plugins.App.disableBackButtonHandler,true);
+ assert.match(activity,/new OnBackPressedCallback\(true\)/);
+ assert.match(activity,/triggerWindowJSEvent\("asan:native-back"\)/);
+ assert.doesNotMatch(activity,/super\.onBackPressed\(|\.goBack\(|\.finish\(/);
+});
+test("Home exit requires visible in-app confirmation and resets on navigation",()=>{
+ const source=readFileSync(new URL("../App.jsx",import.meta.url),"utf8");
+ assert.match(source,/addEventListener\("asan:native-back", onBack\)/);
+ assert.match(source,/removeEventListener\("asan:native-back", onBack\)/);
+ assert.match(source,/exitPromptVisibleRef\.current && shouldExitOnBack/);
+ assert.match(source,/CapacitorApp\.minimizeApp\(/);
+ assert.doesNotMatch(source,/CapacitorApp\.exitApp\(/);
+ assert.match(source,/Press back again to exit/);
+ assert.match(source,/performance\.now\(\)/);
+ assert.match(source,/setTimeout\(resetExit, 2000\)/);
+ assert.match(source,/visibilitychange", resetExit/);
+});
