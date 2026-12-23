@@ -5,6 +5,7 @@ import { API, clearAccessToken } from "../../api/api";
 import ParentLegalModal from "../../components/ParentLegalModal";
 import "./ParentPrivacy.css";
 import { collectAccountExport } from "../../utils/accountExport.js";
+import { saveAccountExportFile } from "../../utils/saveInvoiceFile.js";
 const AWS_ACCOUNT_ACTIONS = import.meta.env.VITE_AWS_ACCOUNT_ACTIONS === "true";
 
 const PRIVACY_SETTINGS = [
@@ -64,6 +65,7 @@ function Privacy({
   ] = useState(openDeleteOnEntry);
   const [fromProfile] = useState(openDeleteOnEntry);
   const [actionError, setActionError] = useState("");
+  const [downloadStatus, setDownloadStatus] = useState("");
   const [legalDocument, setLegalDocument] = useState(null);
   const [deleteChallenge, setDeleteChallenge] = useState(null);
   const [deleteCode, setDeleteCode] = useState("");
@@ -242,68 +244,23 @@ function Privacy({
         }
 
         setActionError("");
+        setDownloadStatus("");
         const data = await collectAccountExport({
           parentId: String(parent._id),
           fetchPage: async (params) => (await API.get(`/parent/download-data/${parent._id}`, {params})).data,
         });
 
-        /* =================================================
-           CREATE JSON FILE
-        ================================================= */
-
-        const blob =
-          new Blob(
-            [
-              JSON.stringify(
-                data,
-                null,
-                2
-              ),
-            ],
-            {
-              type:
-                "application/json",
-            }
-          );
-
-        const url =
-          window.URL.createObjectURL(
-            blob
-          );
-
-        const anchor =
-          document.createElement(
-            "a"
-          );
-
-        const safeName =
-          String(
-            parent.name ||
-              "Parent"
-          )
-            .trim()
-            .replace(
-              /[^a-z0-9_-]+/gi,
-              "_"
-            );
-
-        anchor.href =
-          url;
-
-        anchor.download =
-          `ASAN_Data_${safeName}.json`;
-
-        document.body.appendChild(
-          anchor
-        );
-
-        anchor.click();
-
-        anchor.remove();
-
-        window.URL.revokeObjectURL(
-          url
-        );
+        // Never save a completed export if the active account changed while loading pages.
+        if (String(getParent()?._id || "") !== String(parent._id) || !localStorage.getItem("accessToken")) {
+          throw new Error("Your account changed. No data was saved.");
+        }
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const fileName = `ASAN_Data_${new Date().toISOString().slice(0, 10)}.json`;
+        const result = await saveAccountExportFile({ blob, fileName });
+        if (result?.cancelled) setDownloadStatus("Download cancelled. No file was saved.");
+        else if (result?.browserDownload) setDownloadStatus("Your download was started. Check your browser downloads.");
+        else if (result?.saved) setDownloadStatus("Your data file was saved to the folder you selected.");
+        else throw new Error("Could not save your account data. Please try again.");
       } catch (
         err
       ) {
@@ -489,6 +446,7 @@ function Privacy({
         </section>
 
         {actionError && !showDeleteModal && <p role="alert" className="parent-privacy__action-error">{actionError}</p>}
+        {downloadStatus && !showDeleteModal && <p role="status" className="parent-privacy__download-status">{downloadStatus}</p>}
         <section className="parent-privacy__section" aria-labelledby="privacy-data-heading">
           <h2 id="privacy-data-heading">Data &amp; account</h2>
           <div className="parent-privacy__card">

@@ -2723,7 +2723,7 @@ function Children() {
       <section className="parent-trips__content" aria-labelledby="trips-children-title">
         <div className="parent-trips__title-row">
           <div><h2 id="trips-children-title">Your children</h2><p>School details and pickup schedules</p></div>
-          <Link to="/book-ride" className="parent-trips__icon parent-trips__book-button" aria-label="Book a ride" title="Book a ride"><Users size={19} aria-hidden="true" /></Link>
+          <Link to="/book-ride" className="parent-trips__icon parent-trips__book-button" aria-label="Book a ride" title="Book a ride"><Users size={19} aria-hidden="true" /><Plus size={13} strokeWidth={2.6} className="parent-trips__book-plus" aria-hidden="true" /></Link>
         </div>
         {fetching ? (
           <div className="parent-trips__state" role="status">

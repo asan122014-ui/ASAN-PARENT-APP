@@ -19,14 +19,25 @@ public class InvoiceFilesPlugin extends Plugin {
 
     @PluginMethod
     public void save(PluginCall call) {
+        startSave(call, false);
+    }
+
+    @PluginMethod
+    public void saveAccountExport(PluginCall call) {
+        startSave(call, true);
+    }
+
+    private void startSave(PluginCall call, boolean accountExport) {
         String data = call.getString("data");
         String name = call.getString("fileName", "ASAN-invoice.pdf");
         String mime = call.getString("mimeType", "application/pdf");
-        if (data == null || data.length() == 0 || data.length() > 8 * 1024 * 1024 ||
-            !("application/pdf".equals(mime) || "text/html".equals(mime))) {
-            call.reject("Invalid invoice file."); return;
+        boolean validType = accountExport
+                ? "application/json".equals(mime) && name.matches("ASAN_Data_[0-9]{4}-[0-9]{2}-[0-9]{2}\\.json")
+                : "application/pdf".equals(mime) || "text/html".equals(mime);
+        if (data == null || data.length() == 0 || data.length() > 8 * 1024 * 1024 || !validType) {
+            call.reject("Invalid or too large file."); return;
         }
-        if (saving) { call.reject("An invoice save is already open."); return; }
+        if (saving) { call.reject("A file save is already open."); return; }
         saving = true;
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
@@ -46,13 +57,15 @@ public class InvoiceFilesPlugin extends Plugin {
         }
         Uri destination = result.getData().getData();
         getBridge().execute(() -> {
-            try (OutputStream stream = getContext().getContentResolver().openOutputStream(destination, "w")) {
-                if (stream == null) throw new java.io.IOException("No output stream");
-                stream.write(Base64.decode(call.getString("data"), Base64.DEFAULT));
-                stream.flush();
+            try {
+                try (OutputStream stream = getContext().getContentResolver().openOutputStream(destination, "w")) {
+                    if (stream == null) throw new java.io.IOException("No output stream");
+                    stream.write(Base64.decode(call.getString("data"), Base64.DEFAULT));
+                    stream.flush();
+                }
                 JSObject response = new JSObject(); response.put("saved", true);
                 call.resolve(response);
-            } catch (Exception error) { call.reject("Unable to save the invoice. Please choose another folder and retry."); }
+            } catch (Exception error) { call.reject("Unable to save the file. Please choose another folder and retry."); }
             finally { saving = false; }
         });
     }

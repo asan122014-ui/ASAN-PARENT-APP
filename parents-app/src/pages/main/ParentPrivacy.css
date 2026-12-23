@@ -94,6 +94,7 @@
 
 /* Verified account closure and export feedback. */
 .parent-privacy__action-error { color: #84251e; padding: 12px; border: 1px solid #e9c9c3; border-radius: 10px; background: #fff6f3; overflow-wrap: anywhere; }
+.parent-privacy__download-status { color:#35552d; padding:12px; border:1px solid #cde2c8; border-radius:10px; background:#f1f6ef; overflow-wrap:anywhere; }
 .parent-privacy-dialog__verification { display: grid; gap: 8px; }
 .parent-privacy-dialog__verification label { font-weight: 700; color: var(--privacy-ink); }
 .parent-privacy-dialog__verification input { width: 100%; min-height: 48px; box-sizing: border-box; border: 1px solid var(--privacy-border); border-radius: 10px; padding: 10px 12px; color: var(--privacy-ink); background: #fff; font-size: 1.2rem; letter-spacing: .22em; }

@@ -112,10 +112,12 @@
 
 .parent-trips__title-row { margin-bottom: 10px; }
 .parent-trips__book-button {
-  width:44px; height:44px; flex-basis:44px; border:1px solid #e7d9bc;
+  position:relative; width:44px; height:44px; flex-basis:44px; border:1px solid #e7d9bc;
   cursor:pointer; text-decoration:none;
 }
+.parent-trips__book-plus { position:absolute; top:4px; right:4px; background:#fff0be; border-radius:3px; }
 .parent-trips__book-button:hover { background:#ffedac; }
+.parent-trips__book-button:hover .parent-trips__book-plus { background:#ffedac; }
 .parent-trips__family .parent-trips__child-card { border-top: 3px solid var(--trips-yellow); overflow: hidden; }
 .parent-trips__family .parent-trips__child-address { background: var(--trips-inset); border-color: var(--trips-border); }
 .parent-trips__family .parent-trips__child-action { min-height: 44px; }
