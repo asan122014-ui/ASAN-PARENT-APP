@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, BriefcaseBusiness, CalendarDays, Car, Check, Che
 import { Link } from "react-router-dom";
 import { API } from "../../api/api";
 import { normalizeRiderPhone, riderFromContact } from "../../utils/commuteRiderContact";
+import { supportsCommuteContactPicker, pickCommuteContact } from "../../utils/commuteContactPicker.js";
 import MapPicker from "../../components/MapPicker";
 import { calculateCommuteQuote, CommuteQuoteInputError } from "../../utils/commuteFarePreview";
 import { commuteDistance, formatRouteKm, mapLocation, parentHomePoint } from "../../utils/commuteDistance";
@@ -43,7 +44,7 @@ export default function CommuteBooking({ mode }) {
   const [contactNumbers, setContactNumbers] = useState([]);
   const [contactNotice, setContactNotice] = useState("");
   const [pickingContact, setPickingContact] = useState(false);
-  const supportsContactPicker = typeof navigator !== "undefined" && typeof navigator.contacts?.select === "function";
+  const supportsContactPicker = supportsCommuteContactPicker();
   const [mapTarget, setMapTarget] = useState(null);
   const [routeEstimate, setRouteEstimate] = useState(null);
   const [routeLoading, setRouteLoading] = useState(false);
@@ -158,7 +159,7 @@ export default function CommuteBooking({ mode }) {
     setPickingContact(true);
     setContactNotice("");
     try {
-      const [contact] = await navigator.contacts.select(["name", "tel"], { multiple: false });
+      const contact = await pickCommuteContact();
       if (!contact) return;
       const { name, phones } = riderFromContact(contact);
       setOtherName(name);
@@ -169,7 +170,7 @@ export default function CommuteBooking({ mode }) {
         setContactNotice("This contact is missing a usable name or number. Fill in the missing details below.");
       }
     } catch (failure) {
-      if (failure?.name !== "AbortError") setContactNotice("Couldn’t open contacts. Enter the name and phone number below.");
+      if (failure?.name !== "AbortError") setContactNotice("Couldn’t open contacts. Update the app or enter the name and phone number below.");
     } finally {
       setPickingContact(false);
     }
@@ -344,7 +345,7 @@ export default function CommuteBooking({ mode }) {
             </fieldset>}
             {otherRider && <fieldset className="commute-booking__group commute-booking__rider-contact" disabled={pickingContact}>
               <legend>Rider details</legend>
-              {supportsContactPicker && <button type="button" className="commute-booking__contact-pick" onClick={pickRiderContact}>
+              {supportsContactPicker && <button type="button" className="commute-booking__contact-pick" onClick={pickRiderContact} disabled={pickingContact}>
                 <UserRound size={17} aria-hidden="true" /> {pickingContact ? "Opening contacts…" : "Choose from contacts"}
               </button>}
               {contactNotice && <p className="commute-booking__notice" role="status">{contactNotice}</p>}
@@ -412,8 +413,8 @@ export default function CommuteBooking({ mode }) {
               </> : null}
             </div>}
             <div className="commute-booking__times">
-              <RideTimeField label="Pickup time" value={pickupTime} onChange={setPickupTime} nativeClock={office} />
-              {direction === "return" && <RideTimeField label="Return time" value={returnTime} onChange={setReturnTime} nativeClock={office} />}
+              <RideTimeField label="Pickup time" value={pickupTime} onChange={setPickupTime} />
+              {direction === "return" && <RideTimeField label="Return time" value={returnTime} onChange={setReturnTime} />}
             </div>
             <div className="commute-booking__times">
               <label className="commute-booking__field"><CalendarDays size={19} aria-hidden="true" />
@@ -465,49 +466,15 @@ function MapField({ label, icon: Icon, pin, onSelect }) {
 }
 
 
-const HOURS = Array.from({ length: 12 }, (_, index) => String(index + 1));
-const MINUTES = Array.from({ length: 60 }, (_, index) => String(index).padStart(2, "0"));
-
-function RideTimeField({ label, value, onChange, nativeClock }) {
-  if (nativeClock) {
-    return <label className="commute-booking__field commute-booking__time commute-booking__time--clock">
-      <Clock3 size={19} aria-hidden="true" />
-      <span>
-        <span>{label}</span>
-        <input type="time" lang="en-US" step={60} required aria-label={label} value={time24(value)} onChange={(event) => onChange(timePartsFrom24(event.target.value, value.period))} className="commute-booking__clock" />
-      </span>
-    </label>;
-  }
-  function update(key, next) {
-    onChange((previous) => ({ ...previous, [key]: next }));
-  }
-
-  return (
-    <div className="commute-booking__field commute-booking__time" role="group" aria-label={label}>
-      <Clock3 size={19} aria-hidden="true" />
-      <span>
-        <span>{label}</span>
-        <span className="commute-booking__time-parts">
-          <select aria-label={label + " hour"} required value={value.hour} onChange={(event) => update("hour", event.target.value)}>
-            <option value="">HH</option>
-            {HOURS.map((hour) => <option key={hour} value={hour}>{hour}</option>)}
-          </select>
-          <span aria-hidden="true">:</span>
-          <select aria-label={label + " minute"} required value={value.minute} onChange={(event) => update("minute", event.target.value)}>
-            <option value="">MM</option>
-            {MINUTES.map((minute) => <option key={minute} value={minute}>{minute}</option>)}
-          </select>
-          <select aria-label={label + " AM or PM"} value={value.period} onChange={(event) => update("period", event.target.value)}>
-            <option value="AM">AM</option>
-            <option value="PM">PM</option>
-          </select>
-        </span>
-      </span>
-    </div>
-  );
+function RideTimeField({ label, value, onChange }) {
+  return <label className="commute-booking__field commute-booking__time commute-booking__time--clock">
+    <Clock3 size={19} aria-hidden="true" />
+    <span>
+      <span>{label}</span>
+      <input type="time" lang="en-US" step={60} required aria-label={label} value={time24(value)} onChange={(event) => onChange(timePartsFrom24(event.target.value, value.period))} className="commute-booking__clock" />
+    </span>
+  </label>;
 }
-
-
 
 const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format;
 const indiaToday = () => new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);

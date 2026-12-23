@@ -21,6 +21,7 @@ public class MainActivity extends BridgeActivity {
         // Register before BridgeActivity creates the JavaScript/native bridge.
         registerPlugin(SessionVaultPlugin.class);
         registerPlugin(InvoiceFilesPlugin.class);
+        registerPlugin(RiderContactsPlugin.class);
         super.onCreate(savedInstanceState);
         // Disable native WebView page zoom, not OS text size or JavaScript map zoom.
         WebView webView = getBridge().getWebView();

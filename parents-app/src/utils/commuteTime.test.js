@@ -11,10 +11,10 @@ test("Midnight, noon, blank and invalid input have correct semantics",()=>{
  assert.deepEqual(timePartsFrom24("", "PM"),{hour:"",minute:"",period:"PM"});
  assert.equal(time24(timePartsFrom24("25:00")),"");
 });
-test("Office times use the same required native clock as school; one-way retains return omission",()=>{
+test("Office and Tuition use the same required native clock as school; one-way retains return omission",()=>{
  const src=readFileSync(new URL("../pages/main/CommuteBooking.jsx",import.meta.url),"utf8");
- assert.match(src,/<RideTimeField label="Pickup time"[^>]*nativeClock=\{office\}/);
- assert.match(src,/direction === "return" && <RideTimeField label="Return time"[^>]*nativeClock=\{office\}/);
+ assert.match(src,/<RideTimeField label="Pickup time"[^>]*onChange=\{setPickupTime\}/);
+ assert.match(src,/direction === "return" && <RideTimeField label="Return time"[^>]*onChange=\{setReturnTime\}/);
  assert.match(src,/<input type="time" lang="en-US" step=\{60\} required/);
  assert.match(src,/returnTime: direction === "return" \? time24\(returnTime\) : null/);
 });
