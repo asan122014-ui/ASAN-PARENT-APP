@@ -22,13 +22,18 @@ test("zero optional charges are omitted and future displayed charge rows are inc
  assert.equal(sumMonthlyRideCharges([...rows, { key: "futureFee", label: "Future fee", paise: 1250 }]), 112.5);
 });
 
-test("monthly ride subtotal follows all rendered charges, before the confirmed payment total", () => {
+test("monthly ride subtotal follows the divider and coupon receipt omits the duplicate amount", () => {
  const source = readFileSync(new URL("../pages/main/BookingPayment.jsx", import.meta.url), "utf8");
  const start = source.indexOf("{chargeRows.map(");
  const end = source.indexOf("details.locationPayments?.length > 0", start);
  assert.ok(start >= 0 && end > start);
  const section = source.slice(start, end);
- assert.ok(section.indexOf("Ride subtotal") > 0 && section.indexOf("Covered by coupon") > section.indexOf("Ride subtotal"));
+ const divider = section.indexOf('border-t border-[#E9DFCE]');
+ const subtotal = section.indexOf("Ride subtotal");
+ assert.ok(divider > 0 && subtotal > divider);
+ assert.ok(section.indexOf("Paid this month") > subtotal);
+ assert.ok(!section.includes("Covered by coupon"));
+ assert.match(section, /\{waived \? <p[^>]*>Amount collected: ₹0\.00<\/p> : <div/);
  assert.ok(section.includes("money(sumMonthlyRideCharges(chargeRows))"));
- assert.ok(section.includes("money(waived ? booking.waivedAmount : monthlyRide?.amountPaid || payment?.amount)"));
+ assert.ok(section.includes("money(monthlyRide?.amountPaid || payment?.amount)"));
 });
