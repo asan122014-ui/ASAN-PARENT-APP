@@ -2720,12 +2720,11 @@ function Children() {
 
   return (
     <>
-      <section className="parent-trips__content" aria-label="Your children">
-        <Link to="/book-ride" className="parent-trips__title-row parent-trips__action parent-trips__action--brand">
-          <Plus size={18} aria-hidden="true" />
-          <span>Book a ride</span>
-          <ChevronRight size={18} aria-hidden="true" />
-        </Link>
+      <section className="parent-trips__content" aria-labelledby="trips-children-title">
+        <div className="parent-trips__title-row">
+          <div><h2 id="trips-children-title">Your children</h2><p>School details and pickup schedules</p></div>
+          <Link to="/book-ride" className="parent-trips__icon parent-trips__book-button" aria-label="Book a ride" title="Book a ride"><Users size={19} aria-hidden="true" /></Link>
+        </div>
         {fetching ? (
           <div className="parent-trips__state" role="status">
             <Loader2 className="parent-trips__spinner" size={24} aria-hidden="true" /><p>Loading children…</p>

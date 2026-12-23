@@ -24,8 +24,17 @@
 .parent-legal__privacy iframe { flex:1; min-height:0; width:100%; border:1px solid #ede2ce; border-radius:10px; background:#fff; }
 .parent-legal__privacy a { display:flex; align-items:center; justify-content:center; font-size:13px; }
 .parent-legal__footer { border-top:1px solid #eee2c6; padding:12px 18px 16px; background:white; }
-.parent-legal__footer label { display:flex; gap:10px; align-items:flex-start; font-size:13px; }
-.parent-legal__footer input { width:20px; height:20px; margin-top:2px; accent-color:#c98d00; flex:none; }
+.parent-legal__footer label { display:flex; gap:10px; align-items:flex-start; font-size:13px; cursor:pointer; }
+.parent-legal__footer input[type="checkbox"] {
+  -webkit-appearance:none; appearance:none; box-sizing:border-box; display:block;
+  width:23px; height:23px; min-width:23px; min-height:23px; margin:0;
+  flex:0 0 23px; border:2px solid #594610; border-radius:5px;
+  background:#fff; opacity:1; visibility:visible; cursor:pointer;
+}
+.parent-legal__footer input[type="checkbox"]:checked {
+  background:#ffd400 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m4 10 4 4 8-8' fill='none' stroke='%23171717' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px 18px no-repeat;
+  border-color:#594610;
+}
 .parent-legal__actions { display:flex; gap:8px; margin-top:12px; }
 .parent-legal__actions button { flex:1; min-height:46px; border:1px solid #e5d6b6; border-radius:12px; font-weight:800; font-size:14px; }
 .parent-legal__actions button:last-child { background:#ffd400; border-color:#ffd400; }

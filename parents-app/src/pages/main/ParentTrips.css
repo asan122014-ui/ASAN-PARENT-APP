@@ -111,6 +111,11 @@
 .parent-trips__text-button { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; margin-inline-end: 12px; color: #644b0b; font-size: 12px; font-weight: 800; text-decoration: underline; }
 
 .parent-trips__title-row { margin-bottom: 10px; }
+.parent-trips__book-button {
+  width:44px; height:44px; flex-basis:44px; border:1px solid #e7d9bc;
+  cursor:pointer; text-decoration:none;
+}
+.parent-trips__book-button:hover { background:#ffedac; }
 .parent-trips__family .parent-trips__child-card { border-top: 3px solid var(--trips-yellow); overflow: hidden; }
 .parent-trips__family .parent-trips__child-address { background: var(--trips-inset); border-color: var(--trips-border); }
 .parent-trips__family .parent-trips__child-action { min-height: 44px; }
