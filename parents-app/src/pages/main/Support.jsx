@@ -9,7 +9,7 @@ const SUPPORT_PHONE_DISPLAY =
   "+91 83096 49713";
 
 const SUPPORT_EMAIL =
-  "asan122014@gmail.com";
+  "info.asanrides@gmail.com";
 
 const faqs = [
   {
