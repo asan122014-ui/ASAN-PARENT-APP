@@ -102,7 +102,7 @@ export default function InvoiceDetails() {
             </section>
 
             <section className="parent-card p-4" aria-labelledby="invoice-breakdown">
-              <h2 id="invoice-breakdown" className="text-lg font-extrabold">Billing breakdown</h2>
+              <h2 id="invoice-breakdown" className="text-lg font-extrabold">Payment breakdown</h2>
               <dl className="parent-invoice-list mt-2">
                 {institute ? <Item icon={Route} title="Assigned route" value={invoice.routeName || "—"} /> : <>
                   <Item icon={CalendarDays} title="Completed days" value={invoice.completedDays} />

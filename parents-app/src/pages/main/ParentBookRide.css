@@ -35,7 +35,7 @@
 .parent-book-ride__notice { margin-bottom: 12px; border: 1px solid #e5d7ae; background: #fff7de; color: #524015; }
 .parent-book-ride__error { margin-top: 12px; border: 1px solid #efb6b1; background: #fff0ef; color: #8e241c; font-weight: 700; }
 .parent-book-ride__loading { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding-bottom: 46px; color: #554e43; font-size: 14px; font-weight: 700; }
-.parent-book-ride__spinner { display: block; width: 40px; height: 40px; border: 4px solid #eee2c4; border-top-color: #ffd400; border-right-color: #967100; border-radius: 50%; animation: parent-book-ride-spin .85s linear infinite; }
+.parent-book-ride__spinner { display: block; width: 40px; height: 40px; border: 4px solid #ffffff; border-top-color: #ffd400; border-right-color: #ffd400; border-radius: 50%; animation: parent-book-ride-spin .85s linear infinite; }
 @keyframes parent-book-ride-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .parent-book-ride__spinner { animation: none; } }
 

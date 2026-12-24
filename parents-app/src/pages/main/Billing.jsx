@@ -283,7 +283,7 @@ const Billing = () => {
     return (
       <div className="parent-billing parent-billing--loading" role="status">
         <span className="parent-billing__spinner" aria-hidden="true" />
-        <span className="sr-only">Loading billing…</span>
+        <span className="sr-only">Loading payments…</span>
       </div>
     );
   }
@@ -293,9 +293,9 @@ const Billing = () => {
       <div className="parent-billing__shell app-screen-width">
         <header className="parent-billing__header">
           <div className="parent-billing__title-row">
-            <h1>Billing</h1>
+            <h1>Payments</h1>
             <button type="button" className="parent-billing__refresh" onClick={handleRefresh}
-              aria-label="Refresh billing">
+              aria-label="Refresh payments">
               <RefreshCw size={18} aria-hidden="true" />
             </button>
           </div>
@@ -306,14 +306,14 @@ const Billing = () => {
           {error && (
             <div className="parent-billing__error" role="alert">
               <AlertTriangle size={19} aria-hidden="true" />
-              <div><strong>Some billing information is unavailable</strong><p>{error}</p>
+              <div><strong>Some payment information is unavailable</strong><p>{error}</p>
                 <button type="button" onClick={handleRefresh}>Try again</button>
               </div>
             </div>
           )}
 
           <section className="parent-billing__section" aria-labelledby="billing-summary-title">
-            <h2 id="billing-summary-title">Billing Summary</h2>
+            <h2 id="billing-summary-title">Payment Summary</h2>
             {error && historyCount === 0 ? (
               <p className="parent-billing__note">Paid total is unavailable.</p>
             ) : (

@@ -84,7 +84,7 @@
 .parent-trips__state p { margin: 0; max-width: 275px; color: var(--trips-muted); font-size: 13px; line-height: 1.45; }
 .parent-trips__error { border-color: #dfb0a7; color: #8b231f; }
 .parent-trips :is(button, a):focus-visible { outline: 2px solid var(--trips-ink); outline-offset: 2px; }
-.parent-trips__spinner { color: #866300; animation: trips-spin .8s linear infinite; }
+.parent-trips__spinner { color: #ffd400; animation: trips-spin .8s linear infinite; }
 @keyframes trips-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .parent-trips__spinner { animation: none; } }
 

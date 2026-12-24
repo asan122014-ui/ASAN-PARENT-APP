@@ -402,15 +402,15 @@ export default function CommuteBooking({ mode }) {
               </div>
             </fieldset>
             <div className="commute-booking__choices" role="group" aria-label="Trip type">
-              <Toggle active={direction === "one-way"} onClick={() => setDirection("one-way")}>One-way</Toggle>
-              <Toggle active={direction === "return"} onClick={() => setDirection("return")}>Return</Toggle>
+              <Toggle active={direction === "one-way"} onClick={() => setDirection("one-way")}>Only pickup</Toggle>
+              <Toggle active={direction === "return"} onClick={() => setDirection("return")}>Pickup and drop</Toggle>
             </div>
             {(pickup?.point && destination?.point) && <div className="commute-booking__distance" role="status">
               {routeLoading ? <span>Calculating road distance…</span> : routeError ? <>
                 <span>{routeError}</span><button type="button" onClick={retryRoute}>Retry route</button>
               </> : distance ? <>
                 <strong>{formatRouteKm(distance.dailyMeters)} per ride day</strong>
-                <span>{formatRouteKm(distance.oneWayMeters)} one-way{direction === "return" ? " × 2 for pickup and return" : " by road"}</span>
+                <span>{formatRouteKm(distance.oneWayMeters)} one-way{direction === "return" ? " × 2 for pickup and drop" : " by road"}</span>
               </> : null}
             </div>}
             <div className="commute-booking__times">

@@ -46,7 +46,7 @@
 .parent-billing :is(button, a):focus-visible { outline: 2px solid #171717; outline-offset: 2px; }
 
 .parent-billing--loading { display: grid; place-items: center; padding: 0 0 var(--asan-inset-bottom, 0px); }
-.parent-billing__spinner { width: 38px; height: 38px; border: 4px solid #f1e5c9; border-top-color: #ffd400; border-right-color: #ac7900; border-radius: 50%; animation: parent-billing-spin .85s linear infinite; }
+.parent-billing__spinner { width: 38px; height: 38px; border: 4px solid #ffffff; border-top-color: #ffd400; border-right-color: #ffd400; border-radius: 50%; animation: parent-billing-spin .85s linear infinite; }
 @keyframes parent-billing-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .parent-billing__spinner { animation: none; } }
 

@@ -92,7 +92,7 @@ export async function calculateCommuteQuote(input, getRoute, now = new Date()) {
   const { mode, period, direction, vehicleType, startDate, days } = input || {};
   if (!["office", "tuition"].includes(mode)) invalid("Select Office or Tuition.");
   if (mode === "tuition" && period !== "monthly") invalid("Tuition is monthly only.");
-  if (!["one-way", "return"].includes(direction)) invalid("Choose one-way or return.");
+  if (!["one-way", "return"].includes(direction)) invalid("Choose Only pickup or Pickup and drop.");
   if (!["AUTO", "VAN"].includes(vehicleType)) invalid("Choose Auto or Van.");
   const schedule = commuteServiceDays(startDate, period, days, now);
   const pickup = point(input.pickupCoordinates);

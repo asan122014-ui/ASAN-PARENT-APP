@@ -48,10 +48,10 @@ export default function useInvoicePayment(invoice, onPaymentVerified) {
         handler: async (result) => {
           try {
             const verified = await verifyInvoicePayment(invoice._id, result);
-            if (!verified?.paid) throw new Error("Payment is awaiting confirmation. Refresh billing in a moment.");
+            if (!verified?.paid) throw new Error("Payment is awaiting confirmation. Refresh payments in a moment.");
             await onPaymentVerified?.();
           } catch (error) {
-            setPaymentError(error?.response?.data?.message || error.message || "Payment verification failed. Please refresh billing.");
+            setPaymentError(error?.response?.data?.message || error.message || "Payment verification failed. Please refresh payments.");
           } finally {
             setPaying(false);
           }

@@ -154,7 +154,7 @@ const EmptyInvoice = ({
                   text-[#B77D00]
                 "
               >
-                Billing
+                Payments
               </p>
 
               <p
@@ -410,7 +410,7 @@ const EmptyInvoice = ({
               />
             }
             title="Invoice Details"
-            description="Generated invoices can be opened to view complete billing details."
+            description="Generated invoices can be opened to view complete payment details."
           />
         </div>
       </div>

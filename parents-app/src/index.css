@@ -488,3 +488,11 @@ body {
   width: max-content;
   pointer-events: none;
 }
+
+/* Loading indicators use only the Parent brand yellow or white. */
+svg:is(.animate-spin, .ip-spinning, .parent-otp__spinner, .parent-trips__spinner, .parent-privacy__spinner) {
+  stroke: #ffd400 !important;
+}
+button:is(.parent-button--brand, .parent-book-ride__calculate, .parent-otp__verify) svg:is(.animate-spin, .parent-otp__spinner) {
+  stroke: #ffffff !important;
+}
