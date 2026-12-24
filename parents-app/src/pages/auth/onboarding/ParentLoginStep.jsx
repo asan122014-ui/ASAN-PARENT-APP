@@ -78,14 +78,10 @@ export default function ParentLoginStep({
             {loading ? "Sending code…" : "Send OTP"}
           </button>
         </form>
-        <div className="parent-auth-entry__legal">
-          <button className="parent-auth-entry__legal-link" type="button" onClick={() => setShowTerms(true)}>Read our Terms &amp; Conditions</button>
-          <a href={privacyPolicyUrl} target="_blank" rel="noopener noreferrer">Read our Privacy Policy</a>
+        <div className="parent-auth-entry__agreement">
+          {showAgreement && <input type="checkbox" checked={accepted} disabled={accepted || permissionPending} aria-labelledby="parent-auth-agreement-text" onChange={event => onAcceptAgreement(event.target.checked)} />}
+          <span id="parent-auth-agreement-text">I have read and agree to the <button className="parent-auth-entry__legal-link" type="button" onClick={() => setShowTerms(true)}>Terms &amp; Conditions</button> and <a className="parent-auth-entry__legal-link" href={privacyPolicyUrl} target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</span>
         </div>
-        {showAgreement && <label className="parent-auth-entry__agreement">
-          <input type="checkbox" checked={accepted} disabled={accepted || permissionPending} onChange={event => onAcceptAgreement(event.target.checked)} />
-          <span>I have read and agree to the Terms &amp; Conditions and Privacy Policy.</span>
-        </label>}
         {agreementError && <p className="parent-auth-entry__error" role="alert">{agreementError}</p>}
         {permissionPending && <p className="parent-auth-entry__permission-note" role="status">Please respond to the optional Android permission prompts.</p>}
         {showTerms && <ParentLegalModal requireAgreement={false} onClose={() => setShowTerms(false)} />}

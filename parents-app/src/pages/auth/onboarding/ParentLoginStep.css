@@ -104,8 +104,6 @@
   text-align: left;
   font-size: 13px;
 }
-.parent-auth-entry__legal { margin: 12px 0 0; color: #494949; font-size: 13px; line-height: 1.5; }
-.parent-auth-entry__legal a { color: #151515; text-decoration: underline; font-weight: 700; }
 
 @media (max-height: 650px) and (orientation: portrait) {
   .parent-auth-entry h1 { margin-top: 13px; font-size: clamp(30px, 8vw, 38px); }
@@ -134,8 +132,9 @@
 .parent-auth-entry__error svg { flex: none; margin-top: 1px; }
 .parent-auth-entry__error span { min-width: 0; overflow-wrap: anywhere; }
 
-.parent-auth-entry__legal { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 14px; }
-.parent-auth-entry__legal-link { color: #151515; text-decoration: underline; font: inherit; font-weight: 700; background: transparent; border: 0; padding: 0; }
-.parent-auth-entry__agreement { display: flex; align-items: flex-start; gap: 10px; text-align: left; margin: 12px 0 0; padding: 10px 12px; border: 1px solid #e4d9c3; border-radius: 10px; font-size: 13px; line-height: 1.45; background: #fffaf0; cursor: pointer; }
-.parent-auth-entry__agreement input { appearance: auto; width: 20px; height: 20px; flex: none; margin: 0; accent-color: #a87900; }
+.parent-auth-entry__legal-link { display: inline; color: #151515; text-decoration: underline; font: inherit; font-weight: 700; background: transparent; border: 0; padding: 0; cursor: pointer; }
+.parent-auth-entry__legal-link:focus-visible { outline: 2px solid #875a05; outline-offset: 2px; }
+.parent-auth-entry__agreement { display: flex; align-items: flex-start; gap: 9px; text-align: left; margin: 14px 0 0; padding: 0 2px; color: #494949; border: 0; background: transparent; font-size: 13px; line-height: 1.45; }
+.parent-auth-entry__agreement span { min-width: 0; }
+.parent-auth-entry__agreement input { appearance: auto; width: 20px; height: 20px; flex: none; margin: 0; accent-color: #a87900; cursor: pointer; }
 .parent-auth-entry__permission-note { font-size: 12px; margin-top: 8px; color: #494949; }
