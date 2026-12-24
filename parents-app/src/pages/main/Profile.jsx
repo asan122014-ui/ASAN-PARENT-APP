@@ -6,7 +6,7 @@ import { API, clearAccessToken } from "../../api/api";
 import { getParentProfile, logoutParent, updateParentProfile } from "../../api/parentApi";
 import { homeLocationPayload, mapLocation, parentHomePoint } from "../../utils/commuteDistance";
 import { homeAreaLabel } from "../../utils/homeAreaLabel";
-import { savedDriverLabels } from "../../utils/savedDriverLabels";
+import { assignedChildrenForDriver, savedDriverLabels } from "../../utils/savedDriverLabels";
 import "./ParentProfile.css";
 
 const GMAIL = /^[a-z0-9._%+-]+@gmail\.com$/i;
@@ -111,6 +111,8 @@ function Profile({ setTab, onDeleteAccount }) {
   const [driverRetry, setDriverRetry] = useState(0);
   const [selectedDriverId, setSelectedDriverId] = useState("");
   const [screen, setScreen] = useState(null);
+  const [assignedChildren, setAssignedChildren] = useState({ parentId: "", driverId: "", status: "loading", rows: [] });
+  const [assignedChildrenRetry, setAssignedChildrenRetry] = useState(0);
   const [draft, setDraft] = useState({ name: "", email: "" });
   const [pin, setPin] = useState(null);
   const [notice, setNotice] = useState("");
@@ -163,6 +165,24 @@ function Profile({ setTab, onDeleteAccount }) {
       .catch(() => { if (active) setDriverStatus("error"); });
     return () => { active = false; controller.abort(); };
   }, [canEdit, parent._id, instituteManaged, driverRetry]);
+
+  // This route checks parent identity against the authenticated session and
+  // returns only active child profiles. Read it fresh when a driver opens.
+  useEffect(() => {
+    if (screen !== "driver" || !canEdit || instituteManaged || !parent._id || !selectedDriverId) return;
+    let active = true;
+    const controller = new AbortController();
+    const parentId = String(parent._id);
+    const driverId = selectedDriverId;
+    setAssignedChildren({ parentId, driverId, status: "loading", rows: [] });
+    API.get(`/children/parent/${encodeURIComponent(parentId)}`, { signal: controller.signal, timeout: 10000 })
+      .then(({ data }) => {
+        if (data?.success !== true || !Array.isArray(data.data)) throw new Error("Invalid family response");
+        if (active) setAssignedChildren({ parentId, driverId, status: "ready", rows: assignedChildrenForDriver(data.data, parentId, driverId) });
+      })
+      .catch(() => { if (active) setAssignedChildren({ parentId, driverId, status: "error", rows: [] }); });
+    return () => { active = false; controller.abort(); };
+  }, [screen, canEdit, instituteManaged, parent._id, selectedDriverId, assignedChildrenRetry]);
 
   useEffect(() => {
     if (screen !== "otp" || !challenge) return;
@@ -297,6 +317,8 @@ function Profile({ setTab, onDeleteAccount }) {
   const verifiedRows = canEdit && !instituteManaged && driverRows.parentId === parent._id ? driverRows.rows : [];
   const drivers = savedDriverLabels(savedDrivers(parent), verifiedRows);
   const selectedDriver = drivers.find(({ id }) => id === selectedDriverId);
+  const currentAssignments = canEdit && !instituteManaged && assignedChildren.parentId === String(parent._id) &&
+    assignedChildren.driverId === selectedDriverId ? assignedChildren : { status: "loading", rows: [] };
   const center = pin?.point || parentHomePoint(parent);
   const edit = screen === "edit";
   const otp = screen === "otp";
@@ -355,7 +377,7 @@ function Profile({ setTab, onDeleteAccount }) {
             </p>}
             {drivers.length > 0 && <ul aria-label="Saved drivers">{drivers.map(({ id, name: driverName }) => (
               <li key={id}><button type="button" className="parent-profile__saved-driver" aria-haspopup="dialog"
-                onClick={() => { setSelectedDriverId(id); open("driver"); }}>
+                onClick={() => { setAssignedChildren({ parentId: "", driverId: "", status: "loading", rows: [] }); setSelectedDriverId(id); open("driver"); }}>
                 <span className="parent-profile__saved-driver-copy">
                   <strong>{driverName || "Name unavailable"}</strong><span>{id}</span>
                 </span>
@@ -442,6 +464,12 @@ function Profile({ setTab, onDeleteAccount }) {
         <dl className="parent-profile__driver-details">
           <div><dt>Driver name</dt><dd>{selectedDriver.name || "Name unavailable"}</dd></div>
           <div><dt>Driver ASAN ID</dt><dd>{selectedDriver.id}</dd></div>
+          {canEdit && !instituteManaged && <div><dt>Assigned children</dt><dd>
+            {currentAssignments.status === "loading" ? <span className="parent-profile__muted" role="status">Checking assigned children...</span> :
+              currentAssignments.status === "error" ? <span className="parent-profile__muted" role="status">Couldn't load assigned children. <button type="button" className="parent-profile__retry" onClick={() => setAssignedChildrenRetry(count => count + 1)}>Try again</button></span> :
+              currentAssignments.rows.length ? <ul className="parent-profile__assigned-children">{currentAssignments.rows.map(child => <li key={child.id}><User size={16} aria-hidden="true"/><span>{child.name}</span></li>)}</ul> :
+              <span className="parent-profile__muted">No children assigned.</span>}
+          </dd></div>}
         </dl>
         {!selectedDriver.name && <p className="parent-profile__muted">Driver name could not be verified at this time.</p>}
         <button type="button" className="parent-profile__secondary" onClick={dismiss}>Close</button>

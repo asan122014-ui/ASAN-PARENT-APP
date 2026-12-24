@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { savedDriverLabels } from "./savedDriverLabels.js";
+import { savedDriverLabels, assignedChildrenForDriver } from "./savedDriverLabels.js";
 
 const profile = readFileSync(new URL("../pages/main/Profile.jsx", import.meta.url), "utf8");
 const css = readFileSync(new URL("../pages/main/ParentProfile.css", import.meta.url), "utf8");
@@ -42,4 +42,34 @@ test("driver popup and profile map use the shared local dialog dismiss, not tab 
   assert.match(profile, /event\.detail\?\.handle\?\.\(\)/);
   assert.match(profile, /screen === "map" && <Dialog key="map" title="Choose home location" onDismiss=\{dismiss\} map/);
   assert.match(profile, /<Dialog key="driver" title="Saved driver details" onDismiss=\{dismiss\}/);
+});
+
+test("assigned children match the selected public driver ID and current authenticated parent only", () => {
+  const records = [
+    { _id:"one",parentId:"parent1",driverId:"ASAN-ABC123",name:"Asha" },
+    { _id:"two",parentId:"parent1",driverId:"asan-abc123",name:"Bala" },
+    { _id:"three",parentId:"parent1",driverId:"ASAN-OTHER1",name:"Other driver" },
+    { _id:"four",parentId:"parent2",driverId:"ASAN-ABC123",name:"Other family" },
+    { _id:"five",parentId:"parent1",driverId:"",name:"Unassigned" },
+    { _id:"six",parentId:"parent1",driverId:"ASAN-ABC123",name:"Inactive",isActive:false },
+    { _id:"seven",parentId:"parent1",driverId:"ASAN-ABC123",name:"Deleted",deletedAt:"yesterday" },
+    { _id:"one",parentId:"parent1",driverId:"ASAN-ABC123",name:"Duplicate" },
+    { _id:"eight",driverId:"ASAN-ABC123",name:"Unknown parent" }
+  ];
+  assert.deepEqual(assignedChildrenForDriver(records,"parent1","ASAN-ABC123"), [{id:"one",name:"Asha"},{id:"two",name:"Bala"}]);
+  assert.deepEqual(assignedChildrenForDriver(records,"parent1","ASAN-NONE00"),[]);
+  assert.deepEqual(assignedChildrenForDriver(records,"","ASAN-ABC123"),[]);
+  assert.deepEqual(assignedChildrenForDriver(records,"parent1",""),[]);
+  assert.deepEqual(assignedChildrenForDriver(null,"parent1","ASAN-ABC123"),[]);
+});
+
+test("driver dialog fetches fresh children only for signed-in parent, handles loading and failure distinctly", () => {
+  assert.ok(profile.includes('if (screen !== "driver" || !canEdit || instituteManaged || !parent._id || !selectedDriverId) return;'));
+  assert.ok(profile.includes('API.get(`/children/parent/${encodeURIComponent(parentId)}`'));
+  assert.ok(profile.includes('assignedChildrenForDriver(data.data, parentId, driverId)'));
+  assert.ok(profile.includes('assignedChildren.parentId === String(parent._id)'));
+  assert.ok(profile.includes('assignedChildren.driverId === selectedDriverId'));
+  assert.ok(profile.includes("Assigned children"));
+  assert.ok(profile.includes("No children assigned."));
+  assert.ok(profile.includes("Couldn't load assigned children."));
 });

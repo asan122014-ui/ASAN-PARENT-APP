@@ -148,3 +148,8 @@
   .parent-profile__row:not(:disabled):hover, .parent-profile__drivers summary:hover { background: #fff6df; }
 }
 @media (max-height: 480px) { .parent-profile-dialog:not(.parent-profile-dialog--map) { max-height: calc(100dvh - 12px); } }
+
+.parent-profile__assigned-children { display: grid; gap: 7px; margin: 5px 0 0; padding: 0; list-style: none; }
+.parent-profile__assigned-children li { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: .9rem; font-weight: 700; }
+.parent-profile__assigned-children li svg { flex: none; color: #896810; }
+.parent-profile__assigned-children li span { overflow-wrap: anywhere; }
