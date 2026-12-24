@@ -71,6 +71,8 @@ dependencies {
     implementation 'com.google.firebase:firebase-analytics'
     // Add Firebase Messaging for FCM
     implementation 'com.google.firebase:firebase-messaging'
+    // Google Play reports update availability for the installed package and release track.
+    implementation 'com.google.android.play:app-update:2.1.0'
 
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"

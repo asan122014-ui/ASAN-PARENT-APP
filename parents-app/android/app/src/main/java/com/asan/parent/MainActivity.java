@@ -12,6 +12,7 @@ import com.parents.app.SessionVaultPlugin;
 
 public class MainActivity extends BridgeActivity {
     private boolean splashContentReady = false;
+    private ParentUpdateGate parentUpdateGate;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -25,6 +26,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(RiderContactsPlugin.class);
         registerPlugin(ParentPermissionsPlugin.class);
         super.onCreate(savedInstanceState);
+        parentUpdateGate = new ParentUpdateGate(this);
         // Always consume Android hardware and gesture Back, even before React is ready.
         // Never delegate to WebView history or to the OS default task-exit action.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -51,6 +53,21 @@ public class MainActivity extends BridgeActivity {
             @Override public void onReceivedError(WebView webView) { splashContentReady = true; }
             @Override public void onReceivedHttpError(WebView webView) { splashContentReady = true; }
         });
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        if (parentUpdateGate != null) parentUpdateGate.onResume();
+    }
+
+    @Override public void onPause() {
+        if (parentUpdateGate != null) parentUpdateGate.onPause();
+        super.onPause();
+    }
+
+    @Override public void onDestroy() {
+        if (parentUpdateGate != null) parentUpdateGate.onDestroy();
+        super.onDestroy();
     }
 
 }
