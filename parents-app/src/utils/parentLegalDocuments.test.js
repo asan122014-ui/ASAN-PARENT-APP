@@ -26,6 +26,9 @@ test("Get Started goes directly to sign-in, which requires both documents and ex
   assert.ok(!onboarding.includes("ParentLegalModal"));
   const agreement=step.slice(step.indexOf('<div className="parent-auth-entry__agreement">'),step.indexOf('{agreementError'));
   assert.ok(agreement.includes('aria-labelledby="parent-auth-agreement-text"'));
+  assert.ok(!step.includes("showAgreement"));
+  assert.ok(!login.includes("showAgreement"));
+  assert.match(agreement, /<input type="checkbox" checked=\{accepted\} disabled=\{accepted \|\| permissionPending\}/);
   assert.ok(agreement.includes('I have read and agree to the <button'));
   assert.ok(agreement.includes('type="button" onClick={() => setShowTerms(true)}>Terms &amp; Conditions</button>'));
   assert.ok(agreement.includes('href={privacyPolicyUrl} target="_blank" rel="noopener noreferrer">Privacy Policy</a>'));

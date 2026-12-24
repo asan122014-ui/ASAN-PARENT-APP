@@ -13,7 +13,6 @@ export default function ParentLoginStep({
   loading = false,
   error = "",
   accepted = false,
-  showAgreement = true,
   onAcceptAgreement,
   permissionPending = false,
   agreementError = "",
@@ -79,7 +78,7 @@ export default function ParentLoginStep({
           </button>
         </form>
         <div className="parent-auth-entry__agreement">
-          {showAgreement && <input type="checkbox" checked={accepted} disabled={accepted || permissionPending} aria-labelledby="parent-auth-agreement-text" onChange={event => onAcceptAgreement(event.target.checked)} />}
+          <input type="checkbox" checked={accepted} disabled={accepted || permissionPending} aria-labelledby="parent-auth-agreement-text" onChange={event => onAcceptAgreement(event.target.checked)} />
           <span id="parent-auth-agreement-text">I have read and agree to the <button className="parent-auth-entry__legal-link" type="button" onClick={() => setShowTerms(true)}>Terms &amp; Conditions</button> and <a className="parent-auth-entry__legal-link" href={privacyPolicyUrl} target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</span>
         </div>
         {agreementError && <p className="parent-auth-entry__error" role="alert">{agreementError}</p>}

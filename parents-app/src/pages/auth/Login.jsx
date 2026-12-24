@@ -32,7 +32,7 @@ import ParentRegistrationStep from "./onboarding/ParentRegistrationStep";
 function Login() {
   const [reviewAccess, setReviewAccess] = useState(false);
   const [accepted, setAccepted] = useState(() => hasAcceptedParentLegalAgreement(localStorage));
-  const [showAgreement] = useState(() => !hasAcceptedParentLegalAgreement(localStorage));
+
   const [permissionPending, setPermissionPending] = useState(() =>
     Capacitor.getPlatform() === "android" && hasAcceptedParentLegalAgreement(localStorage) && !hasReviewedParentPermissions(localStorage) &&
     !(localStorage.getItem("accessToken") && localStorage.getItem("parent")));
@@ -922,7 +922,6 @@ function Login() {
         "login" && (
         <ParentLoginStep
           accepted={accepted}
-          showAgreement={showAgreement}
           onAcceptAgreement={acceptAgreement}
           permissionPending={permissionPending}
           agreementError={agreementError}
