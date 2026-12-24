@@ -326,7 +326,7 @@ function Privacy({
               <span className="parent-privacy__tile"><Trash2 size={19} aria-hidden="true" /></span>
               <span className="parent-privacy__row-copy">
                 <strong>Delete account</strong>
-                <span>{AWS_ACCOUNT_ACTIONS ? "Close your account after email verification. Required history is retained." : "Permanently remove your Parent account and related data."}</span>
+                <span>Close your account after email verification. Required history is retained.</span>
               </span>
               <ChevronRight className="parent-privacy__chevron" size={17} aria-hidden="true" />
             </button>

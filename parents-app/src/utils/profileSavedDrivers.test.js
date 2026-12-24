@@ -98,6 +98,9 @@ test("Profile and Privacy share a protected deletion dialog without changing tab
   assert.ok(deletion.includes('parentId.current'));
   assert.ok(deletion.includes('It cannot be undone.'));
   assert.ok(deletion.includes('Email verification is required to close your account.'));
+  assert.ok(!deletion.includes('VITE_AWS_ACCOUNT_ACTIONS'));
+  assert.equal((deletion.match(/API\.delete\(/g) || []).length, 1);
+  assert.ok(deletion.includes('response.data?.success !== true'));
 });
 
 test("Profile map takes priority over main tab Back even during mount", () => {

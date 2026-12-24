@@ -35,5 +35,6 @@ test("Shared deletion confirmation requires AWS verification before the destruct
   assert.equal(accountDeleteAction({...base,challenge:"x",code:"123456",expiresAt:5000}),"blocked");
   assert.equal(accountDeleteAction({...base,challenge:"x",code:"123456",expiresAt:NaN}),"blocked");
   assert.equal(accountDeleteAction({...base,challenge:"x",code:"123456"}),"verify-delete");
-  assert.equal(accountDeleteAction({...base,aws:false}),"legacy-delete");
+  assert.equal(accountDeleteAction({...base,aws:false}),"request-code");
+  assert.equal(accountDeleteAction({...base,aws:false,challenge:"x",code:"123456"}),"verify-delete");
 });

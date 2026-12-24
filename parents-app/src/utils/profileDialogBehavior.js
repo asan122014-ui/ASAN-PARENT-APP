@@ -14,9 +14,8 @@ export function shouldBlockProfileTabBack(tab, profileMapOpen) {
 }
 
 // Called only on an explicit confirmation click. Never send a delete request
-// in AWS mode until the current challenge has a valid 6-digit code and expiry.
-export function accountDeleteAction({ aws, challenge, code, expiresAt, now = Date.now() }) {
-  if (!aws) return "legacy-delete";
+// until the current challenge has a valid 6-digit code and expiry.
+export function accountDeleteAction({ challenge, code, expiresAt, now = Date.now() }) {
   if (!challenge) return "request-code";
   if (!/^\d{6}$/.test(String(code || "")) || !Number.isFinite(expiresAt) ||
       !Number.isFinite(now) || expiresAt <= now) return "blocked";

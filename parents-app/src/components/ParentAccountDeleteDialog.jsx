@@ -5,8 +5,6 @@ import { API, clearAccessToken } from "../api/api";
 import "../pages/main/ParentPrivacy.css";
 import { accountDeleteAction } from "../utils/profileDialogBehavior";
 
-const AWS_ACCOUNT_ACTIONS = import.meta.env.VITE_AWS_ACCOUNT_ACTIONS === "true";
-
 function getParent() {
   try { return JSON.parse(localStorage.getItem("parent")); }
   catch { return null; }
@@ -83,27 +81,24 @@ export default function ParentAccountDeleteDialog({ onClose }) {
 
   const handleDeleteAccount = async () => {
     const action = accountDeleteAction({
-      aws: AWS_ACCOUNT_ACTIONS, challenge: deleteChallenge, code: deleteCode, expiresAt: deleteExpiresAt,
+      challenge: deleteChallenge, code: deleteCode, expiresAt: deleteExpiresAt,
     });
     if (action === "request-code") { await sendDeleteCode(); return; }
     if (action === "blocked") return;
     return run(async () => {
-      if (action === "verify-delete") {
-        await API.delete("/parent/me", {data: {confirm:true, otp:deleteCode, challengeId:deleteChallenge}});
-      } else {
-        await API.delete(`/parent/${parentId.current}`);
-      }
+      const response = await API.delete("/parent/me", {data: {confirm:true, otp:deleteCode, challengeId:deleteChallenge}});
+      if (response.data?.success !== true) throw new Error("Account closure was not confirmed.");
       signOut();
       onClose();
     }, "Your account could not be closed. Please try again or contact support.");
   };
 
   return <DeleteDialog deleting={deleting} onCancel={closeDeleteModal} onConfirm={handleDeleteAccount}
-    aws={AWS_ACCOUNT_ACTIONS} challenge={deleteChallenge} code={deleteCode} onCode={setDeleteCode}
+    challenge={deleteChallenge} code={deleteCode} onCode={setDeleteCode}
     seconds={deleteSeconds} error={actionError} onResend={sendDeleteCode} />;
 }
 
-function DeleteDialog({ deleting, onCancel, onConfirm, aws, challenge, code, onCode, seconds, error, onResend }) {
+function DeleteDialog({ deleting, onCancel, onConfirm, challenge, code, onCode, seconds, error, onResend }) {
   const dialogRef = useRef(null);
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -127,17 +122,11 @@ function DeleteDialog({ deleting, onCancel, onConfirm, aws, challenge, code, onC
       onCancel={(event) => { event.preventDefault(); if (!deleting) onCancel(); }}>
       <div className="parent-privacy-dialog__header">
         <span className="parent-privacy__tile"><AlertTriangle size={21} aria-hidden="true" /></span>
-        <h2 id="privacy-delete-title">{aws ? "Close account?" : "Delete account?"}</h2>
+        <h2 id="privacy-delete-title">Close account?</h2>
       </div>
       <div className="parent-privacy-dialog__body">
-        <p id="privacy-delete-description">{aws ? "Email verification is required to close your account. Your profile is disabled and personal details are removed. Necessary trip and payment history is retained. Resolve active rides, payments and deposits first." : "This permanently removes your Parent account and related transportation data. It cannot be undone."}</p>
-        {!aws && <ul>
-          <li>Parent profile information</li>
-          <li>Child details</li>
-          <li>Trip history</li>
-          <li>Notifications and related records</li>
-        </ul>}
-        {aws && challenge && <div className="parent-privacy-dialog__verification">
+        <p id="privacy-delete-description">Email verification is required to close your account. Your profile is disabled and personal details are removed. Necessary trip and payment history is retained. Resolve active rides, payments and deposits first. It cannot be undone.</p>
+        {challenge && <div className="parent-privacy-dialog__verification">
           <label htmlFor="privacy-close-code">Email verification code</label>
           <input id="privacy-close-code" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={event => onCode(event.target.value.replace(/\D/g, "").slice(0,6))} disabled={deleting} aria-describedby="privacy-close-expiry" />
           <p id="privacy-close-expiry" role="status">{seconds > 0 ? `Code expires in ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2,"0")}.` : "Code expired. Request another code."}</p>
@@ -146,8 +135,8 @@ function DeleteDialog({ deleting, onCancel, onConfirm, aws, challenge, code, onC
         {error && <p role="alert" className="parent-privacy__action-error">{error}</p>}
         <div className="parent-privacy-dialog__actions">
           <button type="button" onClick={onCancel} disabled={deleting}>Cancel</button>
-          <button type="button" className="parent-privacy-dialog__confirm" onClick={onConfirm} disabled={deleting || (aws && challenge && (!/^\d{6}$/.test(code) || seconds === 0))} aria-busy={deleting}>
-            {deleting ? "Please wait..." : aws ? challenge ? "Verify and close account" : "Send verification code" : "Delete account"}
+          <button type="button" className="parent-privacy-dialog__confirm" onClick={onConfirm} disabled={deleting || (challenge && (!/^\d{6}$/.test(code) || seconds === 0))} aria-busy={deleting}>
+            {deleting ? "Please wait..." : challenge ? "Verify and close account" : "Send verification code"}
           </button>
         </div>
       </div>
