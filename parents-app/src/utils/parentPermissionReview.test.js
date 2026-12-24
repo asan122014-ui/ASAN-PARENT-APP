@@ -43,10 +43,12 @@ test("native push registration waits for actual parent sign-in and never re-prom
  assert.ok(app.includes("const permission = await PushNotifications.checkPermissions()"));
  assert.ok(!app.includes("requestExplainedPushPermission"));
 });
-test("version 17 retains Firebase protection and single native Back handler",()=>{
+test("version 19 retains the pinned Firebase provider and single native Back handler",()=>{
  const gradle=read("../../android/app/build.gradle");
- assert.match(gradle,/versionCode 17/);
- assert.match(gradle,/versionName "17.0"/);
+ assert.match(gradle,/versionCode 19/);
+ assert.match(gradle,/versionName "19.0"/);
+ assert.match(gradle,/loadPinnedParentFirebase/);
+ assert.match(read("../../android/app/src/main/AndroidManifest.xml"),/ParentFirebaseInitProvider/);
  assert.match(gradle,/enableSplit = false/);
  assert.match(gradle,/verifyParentFirebaseBundle/);
  assert.match(read("../../android/app/src/main/java/com/asan/parent/MainActivity.java"),/registerPlugin\(ParentPermissionsPlugin.class\)/);

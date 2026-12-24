@@ -42,8 +42,8 @@ android {
         applicationId "com.asan.parent"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 18
-        versionName "18.0"
+        versionCode 19
+        versionName "19.0"
         pinnedParentFirebase.each { name, value ->
             buildConfigField "String", name, groovy.json.JsonOutput.toJson(value.toString())
         }

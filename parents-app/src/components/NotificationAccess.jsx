@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { notificationDestination } from "../utils/notificationDestination";
+import { parentNotificationEntry } from "../utils/parentNotificationEntry";
 
 let pending = null;
 const listeners = new Set();
@@ -29,6 +30,7 @@ export default function NotificationAccess({ role = "parent", readNotification }
   useEffect(() => {
     listeners.add(setRequest);
     const open = async (event) => {
+      if (role === "parent") { navigate(parentNotificationEntry(event.detail)); return; }
       const notice = event.detail?.notification || event.detail || {};
       const notificationId = notice.data?.notificationId || notice._id;
       if (/^[a-f\d]{24}$/i.test(String(notificationId || ""))) {

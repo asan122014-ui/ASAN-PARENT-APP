@@ -16,6 +16,7 @@ import InvoiceDetails from "../pages/main/InvoiceDetails";
 import BookRide from "../pages/main/BookRide";
 import CommuteBooking from "../pages/main/CommuteBooking";
 import BookingPayment from "../pages/main/BookingPayment";
+import NotificationDetails from "../pages/main/NotificationDetails";
 
 import ProtectedParentRoute from "./ProtectedParentRoute";
 
@@ -43,6 +44,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/booking-payment/:id" element={<ProtectedParentRoute><BookingPayment /></ProtectedParentRoute>} />
+      <Route path="/notification/:id" element={<ProtectedParentRoute><NotificationDetails /></ProtectedParentRoute>} />
 
       {/* =====================================================
           PUBLIC
