@@ -606,7 +606,14 @@ function Children() {
       const result = await checkSelectedChildBooking(API, child._id, { parentId: readCurrentParentId(localStorage) });
       if (!childBookingMounted.current) return;
       if (result.kind === "book") {
-        navigate(`/book-ride?child=${encodeURIComponent(child._id)}`);
+        showConfirm({
+          title: "No active ride requests",
+          message: "This child has no active ride or pending request. Would you like to request a ride?",
+          confirmText: "Yes", cancelText: "No", type: "warning",
+          onConfirm: () => {
+            if (childBookingMounted.current) navigate(`/book-ride?child=${encodeURIComponent(child._id)}`);
+          },
+        });
       } else if (result.kind === "active") {
         showMessage({ title: "Ride already booked", message: "This child already has a ride or an assigned driver. Open the booking status on Home to review it." });
       } else if (result.kind === "pending") {

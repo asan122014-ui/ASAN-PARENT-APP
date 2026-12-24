@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import { childBookingAction, readSelectedChild, selectedChildBookingDetails, cancelKeepingSavedChildren, checkSelectedChildBooking, inspectSelectedChildBooking, readCurrentParentId } from "./childBookingEntry.js";
 const a = "a".repeat(24), b = "b".repeat(24), c = "c".repeat(24);
 const child = {_id:a,name:"Test Child",school:"Test School",age:12,grade:"6",parentId:c};
@@ -77,4 +78,17 @@ test("keep-profile cancellation uses canonical cancellation endpoint and validat
   }},b),result); assert.equal(calls,1);
   await assert.rejects(cancelKeepingSavedChildren({put:async()=>({data:{success:true,data:result,removedChildIds:[a]}})},b),/not confirmed/);
   await assert.rejects(cancelKeepingSavedChildren({put:async()=>{throw Error("unsupported");}},b),/unsupported/);
+});
+
+test("unassigned child offers Yes/No before opening the prefilled booking", () => {
+  const source=readFileSync(new URL("../pages/main/Children.jsx",import.meta.url),"utf8");
+  const block=source.slice(source.indexOf('if (result.kind === "book")'),source.indexOf('} else if (result.kind === "active")'));
+  assert.ok(block.includes("showConfirm({"));
+  assert.ok(block.includes('title: "No active ride requests"'));
+  assert.ok(block.includes('confirmText: "Yes", cancelText: "No"'));
+  assert.ok(block.includes('onConfirm: () => {'));
+  assert.ok(block.indexOf("navigate(")>block.indexOf("onConfirm: () => {"));
+  assert.equal(block.split("navigate(").length-1,1);
+  assert.ok(source.includes("dialog.onConfirm;"));
+  assert.ok(source.includes("closeDialog();"));
 });
