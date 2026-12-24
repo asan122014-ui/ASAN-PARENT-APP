@@ -1,6 +1,40 @@
 apply plugin: 'com.android.application'
 // Removed from here: apply plugin: 'com.google.gms.google-services'
 
+// Pin the native FCM configuration to the exact Parent client. These values are
+// compiled into BuildConfig, not looked up through translated Android resources.
+// Google Play previously delivered stale, locale-specific Captain key overrides.
+def loadPinnedParentFirebase = {
+    def configFile = file('google-services.json')
+    if (!configFile.isFile()) throw new GradleException('Parent google-services.json is required.')
+    def config = new groovy.json.JsonSlurper().parse(configFile)
+    def clients = config.client.findAll { it.client_info?.android_client_info?.package_name == 'com.asan.parent' }
+    if (clients.size() != 1 || clients[0].api_key?.size() != 1) {
+        throw new GradleException('Parent Firebase client is missing or ambiguous.')
+    }
+    def client = clients[0]
+    def key = client.api_key[0].current_key
+    def appId = client.client_info.mobilesdk_app_id
+    def project = config.project_info?.project_id
+    def sender = config.project_info?.project_number?.toString()
+    def fingerprint = key ? java.security.MessageDigest.getInstance('SHA-256').digest(key.getBytes('UTF-8')).encodeHex().toString() : ''
+    if (!(key ==~ /AIza[0-9A-Za-z_-]{35}/) ||
+        !fingerprint.equalsIgnoreCase('7B7F32540862AEBBC440100573FDAEBA6BF548FD0029C302FCE685EAF6778B13') ||
+        project != 'asan-app-4b7ea' || sender != '802587778210' ||
+        appId != '1:802587778210:android:463fe27d7b5d4a3d708bfb') {
+        throw new GradleException('Dedicated Parent Firebase configuration does not match the approved Parent client.')
+    }
+    return [
+        ASAN_FIREBASE_API_KEY: key,
+        ASAN_FIREBASE_APPLICATION_ID: appId,
+        ASAN_FIREBASE_PROJECT_ID: project,
+        ASAN_FIREBASE_SENDER_ID: sender,
+        ASAN_FIREBASE_STORAGE_BUCKET: config.project_info?.storage_bucket ?: '',
+        ASAN_FIREBASE_DATABASE_URL: config.project_info?.firebase_url ?: ''
+    ]
+}
+def pinnedParentFirebase = loadPinnedParentFirebase()
+
 android {
     namespace = "com.asan.parent"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -8,14 +42,21 @@ android {
         applicationId "com.asan.parent"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 17
-        versionName "17.0"
+        versionCode 18
+        versionName "18.0"
+        pinnedParentFirebase.each { name, value ->
+            buildConfigField "String", name, groovy.json.JsonOutput.toJson(value.toString())
+        }
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     // Keep Firebase configuration in the base APK for every device language.
@@ -113,6 +154,29 @@ def verifyParentFirebaseBundle = { File bundleFile ->
             versionAttribute?.getValue() != android.defaultConfig.versionCode.toString() ||
             nameAttribute?.getValue() != android.defaultConfig.versionName) {
             throw new GradleException('Parent release bundle package or version mismatch. Do not upload this bundle.')
+        }
+
+        def applicationNode = manifest.getElement().getChildList().find {
+            it.hasElement() && it.getElement().getName() == 'application'
+        }
+        def providerNames = applicationNode?.getElement()?.getChildList()?.findAll {
+            it.hasElement() && it.getElement().getName() == 'provider'
+        }?.collect { provider ->
+            provider.getElement().getAttributeList().find {
+                it.getName() == 'name' && it.getNamespaceUri() == 'http://schemas.android.com/apk/res/android'
+            }?.getValue()
+        } ?: []
+        if (!providerNames.any { it == 'com.asan.parent.ParentFirebaseInitProvider' || it == '.ParentFirebaseInitProvider' } ||
+            providerNames.contains('com.google.firebase.provider.FirebaseInitProvider')) {
+            throw new GradleException('Pinned Parent Firebase initializer missing or standard initializer still present.')
+        }
+        def nativeDexEntries = zip.entries().findAll { it.name ==~ /base\/dex\/classes\d*\.dex/ }
+        if (!nativeDexEntries.any { entry ->
+            zip.getInputStream(entry).withCloseable { stream ->
+                new String(stream.bytes, java.nio.charset.StandardCharsets.ISO_8859_1).contains(expected)
+            }
+        }) {
+            throw new GradleException('Dedicated Parent Firebase configuration missing from executable native code.')
         }
 
         def resourceTables = zip.entries().findAll { it.name.endsWith('/resources.pb') }

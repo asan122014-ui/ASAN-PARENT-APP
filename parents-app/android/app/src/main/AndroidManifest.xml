@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Permissions -->
     <uses-permission android:name="android.permission.INTERNET"/>
@@ -20,6 +21,18 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false">
+
+        <!-- Never allow Play's localized resource overlays to select the default FCM key. -->
+        <provider
+            android:name="com.google.firebase.provider.FirebaseInitProvider"
+            tools:node="remove" />
+
+        <provider
+            android:name="com.asan.parent.ParentFirebaseInitProvider"
+            android:authorities="${applicationId}.parentfirebaseinit"
+            android:exported="false"
+            android:directBootAware="true"
+            android:initOrder="101" />
 
         <!-- Firebase Notification Channel -->
         <meta-data
