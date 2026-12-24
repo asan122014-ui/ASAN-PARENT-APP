@@ -1,0 +1,42 @@
+.parent-legal {
+  box-sizing: border-box; position: fixed; inset: 0; margin: auto;
+  width: min(calc(100% - 32px), 480px);
+  max-height: min(88dvh, 760px);
+  color: #211c13; background: #fffdf8;
+  border: 1px solid #eee2c6; border-radius: 22px; padding: 0;
+  font: 15px/1.55 "ASAN Onboarding Manrope", system-ui, sans-serif;
+  overflow: hidden; box-shadow: 0 20px 64px #211c1340;
+}
+.parent-legal[open] { display: flex; flex-direction: column; }
+.parent-legal::backdrop { background: #211c1366; }
+.parent-legal__header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 16px 18px 8px; }
+.parent-legal__header h2 { margin:0; font-size:20px; font-weight:800; line-height:1.25; }
+.parent-legal__close { min-height:44px; padding:0 10px; font-weight:700; }
+.parent-legal__content { min-height:0; overflow:auto; overscroll-behavior:contain; padding:0 18px 16px; }
+.parent-legal__content h3 { font-size:15px; font-weight:800; margin: 12px 0 4px; }
+.parent-legal__content p { margin:0 0 12px; color:#514b42; }
+.parent-legal__notice { border:1px solid #e5d6b6; border-radius:10px; padding:10px; background:#fff5d1; }
+.parent-legal__text-link, .parent-legal__privacy a { min-height:44px; color:#775000; text-decoration:underline; font-weight:700; }
+.parent-legal__text-link { display:inline-flex; align-items:center; margin:-8px 0 8px; }
+.parent-legal__privacy { flex:1 1 320px; min-height:0; display:flex; flex-direction:column; padding:0 12px; }
+.parent-legal__privacy iframe { flex:1; min-height:0; width:100%; border:1px solid #ede2ce; border-radius:10px; background:#fff; }
+.parent-legal__privacy a { display:flex; align-items:center; justify-content:center; font-size:13px; }
+.parent-legal__footer { border-top:1px solid #eee2c6; padding:12px 18px 16px; background:white; }
+.parent-legal__footer label { display:flex; gap:10px; align-items:flex-start; font-size:13px; cursor:pointer; }
+.parent-legal__footer input[type="checkbox"] {
+  -webkit-appearance:none; appearance:none; box-sizing:border-box; display:block;
+  width:23px; height:23px; min-width:23px; min-height:23px; margin:0;
+  flex:0 0 23px; border:2px solid #594610; border-radius:5px;
+  background:#fff; opacity:1; visibility:visible; cursor:pointer;
+}
+.parent-legal__footer input[type="checkbox"]:checked {
+  background:#ffd400 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m4 10 4 4 8-8' fill='none' stroke='%23171717' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px 18px no-repeat;
+  border-color:#594610;
+}
+.parent-legal__actions { display:flex; gap:8px; margin-top:12px; }
+.parent-legal__actions button { flex:1; min-height:46px; border:1px solid #e5d6b6; border-radius:12px; font-weight:800; font-size:14px; }
+.parent-legal__actions button:last-child { background:#ffd400; border-color:#ffd400; }
+.parent-legal__actions button:disabled { opacity:.45; cursor:not-allowed; }
+.parent-legal :focus-visible { outline:2px solid #805500; outline-offset:2px; }
+
+.parent-legal__content section p { white-space: pre-line; }

@@ -1,9 +1,8 @@
 import { API } from "./api/api";
 import { useLocation, useNavigate } from "react-router-dom";
 import { androidBackDestination, shouldExitOnBack, EXIT_CONFIRM_MS, BACK_DEBOUNCE_MS } from "./utils/androidBackNavigation";
-import { hasReviewedParentPermissions } from "./utils/parentPermissionReview";
 import ConnectionNotice from "./components/ConnectionNotice";
-import NotificationAccess, { requestExplainedPushPermission, requestExplainedWebPermission } from "./components/NotificationAccess";
+import NotificationAccess, { requestExplainedWebPermission } from "./components/NotificationAccess";
 import {
   useEffect,
   useRef,
@@ -224,15 +223,11 @@ function App() {
       return handle;
     }
 
-    async function registerNativePush({ allowPrompt = false } = {}) {
-      if (cancelled || nativeBusy) return;
+    async function registerNativePush() {
+      if (cancelled || nativeBusy || !hasParentSession()) return;
       nativeBusy = true;
       try {
-        let permission = await PushNotifications.checkPermissions();
-        if (allowPrompt && permission.receive === "prompt" &&
-            !hasReviewedParentPermissions(localStorage)) {
-          permission = await requestExplainedPushPermission(PushNotifications);
-        }
+        const permission = await PushNotifications.checkPermissions();
         if (cancelled || permission.receive !== "granted") return;
         // Resume after a Settings grant and retry after temporary network errors.
         // Throttle real registration attempts, not denied-permission checks.
@@ -295,7 +290,8 @@ function App() {
     }
 
     const setupPushNotifications = async () => {
-      if (isNative) return registerNativePush({ allowPrompt: true });
+      if (isNative) return registerNativePush();
+      if (!hasParentSession()) return;
 
         /* =================================================
            WEB PUSH
@@ -339,17 +335,19 @@ function App() {
       };
 
     const retryNativePush = () => { void registerNativePush(); };
+    const retryWebPush = () => { void setupPushNotifications(); };
     if (isNative) {
       void retainHandle(CapacitorApp.addListener("appStateChange", state => {
         if (state.isActive) retryNativePush();
       })).catch(() => {});
       window.addEventListener("online", retryNativePush);
       window.addEventListener("asan:parent-authenticated", retryNativePush);
-    }
+    } else window.addEventListener("asan:parent-authenticated", retryWebPush);
     void setupPushNotifications();
 
     return () => {
       cancelled = true;
+      window.removeEventListener("asan:parent-authenticated", retryWebPush);
       if (isNative) {
         window.removeEventListener("online", retryNativePush);
         window.removeEventListener("asan:parent-authenticated", retryNativePush);

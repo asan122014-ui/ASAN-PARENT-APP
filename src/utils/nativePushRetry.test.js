@@ -7,7 +7,7 @@ test("native push rechecks permission on resume, online and authentication witho
  assert.match(app,/if \(state\.isActive\) retryNativePush/);
  assert.match(app,/addEventListener\("online", retryNativePush\)/);
  assert.match(app,/addEventListener\("asan:parent-authenticated", retryNativePush\)/);
- assert.match(app,/allowPrompt && permission.receive === "prompt"/);
+ assert.ok(app.includes("if (cancelled || nativeBusy || !hasParentSession()) return;"));
  assert.match(app,/permission.receive !== "granted"/);
  assert.match(app,/performance\.now\(\) - lastNativeRegistration < 30000/);
 });
