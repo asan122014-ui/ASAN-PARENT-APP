@@ -28,8 +28,9 @@ import {
   X,
 } from "lucide-react";
 
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { API } from "../../api/api";
+import { checkSelectedChildBooking, cancelKeepingSavedChildren } from "../../utils/childBookingEntry";
 import { GoogleMap, useJsApiLoader } from "@react-google-maps/api";
 
 const createEmptyForm = () => ({
@@ -360,6 +361,14 @@ function GoogleLocationPicker({ mapType, initialCoords, initialAddress, onConfir
 }
 
 function Children() {
+  const navigate = useNavigate();
+  const [childBookingBusy, setChildBookingBusy] = useState("");
+  const childBookingBusyRef = useRef(false);
+  const childBookingMounted = useRef(true);
+  useEffect(() => {
+    childBookingMounted.current = true;
+    return () => { childBookingMounted.current = false; };
+  }, []);
   const [childrenLoadError, setChildrenLoadError] = useState(false);
   /* =======================================================
      STATE
@@ -588,6 +597,51 @@ function Children() {
   /* =======================================================
      CONFIRM DIALOG
   ======================================================= */
+
+  async function openChildBooking(child) {
+    if (childBookingBusyRef.current || !child?._id) return;
+    childBookingBusyRef.current = true;
+    setChildBookingBusy(child._id);
+    try {
+      const result = await checkSelectedChildBooking(API, child._id);
+      if (!childBookingMounted.current) return;
+      if (result.kind === "book") {
+        navigate(`/book-ride?child=${encodeURIComponent(child._id)}`);
+      } else if (result.kind === "active") {
+        showMessage({ title: "Ride already booked", message: "This child already has a ride or an assigned driver. Open the booking status on Home to review it." });
+      } else if (result.kind === "pending") {
+        showConfirm({
+          title: "Request already exists",
+          message: result.shared ? "This is a shared ride request for multiple children. Cancelling will withdraw the entire request, not just this child's place. All saved child profiles will be kept." : "This child already has a ride request. You can keep it or withdraw it. The saved child profile will be kept.",
+          confirmText: "Cancel request", cancelText: "Keep request", type: "danger",
+          onConfirm: async () => {
+            if (childBookingBusyRef.current) return;
+            childBookingBusyRef.current = true;
+            setChildBookingBusy(child._id);
+            try {
+              // The server checks ownership, current request generation and payment state under lock.
+              await cancelKeepingSavedChildren(API, result.bookingId);
+              if (!childBookingMounted.current) return;
+              await fetchChildren();
+              if (childBookingMounted.current) showMessage({ title: "Request cancelled", message: "The ride request was withdrawn. Your saved child profile is still available.", type: "success" });
+            } catch (error) {
+              if (childBookingMounted.current) showMessage({ title: "Unable to cancel request", message: error.response?.data?.message || error.message || "Refresh the booking status and try again.", type: "error" });
+            } finally {
+              childBookingBusyRef.current = false;
+              if (childBookingMounted.current) setChildBookingBusy("");
+            }
+          },
+        });
+      } else {
+        showMessage({ title: "Booking already in progress", message: "This child's booking needs review on Home before you can make another request. No request was changed." });
+      }
+    } catch {
+      if (childBookingMounted.current) showMessage({ title: "Unable to check ride", message: "We couldn't verify the current request status. Check your connection and try again.", type: "error" });
+    } finally {
+      childBookingBusyRef.current = false;
+      if (childBookingMounted.current) setChildBookingBusy("");
+    }
+  }
 
   const confirmDialog =
     async () => {
@@ -1771,10 +1825,11 @@ function Children() {
 
   useEffect(() => {
     const onBack = event => {
-      if (!dialog.open && !showForm && !mapType && !locationRequestLoading && !loading) return;
+      if (!dialog.open && !showForm && !mapType && !locationRequestLoading && !loading && !childBookingBusyRef.current) return;
       event.preventDefault(); event.detail?.handle?.(); event.stopImmediatePropagation();
       // Never confirm a destructive action or start/cancel a payment on Back.
       if (loading || locationRequestLoading) return;
+      if (childBookingBusyRef.current) return;
       if (dialog.open) closeDialog();
       else if (locationPaymentPreview) setLocationPaymentPreview(null);
       else if (pendingLocationPayment) setPendingLocationPayment(null);
@@ -2746,7 +2801,7 @@ function Children() {
           <div className="parent-trips__list">
             {children.map((child, index) => (
               <ChildCard key={child._id || index} child={child} index={index}
-                onEdit={() => handleEdit(child)} onDelete={() => handleDelete(child._id)} />
+                onEdit={() => handleEdit(child)} onDelete={() => handleDelete(child._id)} onOpen={() => openChildBooking(child)} busy={Boolean(childBookingBusy)} />
             ))}
           </div>
         )}
@@ -2778,9 +2833,12 @@ function ChildCard({
   index,
   onEdit,
   onDelete,
+  onOpen,
+  busy,
 }) {
   return (
-    <article className="parent-trips__child-card">
+    <article className="parent-trips__child-card parent-trips__child-card--selectable" aria-busy={busy}
+      onClick={(event) => { if (!busy && !event.target.closest("button,a")) onOpen(); }}>
 
       <div
         className="
@@ -2861,11 +2919,10 @@ function ChildCard({
                     text-black
                   "
                 >
-                  {child?.name ||
-                    `Child ${
-                      index +
-                      1
-                    }`}
+                  <button type="button" className="parent-trips__child-select" onClick={onOpen} disabled={busy}
+                    aria-label={`Check ride for ${child?.name || "child " + (index + 1)}`}>
+                    {child?.name || `Child ${index + 1}`} <ChevronRight size={15} aria-hidden="true" />
+                  </button>
                 </h2>
 
                 {(child?.age ||
@@ -2902,7 +2959,7 @@ function ChildCard({
                 "
               >
                 <button
-                  type="button"
+                  type="button" disabled={busy}
                   onClick={
                     onEdit
                   }
@@ -2933,7 +2990,7 @@ function ChildCard({
                 </button>
 
                 <button
-                  type="button"
+                  type="button" disabled={busy}
                   onClick={
                     onDelete
                   }

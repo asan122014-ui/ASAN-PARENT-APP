@@ -1,8 +1,9 @@
-import { canReplaceDriverRequest, isReplacementDriverAllowed, replacementDetails, withdrawForDriverReplacement } from "../../utils/driverReplacement";
+import { canReplaceDriverRequest, isReplacementDriverAllowed, replacementDetails, requestDriverIdentity, quoteReplacement, withdrawForDriverReplacement } from "../../utils/driverReplacement";
 import { schoolServicePeriod, servicePeriodLabel } from "../../utils/schoolServicePeriod";
 import { isValidPreferredStartDate } from "../../utils/preferredStartDate";
 import { savedDriverLabels } from "../../utils/savedDriverLabels";
 import { previousBookingDetails } from "../../utils/previousBooking";
+import { childBookingAction, readSelectedChild, selectedChildBookingDetails } from "../../utils/childBookingEntry";
 import { createElement, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import DuplicateRideWarning from "../../components/DuplicateRideWarning";
 import { existingChildRideNames, readBookingHistoryForWarning } from "../../utils/duplicateRideWarning";
@@ -12,6 +13,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, MapPin, Clock3, Route as RouteIcon
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { API } from "../../api/api";
 import MapPicker from "../../components/MapPicker";
+import NativePickerField from "../../components/NativePickerField";
 import "./ParentBookRide.css";
 import { scrollAppTo } from "../../layout/appViewport";
 import { createEmptyChild } from "../auth/onboarding/ChildDetailsStep";
@@ -30,7 +32,13 @@ function BookRide() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const previousBookingId = searchParams.get('from');
-  const replacingPrevious = searchParams.get("replaceDriver") === "1";
+  const selectedChildId = previousBookingId ? null : searchParams.get("child");
+  const replacementMode = searchParams.get("replaceDriver");
+  const keepingPrevious = replacementMode === "keep";
+  const replacingPrevious = replacementMode === "1" || keepingPrevious;
+  const [keptBookingId, setKeptBookingId] = useState("");
+  const [keepConfirm, setKeepConfirm] = useState(false);
+  const [replacementBlocked, setReplacementBlocked] = useState(false);
   const [step, setStep] = useState(1);
   const [children, setChildren] = useState([emptyChild]);
   const [school, setSchool] = useState("");
@@ -51,7 +59,7 @@ function BookRide() {
   const [driverLabelsRetry, setDriverLabelsRetry] = useState(0);
   const savedDrivers = savedDriverLabels(getSavedDriverIds(), verifiedDrivers).filter(({id}) => isReplacementDriverAllowed(id, previousDriverId));
   useEffect(() => {
-    if (step !== 2 || driverChoice !== "existing") return;
+    if (step !== 3 && (step !== 2 || driverChoice !== "existing")) return;
     let active = true;
     const controller = new AbortController();
     setVerifiedDrivers([]);
@@ -84,6 +92,7 @@ function BookRide() {
   useLayoutEffect(() => { scrollAppTo({ top: 0, behavior: "instant" }); }, [step]);
 
   const expireQuote = useCallback(() => {
+    setKeepConfirm(false);
     setQuote(null);
     setQuoteSeconds(0);
     setDuplicateWarning(null);
@@ -112,6 +121,7 @@ function BookRide() {
   }, [step, quoteExpiry, expireQuote]);
 
   const handleBookingBack = useCallback(() => {
+    if (keepConfirm && !loading) { setKeepConfirm(false); return true; }
     if (replacementConfirm && !loading) { setReplacementConfirm(false); return true; }
     const action = schoolBookingBackAction({ step, mapMode, loading });
     if (action === "close-map") setMapMode(null);
@@ -123,7 +133,7 @@ function BookRide() {
       setStep(1);
     }
     return action !== "dashboard";
-  }, [step, mapMode, loading, replacementConfirm]);
+  }, [step, mapMode, loading, replacementConfirm, keepConfirm]);
 
   useLayoutEffect(() => {
     const onAndroidBack = (event) => {
@@ -135,32 +145,95 @@ function BookRide() {
   useEffect(() => {
     let active = true;
     const controller = new AbortController();
-    API.get("/bookings/mine", { signal: controller.signal, timeout: 10000 }).then((response) => {
+    setPreviousDetailsLoading(true);
+    setReplacementBlocked(false);
+    setKeptBookingId("");
+    setKeepConfirm(false);
+    if (replacingPrevious) { setBookingId(""); setBookingStatus(null); setRequestDelivery(null); setStep(1); setQuote(null); setQuoteSeconds(0); setError(""); setReplacementConfirm(false); }
+    if (selectedChildId) {
+      setStep(1);
+      setQuote(null);
+      setBookingId("");
+      setBookingStatus(null);
+      setRequestDelivery(null);
+      setStartDate("");
+      setPreviousDetailsMessage("");
+      Promise.all([readSelectedChild(API, selectedChildId, { signal: controller.signal }), readBookingHistoryForWarning(API)])
+        .then(([child, rows]) => {
+          if (!active) return;
+          if (childBookingAction(child, rows).kind !== "book") {
+            setReplacementBlocked(true);
+            setPreviousDetailsMessage("This child now has a booking or request in progress. Review the current booking on Home.");
+            return;
+          }
+          const saved = selectedChildBookingDetails(child);
+          setChildren(saved.children.map(item => ({ ...emptyChild, ...item })));
+          setSchool(saved.school);
+          setRoute(saved.route);
+          setVehicleType(saved.vehicleType);
+          setDriverChoice("");
+          setDriverId("");
+          setPreviousDetailsMessage("Your selected child's school and route details are filled in. Change their saved name, age or school in Children; route details can be reviewed here.");
+        }).catch(() => {
+          if (active) {
+            setReplacementBlocked(true);
+            setPreviousDetailsMessage("We couldn't verify the selected child's details. Return to Home and try again.");
+          }
+        }).finally(() => { if (active) setPreviousDetailsLoading(false); });
+      return () => { active = false; controller.abort(); };
+    }
+    API.get("/bookings/mine", { signal: controller.signal, timeout: 10000 }).then(async (response) => {
       if (!active) return;
       const rows = response.data?.data || [];
       const source = previousBookingId ? rows.find(item => String(item._id) === previousBookingId) : null;
-      const saved = replacingPrevious ? replacementDetails(source) : previousBookingDetails(previousBookingId ? [source].filter(Boolean) : rows);
-      if (previousBookingId && !saved) { setPreviousDetailsMessage('That previous booking could not be loaded. Please enter your ride details below.'); return; }
+      const saved = replacingPrevious ? replacementDetails(source, Date.now(), { keepCurrent: keepingPrevious }) : previousBookingDetails(previousBookingId ? [source].filter(Boolean) : rows);
+      if (previousBookingId && !saved) {
+        if (replacingPrevious) setReplacementBlocked(true);
+        setPreviousDetailsMessage(replacingPrevious ? "That request is no longer eligible for replacement. Return to your dashboard and refresh." : "That previous booking could not be loaded. Please enter your ride details below.");
+        return;
+      }
       if (!saved) return;
-      if (replacingPrevious) { setPreviousDriverId(saved.previousDriverId); setDriverId(""); setStartDate(saved.startDate); }
+      if (replacingPrevious) {
+        setPreviousDriverId(saved.previousDriverId); setDriverId(""); setStartDate(saved.startDate);
+        if (keepingPrevious) setKeptBookingId(previousBookingId);
+      }
       else if (previousBookingId && saved.driverId) saved.driverChoice = 'existing';
       setChildren(saved.children.map((child) => ({ ...emptyChild, ...child })));
       setSchool(saved.school);
-      setRoute(saved.route);
+      if (!replacingPrevious) setRoute(saved.route);
       setVehicleType(saved.vehicleType);
       setDriverChoice(saved.driverChoice);
       if (saved.driverId) setDriverId(saved.driverId);
       setPreviousDetailsMessage("Your previous booking details are filled in. Review and change anything before continuing. A new price will be calculated.");
+      if (replacingPrevious) {
+        try {
+          const fresh = await quoteReplacement(API, saved, controller.signal);
+          if (!active) return;
+          const validSeconds = schoolQuoteRemainingSeconds(fresh.quote?.expiresAt);
+          if (!validSeconds) throw new Error("The monthly quote has expired.");
+          setRoute({ ...saved.route, ...fresh.route });
+          setQuoteSeconds(validSeconds);
+          setQuote(fresh);
+          setStep(2);
+        } catch (err) {
+          if (!active) return;
+          setRoute(saved.route);
+          setPreviousDetailsMessage("We couldn't calculate a fresh price automatically. Your details are saved. Check the route and calculate again.");
+        }
+      }
     }).catch(() => {
-      if (active) setPreviousDetailsMessage("We couldn’t load your previous booking details. You can still enter them below.");
+      if (active) {
+        if (replacingPrevious) setReplacementBlocked(true);
+        setPreviousDetailsMessage(replacingPrevious ? "We couldn't confirm the previous request. Return to your dashboard and refresh." : "We couldn't load your previous booking details. You can still enter them below.");
+      }
     }).finally(() => { if (active) setPreviousDetailsLoading(false); });
     return () => { active = false; controller.abort(); };
-  }, [previousBookingId, replacingPrevious]);
+  }, [previousBookingId, replacingPrevious, keepingPrevious, selectedChildId]);
 
   useEffect(() => {
     const pickupCoordinates = route.pickupCoordinates;
     const dropoffCoordinates = route.dropoffCoordinates;
-    if (!pickupCoordinates || !dropoffCoordinates) {
+    if (step !== 1 || !pickupCoordinates || !dropoffCoordinates) {
       setRouteLoading(false);
       setRouteError("");
       return undefined;
@@ -185,7 +258,7 @@ function BookRide() {
       })
       .finally(() => { if (active) setRouteLoading(false); });
     return () => { active = false; };
-  }, [route.pickupCoordinates?.lat, route.pickupCoordinates?.lng, route.dropoffCoordinates?.lat, route.dropoffCoordinates?.lng]);
+  }, [route.pickupCoordinates?.lat, route.pickupCoordinates?.lng, route.dropoffCoordinates?.lat, route.dropoffCoordinates?.lng, step]);
 
   useEffect(() => {
     if (step !== 3 || !bookingId) return undefined;
@@ -215,11 +288,12 @@ function BookRide() {
       const bookingChildren = children.map((item) => ({ ...item, school: school.trim() }));
       if (!confirmed) {
         const existing = await readBookingHistoryForWarning(API);
-        const names = existingChildRideNames(bookingChildren, existing);
+        const names = existingChildRideNames(bookingChildren, existing.filter(booking => booking._id !== keptBookingId));
         if (names.length) { setDuplicateWarning({names}); return; }
       }
       setDuplicateWarning(null);
-      const response = await API.post("/bookings/quote", { children: bookingChildren, child: bookingChildren[0], vehicleType, workingDays: 26, route: { ...route, distanceKm: Number(route.distanceKm), durationMinutes: Number(route.durationMinutes || 0) } });
+      const response = await API.post("/bookings/quote", { children: bookingChildren, child: bookingChildren[0], ...(selectedChildId ? { selectedChildProfileId: selectedChildId } : {}), vehicleType, workingDays: 26, route: { ...route, distanceKm: Number(route.distanceKm), durationMinutes: Number(route.durationMinutes || 0) } });
+      if (selectedChildId && response.data?.data?.selectedChildProfileId !== selectedChildId) throw new Error("Saved-child booking verification is unavailable. Please try again when the update is live.");
       setRoute((current) => ({ ...current, distanceMeters: Number(response.data.data.route.distanceMeters), distanceKm: Number(response.data.data.route.distanceKm), durationMinutes: Number(response.data.data.route.durationMinutes) }));
       const validSeconds = schoolQuoteRemainingSeconds(response.data.data.quote?.expiresAt);
       if (!validSeconds) throw new Error("Your monthly price has expired. Calculate a fresh price to continue.");
@@ -229,17 +303,19 @@ function BookRide() {
     finally { quoteActionInFlight.current = false; setLoading(false); }
   };
   const submitRequest = async () => {
-    if (submissionInFlight.current || loading) return;
+    if (submissionInFlight.current || loading || replacementBlocked) return;
+
     if (!schoolQuoteRemainingSeconds(quote?.quote?.expiresAt)) { expireQuote(); return; }
     if (!isValidPreferredStartDate(startDate)) { setError("Choose a valid preferred start date."); return; }
     if (selectedPeriodEnded) { setError("Choose a start date with a monthly service period that has not ended."); return; }
     if (driverChoice === "existing" && !isReplacementDriverAllowed(driverId, previousDriverId)) { setError("Choose a different driver ASAN ID."); return; }
+    if (keptBookingId) { setKeepConfirm(true); return; }
     submissionInFlight.current = true;
     setError(""); setLoading(true);
     try {
       const requestRoute = { ...quote.route, pickupTime: route.pickupTime, schoolPickupTime: route.schoolPickupTime, pickupCoordinates: quote.route.pickupCoordinates || route.pickupCoordinates, dropoffCoordinates: quote.route.dropoffCoordinates || route.dropoffCoordinates };
       const bookingChildren = quote.children || children.map((item) => ({ ...item, school: school.trim() }));
-      const response = await API.post("/bookings/request", { child: bookingChildren[0], children: bookingChildren, route: requestRoute, quote: quote.quote, driverChoice, requestedDriverId: driverId, startDate });
+      const response = await API.post("/bookings/request", { child: bookingChildren[0], children: bookingChildren, ...(selectedChildId ? { selectedChildProfileId: selectedChildId } : {}), route: requestRoute, quote: quote.quote, driverChoice, requestedDriverId: driverId, startDate });
       if (driverChoice === "existing") {
         try {
           const parent = JSON.parse(localStorage.getItem("parent") || "{}");
@@ -284,6 +360,19 @@ function BookRide() {
       setError(err?.response?.data?.message || err?.message || "Could not confirm withdrawal. Please retry before requesting another driver.");
     } finally { replacementInFlight.current = false; setLoading(false); }
   };
+  const withdrawKeptRequest = async () => {
+    if (!keptBookingId || replacementInFlight.current || loading) return;
+    replacementInFlight.current = true;
+    setLoading(true); setError("");
+    try {
+      await withdrawForDriverReplacement(API, keptBookingId);
+      setKeptBookingId(""); setKeepConfirm(false);
+      if (!schoolQuoteRemainingSeconds(quote?.quote?.expiresAt)) expireQuote();
+    } catch (err) {
+      setError(err?.response?.data?.message || err?.message || "Unable to confirm withdrawal. Check the current request on your dashboard.");
+    } finally { replacementInFlight.current = false; setLoading(false); }
+  };
+  const statusDriver = requestDriverIdentity(bookingStatus, verifiedDrivers, requestDelivery?.targetDriverId || (driverChoice === "existing" ? driverId : ""));
   const driverAccepted = ["awaiting_payment","active"].includes(bookingStatus?.status) || bookingStatus?.driverRequestId?.matchingStatus === "Accepted";
   const canReplace = canReplaceDriverRequest(bookingStatus);
 
@@ -317,23 +406,23 @@ function BookRide() {
         </ol>
       </section>
       {step === 1 && previousDetailsMessage && <p role="status" className="parent-book-ride__notice">{previousDetailsMessage}</p>}
-      {step === 1 && <form onSubmit={getQuote} className="parent-book-ride__panel rounded-[20px] border bg-white p-5 shadow-[0_12px_35px_rgba(101,76,17,0.07)]"><SectionTitle icon={UserRound} title="My Children" />
+      {replacementBlocked && <button type="button" onClick={() => navigate("/app")} className="mt-3 min-h-12 w-full rounded-xl bg-[#FFD400] font-extrabold">Return to dashboard</button>}{step === 1 && !replacementBlocked && <form onSubmit={getQuote} className="parent-book-ride__panel rounded-[20px] border bg-white p-5 shadow-[0_12px_35px_rgba(101,76,17,0.07)]"><SectionTitle icon={UserRound} title="My Children" />
         <p className="-mt-2 mb-4 text-sm leading-5 text-zinc-600">Add every child who will use this shared monthly route. The price updates for the total number of children.</p>
         <div className="space-y-3">
           {children.map((item, index) => <div key={index} className="rounded-[18px] border border-[#EFE4D0] bg-[#FFFDF8] p-3">
             <div className="mb-2 flex items-center justify-between">
               <p className="text-[13px] font-extrabold uppercase tracking-[1px] text-[#9A6A00]">Child details</p>
-              {children.length > 1 && <button type="button" onClick={() => setChildren((current) => current.filter((_, itemIndex) => itemIndex !== index))} className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[14px] font-bold text-[#8D4B43]" aria-label={"Remove child " + (index + 1)}><Trash2 size={12} /> Remove</button>}
+              {children.length > 1 && !(selectedChildId && index === 0) && <button type="button" onClick={() => setChildren((current) => current.filter((_, itemIndex) => itemIndex !== index))} className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[14px] font-bold text-[#8D4B43]" aria-label={"Remove child " + (index + 1)}><Trash2 size={12} /> Remove</button>}
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <label className="col-span-2 text-sm font-bold text-zinc-700">Child name<input required value={item.name} onChange={updateChild(index, "name")} className={inputClass} placeholder="Full name" /></label>
-              <label className="text-sm font-bold text-zinc-700">Age<input required type="number" min="1" max="17" value={item.age} onChange={updateChild(index, "age")} className={inputClass} placeholder="Age" /></label>
+              <label className="col-span-2 text-sm font-bold text-zinc-700">Child name<input required readOnly={Boolean(selectedChildId && index === 0)} value={item.name} onChange={updateChild(index, "name")} className={inputClass} placeholder="Full name" /></label>
+              <label className="text-sm font-bold text-zinc-700">Age<input required readOnly={Boolean(selectedChildId && index === 0)} type="number" min="1" max="17" value={item.age} onChange={updateChild(index, "age")} className={inputClass} placeholder="Age" /></label>
               <label className="text-sm font-bold text-zinc-700">Grade<input value={item.grade} onChange={updateChild(index, "grade")} className={inputClass} placeholder="Class" /></label>
             </div>
           </div>)}
         </div>
         <button type="button" onClick={() => setChildren((current) => [...current, { ...emptyChild, school }])} className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-[14px] border border-dashed border-[#D8B24B] bg-[#F8F5EF] text-[13px] font-extrabold text-[#8A6100]"><Plus size={15} /> Add another child</button>
-        <label className="mt-4 block text-sm font-bold text-zinc-700">School<input required value={school} onChange={(event) => setSchool(event.target.value)} className={inputClass} placeholder="School name (shared route)" /></label>
+        <label className="mt-4 block text-sm font-bold text-zinc-700">School<input required readOnly={Boolean(selectedChildId)} value={school} onChange={(event) => setSchool(event.target.value)} className={inputClass} placeholder="School name (shared route)" /></label>
         <div className="mt-6"><SectionTitle icon={MapPin} title="Ride information"/></div><LocationTimeCard label="HOME" locationLabel="Home location" timeLabel="Pickup time" value={route.pickup} time={route.pickupTime} onLocation={() => setMapMode("pickup")} onTime={(event) => setRoute((current) => ({ ...current, pickupTime: event.target.value }))} /><LocationTimeCard label="SCHOOL" locationLabel="School location" timeLabel="Pickup time" value={route.dropoff} time={route.schoolPickupTime} onLocation={() => setMapMode("dropoff")} onTime={(event) => setRoute((current) => ({ ...current, schoolPickupTime: event.target.value }))} /><div className="parent-book-ride__estimate-grid" aria-busy={routeLoading}>
           <label className="parent-book-ride__estimate-field text-sm font-bold text-zinc-700">
             <span>Estimated road distance</span>
@@ -344,7 +433,8 @@ function BookRide() {
             <input readOnly required value={routeLoading ? "Loading..." : route.durationMinutes ? `${route.durationMinutes} min` : "--"} className={`${inputClass} bg-[#FFF9EE]`}/>
           </label>
         </div><label className="mt-3 block text-sm font-bold text-zinc-700">Vehicle type<select value={vehicleType} onChange={(e) => setVehicleType(e.target.value)} className={inputClass}><option value="AUTO">Auto</option><option value="VAN">Van</option></select></label><p className="mt-2 text-sm text-zinc-600">Distance and time use the Google Maps driving route between your pinned locations.</p>{routeError && <ErrorText text={routeError}/>}{error && <ErrorText text={error}/>}<button type="submit" aria-busy={loading} disabled={loading || routeLoading || !route.distanceMeters || !route.pickupCoordinates || !route.dropoffCoordinates} className="parent-book-ride__calculate"><span>{loading ? "Calculating..." : "Calculate monthly price"}</span>{loading ? <LoaderCircle aria-hidden="true" className="animate-spin motion-reduce:animate-none" size={18}/> : <ArrowRight aria-hidden="true" size={18}/>}</button></form>}
-      {step === 2 && quote && <div className="space-y-4"><div className="parent-book-ride__panel rounded-[20px] border bg-white p-5 shadow-[0_12px_35px_rgba(101,76,17,0.07)]"><SectionTitle icon={RouteIcon} title="Your monthly price"/><div className="rounded-[17px] bg-[#F8F5EF] p-4"><div className="flex flex-wrap justify-between gap-2 text-sm text-zinc-500"><span>{quote.route.distanceKm} km route · {quote.quote.childCount} {quote.quote.childCount === 1 ? "child" : "children"}</span><span role="timer" aria-live="off" className="parent-book-ride__quote-timer" data-urgent={quoteSeconds <= 60}><Clock3 size={14} aria-hidden="true"/> Expires in {formatSchoolQuoteCountdown(quoteSeconds)}</span></div><p className="mt-2 text-[13px] text-zinc-500">{(quote.children || [quote.child]).map((child) => child.name).join(", ")}</p><div className="mt-4 space-y-2 text-sm"><div><div className="flex justify-between"><span>Transport charge</span><span className="font-bold text-black">₹{Number(quote.quote.distanceCharge).toLocaleString("en-IN")}</span></div></div>{Number(quote.quote.additionalChildCharge) > 0 && <Line label="Additional child charge" value={quote.quote.additionalChildCharge}/>}<Line label={`Platform fee (${Math.round(Number(quote.quote.platformFeeRate) * 100)}%)`} value={quote.quote.platformFee}/></div><div className="mt-4 flex justify-between border-t border-[#E9DFCE] pt-4 text-lg font-extrabold"><span>Monthly total</span><span>₹{quote.quote.totalMonthly.toLocaleString("en-IN")}</span></div></div></div><div className="parent-book-ride__panel rounded-[20px] border bg-white p-5 shadow-[0_12px_35px_rgba(101,76,17,0.07)]"><SectionTitle icon={UserRound} title="Choose your driver path"/><div className="parent-book-ride__driver-options" role="group" aria-label="Choose your driver path">
+      {step === 2 && quote && <div className="space-y-4">
+        {keptBookingId && <div role="status" className="rounded-xl border border-[#E9DFCE] bg-[#FFF9EE] p-3 text-sm"><b>Your current request is still active.</b><p>Choose another driver to review. No new request will be sent unless you withdraw the original.</p></div>}<div className="parent-book-ride__panel rounded-[20px] border bg-white p-5 shadow-[0_12px_35px_rgba(101,76,17,0.07)]"><SectionTitle icon={RouteIcon} title="Your monthly price"/><div className="rounded-[17px] bg-[#F8F5EF] p-4"><div className="flex flex-wrap justify-between gap-2 text-sm text-zinc-500"><span>{quote.route.distanceKm} km route · {quote.quote.childCount} {quote.quote.childCount === 1 ? "child" : "children"}</span><span role="timer" aria-live="off" className="parent-book-ride__quote-timer" data-urgent={quoteSeconds <= 60}><Clock3 size={14} aria-hidden="true"/> Expires in {formatSchoolQuoteCountdown(quoteSeconds)}</span></div><p className="mt-2 text-[13px] text-zinc-500">{(quote.children || [quote.child]).map((child) => child.name).join(", ")}</p><div className="mt-4 space-y-2 text-sm"><div><div className="flex justify-between"><span>Transport charge</span><span className="font-bold text-black">₹{Number(quote.quote.distanceCharge).toLocaleString("en-IN")}</span></div></div>{Number(quote.quote.additionalChildCharge) > 0 && <Line label="Additional child charge" value={quote.quote.additionalChildCharge}/>}<Line label={`Platform fee (${Math.round(Number(quote.quote.platformFeeRate) * 100)}%)`} value={quote.quote.platformFee}/></div><div className="mt-4 flex justify-between border-t border-[#E9DFCE] pt-4 text-lg font-extrabold"><span>Monthly total</span><span>₹{quote.quote.totalMonthly.toLocaleString("en-IN")}</span></div></div></div><div className="parent-book-ride__panel rounded-[20px] border bg-white p-5 shadow-[0_12px_35px_rgba(101,76,17,0.07)]"><SectionTitle icon={UserRound} title="Choose your driver path"/><div className="parent-book-ride__driver-options" role="group" aria-label="Choose your driver path">
           <DriverPathButton icon={UserRound} title="I already have a driver" description="Send this request to a verified ASAN driver." selected={driverChoice === "existing"} disabled={loading} onClick={() => setDriverChoice("existing")} />
           <DriverPathButton icon={Search} title="I need a new driver" description="We will search for an available driver near your route." selected={driverChoice === "new"} disabled={loading} onClick={() => setDriverChoice("new")} />
         </div>{driverChoice === "existing" && <div className="mt-4">
@@ -358,13 +448,14 @@ function BookRide() {
           {driverChoice === "existing" && !isReplacementDriverAllowed(driverId, previousDriverId) && <p role="alert" className="mt-2 text-xs text-red-700">Choose a different driver ASAN ID.</p>}
           {driverLabelsLoading && <p role="status" className="mt-2 text-xs text-zinc-500">Loading saved driver names...</p>}
           {driverLabelsError && <p role="status" className="mt-2 text-xs text-zinc-600">Could not load driver names. <button type="button" className="font-bold underline" disabled={loading} onClick={() => setDriverLabelsRetry(n => n + 1)}>Try again</button></p>}
-        </div>}<label className="mt-4 block text-sm font-bold text-zinc-700">Preferred start date <span className="text-[#B91C1C]" aria-hidden="true">*</span><input type="date" required value={startDate} onChange={(e) => { setStartDate(e.target.value); if (error === "Choose a valid preferred start date.") setError(""); }} className={inputClass} disabled={loading} aria-describedby="preferred-start-date-hint"/></label><p id="preferred-start-date-hint" className="mt-1 text-xs text-zinc-600">Select your start date to send the driver request.</p>{selectedServicePeriod && <div className="mt-2 rounded-xl bg-[#F8F5EF] p-3 text-sm text-zinc-700"><b>Monthly service dates</b><p>{servicePeriodLabel(selectedServicePeriod.startsAt, selectedServicePeriod.endsAt)}</p><p className="mt-1 text-xs">{selectedPeriodEnded ? "This monthly period has ended. Choose a new start date." : "One month from your selected start date, after payment is confirmed."}</p></div>}{error && <ErrorText text={error}/>}<button disabled={loading || quoteSeconds <= 0 || !driverChoice || !isValidPreferredStartDate(startDate) || selectedPeriodEnded || (driverChoice === "existing" && (driverId.length < 3 || !isReplacementDriverAllowed(driverId, previousDriverId)))} onClick={submitRequest} className="mt-5 flex min-h-[52px] w-full items-center justify-between rounded-[17px] bg-black px-5 font-extrabold text-white disabled:opacity-40"><span>{loading ? "Sending request..." : "Send driver request"}</span>{loading ? <LoaderCircle className="animate-spin" size={18}/> : <ArrowRight size={18}/>}</button></div></div>}
+        </div>}<label className="mt-4 block text-sm font-bold text-zinc-700">Preferred start date <span className="text-[#B91C1C]" aria-hidden="true">*</span><NativePickerField type="date" required value={startDate} aria-label="Preferred start date" onChange={(e) => { setStartDate(e.target.value); if (error === "Choose a valid preferred start date.") setError(""); }} className={inputClass} disabled={loading} aria-describedby={selectedServicePeriod ? undefined : "preferred-start-date-hint"}/></label>{!selectedServicePeriod && <p id="preferred-start-date-hint" className="mt-1 text-xs text-zinc-600">Select your start date to send the driver request.</p>}{selectedServicePeriod && <div className="mt-2 rounded-xl bg-[#F8F5EF] p-3 text-sm text-zinc-700"><b>Monthly service dates</b><p>{servicePeriodLabel(selectedServicePeriod.startsAt, selectedServicePeriod.endsAt)}</p><p className="mt-1 text-xs">{selectedPeriodEnded ? "This monthly period has ended. Choose a new start date." : "One month from your selected start date, after payment is confirmed."}</p></div>}{error && <ErrorText text={error}/>}{keepConfirm && <div className="mt-3 grid gap-2"><button type="button" disabled={loading} onClick={withdrawKeptRequest} className="min-h-11 rounded-xl bg-[#FFD400] font-extrabold">{loading ? "Withdrawing..." : "Withdraw current request"}</button><button type="button" disabled={loading} onClick={() => setKeepConfirm(false)} className="min-h-11 rounded-xl border bg-white font-bold">Keep current request</button><p className="text-xs">After withdrawal is confirmed, you can send the new request. If you leave now your current request stays active.</p></div>}<button disabled={loading || quoteSeconds <= 0 || !driverChoice || !isValidPreferredStartDate(startDate) || selectedPeriodEnded || (driverChoice === "existing" && (driverId.length < 3 || !isReplacementDriverAllowed(driverId, previousDriverId))) || replacementBlocked || keepConfirm} onClick={submitRequest} className="mt-5 flex min-h-[52px] w-full items-center justify-between rounded-[17px] bg-black px-5 font-extrabold text-white disabled:opacity-40"><span>{loading ? "Sending request..." : keptBookingId ? "Review replacement" : "Send driver request"}</span>{loading ? <LoaderCircle className="animate-spin" size={18}/> : <ArrowRight size={18}/>}</button></div></div>}
       {step === 3 && <div className="parent-book-ride__panel rounded-[20px] border bg-white p-7 text-center shadow-[0_12px_35px_rgba(101,76,17,0.07)]">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#FFF0B5] text-[#6B5418]"><CheckCircle2 size={30}/></div>
         <h2 className="mt-4 text-2xl font-extrabold">{directDeliveryFailed ? "Request needs attention" : "Request sent"}</h2>
         <p className="mt-2 text-sm leading-6 text-zinc-500">{driverAccepted ? "Your driver has accepted the request." : directDeliveryFailed ? bookingStatus?.driverRequestId?.rejectionReason || "This request is no longer waiting for a response. You can request another driver." : driverChoice === "existing" ? `Your request was sent to ASAN ID ${requestDelivery?.targetDriverId || driverId.trim().toUpperCase()}. We’re waiting for the driver to accept.` : waitingForAdmin ? "Your request is with the institute. An administrator will select a driver." : "The institute selected a driver. We’re waiting for the driver to accept."}</p>
         <div className="mt-5 rounded-[18px] bg-[#F8F5EF] p-4 text-left">
           <p className="text-[14px] font-extrabold uppercase tracking-[1.5px] text-[#6B5418]">Request progress</p>
+          {statusDriver.driverId && <div className="mt-3 space-y-1 text-sm text-zinc-700"><p><b>Driver ASAN ID:</b> {statusDriver.driverId}</p><p><b>Driver name:</b> {statusDriver.name || (driverLabelsLoading ? "Loading..." : "Name unavailable")}</p></div>}
           <div className="mt-3 flex items-start gap-3">
             <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${driverAccepted ? "bg-[#E8F4EC] text-[#27804B]" : "bg-[#FFF1C8] text-[#B77D00]"}`}>{driverAccepted ? <CheckCircle2 size={15}/> : <Clock3 size={15}/>}</span>
             <div><p className="text-[13px] font-extrabold">{driverAccepted ? "Driver accepted" : directDeliveryFailed ? "Offer not delivered" : waitingForAdmin ? "Waiting for admin assignment" : "Waiting for driver acceptance"}</p><p className="mt-1 text-sm leading-5 text-zinc-600">{driverAccepted ? "Your booking is ready for the next step." : directDeliveryFailed ? "Choose another driver to continue." : driverChoice === "existing" ? `Offer sent to ASAN ID ${requestDelivery?.targetDriverId || driverId.trim().toUpperCase()}` : waitingForAdmin ? "We’ll update you when the institute assigns a driver." : "Your request has been sent to the driver selected by the institute."}</p></div>
@@ -373,7 +464,7 @@ function BookRide() {
         </div>
         {error && <ErrorText text={error}/>}
         {driverAccepted && <button onClick={() => navigate(`/booking-payment/${bookingId}`)} className="mt-5 h-12 w-full rounded-[15px] bg-[#FFD400] font-extrabold">{bookingStatus?.status === "active" ? "View payment receipt" : "Pay monthly price"}</button>}
-        {(canReplace || replacementConfirm) && (replacementConfirm ? <div className="mt-4 rounded-[16px] border border-[#E9DFCE] bg-[#FFF9EE] p-4 text-left"><p className="font-extrabold">Request another driver?</p><p className="mt-1 text-sm text-zinc-600">Your previous request will be withdrawn first. Your child, route and preferred start date stay saved. No new request is sent until you choose a driver again.</p><div className="mt-3 grid gap-2"><button type="button" disabled={loading} onClick={replaceDriver} className="min-h-11 rounded-xl bg-[#FFD400] font-extrabold disabled:opacity-50">{loading ? "Withdrawing request..." : "Withdraw and choose another driver"}</button><button type="button" disabled={loading} onClick={() => setReplacementConfirm(false)} className="min-h-11 rounded-xl border bg-white font-bold disabled:opacity-50">Keep current request</button></div></div> : <button type="button" disabled={loading} onClick={() => {setError(""); setReplacementConfirm(true);}} className="mt-5 h-12 w-full rounded-[15px] border border-[#E9DFCE] bg-white font-extrabold text-[#8A6100]">Request another driver</button>)}
+        {(canReplace || replacementConfirm) && (replacementConfirm ? <div className="mt-4 rounded-[16px] border border-[#E9DFCE] bg-[#FFF9EE] p-4 text-left"><p className="font-extrabold">Request another driver?</p><p className="mt-1 text-sm text-zinc-600">Withdraw the previous request now, or keep it active while reviewing a different driver. Only one request can continue to payment.</p><div className="mt-3 grid gap-2"><button type="button" disabled={loading} onClick={replaceDriver} className="min-h-11 rounded-xl bg-[#FFD400] font-extrabold disabled:opacity-50">{loading ? "Withdrawing request..." : "Withdraw and choose another driver"}</button><button type="button" disabled={loading} onClick={() => navigate("/book-ride?from=" + encodeURIComponent(bookingId) + "&replaceDriver=keep")} className="min-h-11 rounded-xl bg-[#FFF1C8] font-extrabold disabled:opacity-50">Keep and choose another driver</button><button type="button" disabled={loading} onClick={() => setReplacementConfirm(false)} className="min-h-11 rounded-xl border bg-white font-bold disabled:opacity-50">Keep current request</button></div></div> : <button type="button" disabled={loading} onClick={() => {setError(""); setReplacementConfirm(true);}} className="mt-5 h-12 w-full rounded-[15px] border border-[#E9DFCE] bg-white font-extrabold text-[#8A6100]">Request another driver</button>)}
         <button disabled={loading} onClick={() => navigate("/app")} className="mt-6 h-12 w-full rounded-[15px] bg-[#FFD400] font-extrabold">Return to dashboard</button>
       </div>}
       </>}
@@ -394,7 +485,7 @@ function DriverPathButton({icon: Icon, title, description, selected, disabled, o
     <span className="parent-book-ride__driver-indicator" aria-hidden="true">{selected ? <CheckCircle2 size={22}/> : <ArrowRight size={18}/>}</span>
   </button>;
 }
-function LocationTimeCard({ label, locationLabel, timeLabel, value, time, onLocation, onTime }) { return <section className="mt-4"><p className="mb-2 text-[13px] font-extrabold text-black">{label}</p><div className="overflow-hidden rounded-[19px] border border-[#E9DFCE] bg-white"><button type="button" onClick={onLocation} className="flex w-full items-center gap-3 border-b border-[#E9DFCE] px-3 py-3 text-left"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[#FFF0B5] text-[#6B5418]"><MapPin size={18}/></span><span className="min-w-0 flex-1"><span className="block text-sm text-zinc-600">{locationLabel}</span><span className="mt-1 block truncate text-sm font-semibold">{value || (label === "HOME" ? "Select home location" : "Select school location")}</span></span><Search size={16} className="shrink-0 text-emerald-500"/></button><label className="flex items-center gap-3 px-3 py-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[#FFF0B5] text-[#6B5418]"><Clock3 size={18}/></span><span className="min-w-0 flex-1"><span className="block text-sm text-zinc-600">{timeLabel}</span><input required type="time" value={time} onChange={onTime} className="parent-book-ride__time" /></span></label></div></section>; }
+function LocationTimeCard({ label, locationLabel, timeLabel, value, time, onLocation, onTime }) { return <section className="mt-4"><p className="mb-2 text-[13px] font-extrabold text-black">{label}</p><div className="overflow-hidden rounded-[19px] border border-[#E9DFCE] bg-white"><button type="button" onClick={onLocation} className="flex w-full items-center gap-3 border-b border-[#E9DFCE] px-3 py-3 text-left"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[#FFF0B5] text-[#6B5418]"><MapPin size={18}/></span><span className="min-w-0 flex-1"><span className="block text-sm text-zinc-600">{locationLabel}</span><span className="mt-1 block truncate text-sm font-semibold">{value || (label === "HOME" ? "Select home location" : "Select school location")}</span></span><Search size={16} className="shrink-0 text-emerald-500"/></button><label className="flex items-center gap-3 px-3 py-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[#FFF0B5] text-[#6B5418]"><Clock3 size={18}/></span><span className="min-w-0 flex-1"><span className="block text-sm text-zinc-600">{timeLabel}</span><NativePickerField required type="time" aria-label={timeLabel} value={time} fallbackPeriod={label === "HOME" ? "AM" : "PM"} onChange={onTime} className="parent-book-ride__time" /></span></label></div></section>; }
 function SectionTitle({ icon, title }) { return <div className="mb-4 flex items-center gap-3"><div className="flex h-10 w-10 items-center justify-center rounded-[13px] bg-[#FFF0B5] text-[#6B5418]">{createElement(icon, { size: 18 })}</div><h2 className="text-lg font-extrabold">{title}</h2></div>; }
 function Line({ label, value }) { return <div className="flex justify-between"><span>{label}</span><span className="font-bold text-black">₹{Number(value).toLocaleString("en-IN")}</span></div>; }
 function ErrorText({ text }) { return <p role="alert" className="parent-book-ride__error">{text}</p>; }

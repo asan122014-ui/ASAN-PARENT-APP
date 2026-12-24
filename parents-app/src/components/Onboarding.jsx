@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import BrandLogo from "./BrandLogo";
-import ParentLegalModal from "./ParentLegalModal";
-import OnboardingPermissions from "./OnboardingPermissions";
-import { Capacitor } from "@capacitor/core";
 import "./Onboarding.css";
 
 const slides = [
@@ -17,14 +14,6 @@ export default function Onboarding({ onComplete }) {
   const railRef = useRef(null);
   const dotsRef = useRef(null);
   const [current, setCurrent] = useState(0);
-  const [showLegal, setShowLegal] = useState(false);
-  const [showPermissions, setShowPermissions] = useState(false);
-  function afterAgreement() {
-    if (Capacitor.getPlatform() === "android") {
-      setShowLegal(false);
-      setShowPermissions(true);
-    } else onComplete();
-  }
   const last = slides.length - 1;
   const clamp = (index) => Math.max(0, Math.min(index, last));
 
@@ -47,7 +36,7 @@ export default function Onboarding({ onComplete }) {
 
   useEffect(() => {
     const onBack = event => {
-      if (showLegal || showPermissions || current === 0) return;
+      if (current === 0) return;
       event.preventDefault();
       event.detail?.handle?.();
       event.stopImmediatePropagation();
@@ -55,22 +44,13 @@ export default function Onboarding({ onComplete }) {
     };
     window.addEventListener("asan:android-back", onBack, true);
     return () => window.removeEventListener("asan:android-back", onBack, true);
-  }, [current, showLegal, showPermissions]);
+  }, [current]);
 
   function handleKeys(event) {
     const actions = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: last };
     if (!Object.hasOwn(actions, event.key)) return;
     event.preventDefault();
     goTo(actions[event.key]);
-  }
-
-  if (showPermissions) {
-    return createPortal(
-      <main className="parent-intro" aria-label="ASAN Rides permission review">
-        <OnboardingPermissions onComplete={onComplete} />
-      </main>,
-      document.getElementById("root")
-    );
   }
 
   return createPortal(
@@ -124,10 +104,9 @@ export default function Onboarding({ onComplete }) {
 
       <footer className="parent-intro__action">
         {current === last && (
-          <button type="button" className="parent-intro__start" onClick={() => setShowLegal(true)}>Get started</button>
+          <button type="button" className="parent-intro__start" onClick={onComplete}>Get started</button>
         )}
       </footer>
-      {showLegal && <ParentLegalModal requireAgreement onClose={() => setShowLegal(false)} onAgree={afterAgreement} />}
     </main>,
     document.getElementById("root")
   );

@@ -8,7 +8,8 @@ test("preferred start date must be a real calendar date",()=>{
 });
 test("both driver paths require an explicit date before sending the request",()=>{
  const source=readFileSync(new URL("../pages/main/BookRide.jsx",import.meta.url),"utf8");
- assert.match(source,/<input type="date" required value=\{startDate\}/);
+ assert.match(source,/<NativePickerField type="date" required value=\{startDate\}/);
+ assert.match(source,/!selectedServicePeriod && <p id="preferred-start-date-hint"/);
  assert.match(source,/if \(!isValidPreferredStartDate\(startDate\)\) \{ setError/);
  assert.match(source,/disabled=\{loading \|\| quoteSeconds <= 0 \|\| !driverChoice \|\| !isValidPreferredStartDate\(startDate\)/);
  assert.match(source,/requestedDriverId: driverId, startDate/);

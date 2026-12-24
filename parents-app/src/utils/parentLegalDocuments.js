@@ -1,18 +1,39 @@
 // Operator approved this wording for local build review only. Public release needs review.
 export const termsApproved = true;
-export const termsVersion = "parent-terms-2026-12-23-local";
+export const termsVersion = "parent-terms-2026-12-24-signin";
 export const privacyPolicyUrl = "https://privacypolicy.asanrides.com/";
 export const privacyPolicyVersion = "2026-10-12";
 export const legalAgreementKey = "asanrides_parent_legal_agreement";
 
 export const parentTerms = [
-  ["1. About ASAN Rides", "ASAN Rides helps parents and guardians arrange rides, communicate with transport partners, and view journey updates. Institute-managed transport is coordinated through the relevant institute."],
-  ["2. Your account and child details", "Use an account you are authorized to use. Provide accurate contact, child, school, pickup and drop-off information, and keep it up to date. Only a parent or authorized guardian should provide a child's information. Do not share your password or verification codes."],
-  ["3. Ride requests and confirmation", "A request is not a confirmed service. Check the driver's response, booking status, service dates and payment or eligible waiver confirmation in the app before relying on the booking. Route, distance and arrival times are estimates and may change."],
-  ["4. Charges, payments and cancellations", "Review the displayed transport charge, platform fee, service dates and total before confirming. Payments are processed through the available payment provider. Eligible unpaid requests may be cancelled in the app. If payment has started, check its status before retrying or requesting cancellation. Contact support about disputes or refunds."],
-  ["5. Safe and responsible use", "Parents and guardians should coordinate safe pickup and drop-off arrangements and inform the assigned driver or institute of relevant changes. Use the app for legitimate ride coordination. Do not misuse another account, submit false information or interfere with trip verification. In an emergency, contact appropriate emergency services directly."],
-  ["6. Privacy and permissions", "The Privacy Policy explains what information ASAN Rides collects, how it is used, when it is shared, and your choices. Review it before continuing. Device permissions are handled separately and can be managed in device settings."],
-  ["7. Support and account requests", "For booking, billing, account or privacy assistance, contact asan122014@gmail.com. Do not include verification codes, passwords or card details. Account deletion and data requests are described in the Privacy Policy."],
+  [
+    "1. Eligibility and account details",
+    "Users must be at least 18 years of age. Parents or legal guardians must provide accurate personal, student and contact details and keep them updated. Users must protect their account credentials and OTPs."
+  ],
+  [
+    "2. Ride bookings and schedules",
+    "Users must provide accurate pickup and drop-off locations, timings and preferred service start dates. Ride bookings are subject to driver availability and confirmation."
+  ],
+  [
+    "3. Daily attendance and holidays",
+    "Parents must update their child\u2019s attendance status for each scheduled school or tuition ride. If the child will be absent or on holiday, the parent must inform the driver through the app by the previous day. In case of an unexpected absence or emergency, the parent should notify the driver as soon as possible."
+  ],
+  [
+    "4. Safety and responsibilities",
+    "Parents must ensure that their child is ready at the agreed pickup time and that appropriate arrangements are made for receiving the child. Users must treat drivers and other passengers respectfully and promptly report safety concerns."
+  ],
+  [
+    "5. Payments, cancellations and changes",
+    "Users must review the applicable charges and service period before confirming a booking. Cancellation, refund and schedule-change requests are subject to the applicable booking terms and law. Changes must be communicated in advance."
+  ],
+  [
+    "6. Privacy Policy and personal information",
+    "Information collected may include the parent\u2019s name, email and phone number; student name, age, class and school; pickup and drop-off addresses; ride schedules, attendance, payment records and device notification information. This information is used to manage accounts, coordinate transportation, process payments, provide ride updates and support users. Relevant details may be shared with authorized parties when necessary to provide the requested service.\n\nDevice permissions are requested only for relevant features. Contact information selected by the user is used for the requested booking. Users may manage permissions through their device settings and request access, correction or deletion of their personal data, subject to applicable requirements."
+  ],
+  [
+    "7. Support and acceptance",
+    "Users may report concerns through Help & Support. Nothing in these terms limits mandatory consumer rights. By selecting the agreement checkbox and continuing, users acknowledge that they have read and accepted these terms."
+  ]
 ];
 
 export function recordParentLegalAgreement(storage, checked, now = Date.now()) {
@@ -21,4 +42,13 @@ export function recordParentLegalAgreement(storage, checked, now = Date.now()) {
     termsVersion, privacyPolicyVersion, acceptedAt: new Date(now).toISOString(),
   }));
   return true;
+}
+
+export function hasAcceptedParentLegalAgreement(storage) {
+  try {
+    const agreement = JSON.parse(storage.getItem(legalAgreementKey));
+    return Boolean(agreement && agreement.termsVersion === termsVersion &&
+      agreement.privacyPolicyVersion === privacyPolicyVersion &&
+      typeof agreement.acceptedAt === "string" && Number.isFinite(Date.parse(agreement.acceptedAt)));
+  } catch { return false; }
 }

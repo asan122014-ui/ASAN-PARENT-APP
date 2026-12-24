@@ -162,3 +162,9 @@
   .parent-trips__child-card .parent-trips__child-identity { flex-direction: column; }
   .parent-trips__child-card .parent-trips__child-controls { justify-content: space-between; width: 100%; }
 }
+
+.parent-trips__child-card--selectable { cursor: pointer; }
+.parent-trips__child-card--selectable[aria-busy="true"] { cursor: progress; }
+.parent-trips__child-select { display: inline-flex; align-items: center; gap: 4px; text-align: left; color: inherit; font: inherit; max-width: 100%; border: 0; padding: 0; background: transparent; }
+.parent-trips__child-select svg { flex: none; color: #8a6100; }
+.parent-trips__child-select:focus-visible { outline: 2px solid #222; outline-offset: 3px; }

@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import { CircleAlert } from "lucide-react";
 import BrandLogo from "../../../components/BrandLogo";
+import ParentLegalModal from "../../../components/ParentLegalModal";
+import { privacyPolicyUrl } from "../../../utils/parentLegalDocuments";
 import "./ParentLoginStep.css";
 
 export default function ParentLoginStep({
@@ -10,14 +12,20 @@ export default function ParentLoginStep({
   onRegister,
   loading = false,
   error = "",
+  accepted = false,
+  showAgreement = true,
+  onAcceptAgreement,
+  permissionPending = false,
+  agreementError = "",
 }) {
+  const [showTerms, setShowTerms] = useState(false);
   const [localError, setLocalError] = useState("");
   const emailRef = useRef(null);
   const message = localError || error;
 
   function handleSubmit(event) {
     event.preventDefault();
-    if (loading) return;
+    if (loading || !accepted || permissionPending) return;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setLocalError(email.trim() ? "Enter a valid email address, like name@example.com." : "Enter your email address to get a sign-in code.");
       return;
@@ -43,7 +51,7 @@ export default function ParentLoginStep({
         />
         <div className="parent-auth-entry__modes" role="group" aria-label="Account action">
           <button type="button" aria-pressed="true" onClick={() => emailRef.current?.focus()}>Sign in</button>
-          <button type="button" onClick={onRegister} disabled={loading}>Sign up</button>
+          <button type="button" onClick={onRegister} disabled={loading || !accepted || permissionPending}>Sign up</button>
         </div>
         <form onSubmit={handleSubmit} noValidate>
           <div className={message ? "parent-auth-entry__field parent-auth-entry__field--error" : "parent-auth-entry__field"}>
@@ -66,13 +74,21 @@ export default function ParentLoginStep({
             />
           </div>
           {message && <p className="parent-auth-entry__error" id="parent-auth-error" role="alert"><CircleAlert size={18} aria-hidden="true" /><span>{message}</span></p>}
-          <button type="submit" className="parent-auth-entry__continue" disabled={loading}>
+          <button type="submit" className="parent-auth-entry__continue" disabled={loading || !accepted || permissionPending}>
             {loading ? "Sending code…" : "Send OTP"}
           </button>
         </form>
-        <p className="parent-auth-entry__legal">
-          Read our <a href="https://privacypolicy.asanrides.com/" target="_blank" rel="noreferrer">Privacy Policy</a>.
-        </p>
+        <div className="parent-auth-entry__legal">
+          <button className="parent-auth-entry__legal-link" type="button" onClick={() => setShowTerms(true)}>Read our Terms &amp; Conditions</button>
+          <a href={privacyPolicyUrl} target="_blank" rel="noopener noreferrer">Read our Privacy Policy</a>
+        </div>
+        {showAgreement && <label className="parent-auth-entry__agreement">
+          <input type="checkbox" checked={accepted} disabled={accepted || permissionPending} onChange={event => onAcceptAgreement(event.target.checked)} />
+          <span>I have read and agree to the Terms &amp; Conditions and Privacy Policy.</span>
+        </label>}
+        {agreementError && <p className="parent-auth-entry__error" role="alert">{agreementError}</p>}
+        {permissionPending && <p className="parent-auth-entry__permission-note" role="status">Please respond to the optional Android permission prompts.</p>}
+        {showTerms && <ParentLegalModal requireAgreement={false} onClose={() => setShowTerms(false)} />}
       </div>
     </main>
   );

@@ -11,6 +11,8 @@ export function androidBackDestination({ pathname, signedIn, activeTab, onboardi
   if (path==="/book-tuition") return {kind:"route",to:"/app?tab=home&ride=tuition",tab:"home"};
   return {kind:"route",to:"/app?tab=home",tab:"home"};
 }
+export const EXIT_CONFIRM_MS = 3000;
+export const BACK_DEBOUNCE_MS = 120;
 export function shouldExitOnBack(last,now) {
-  return Number.isFinite(last) && last > 0 && Number.isFinite(now) && now-last>=250 && now-last<2000;
+  return Number.isFinite(last) && last > 0 && Number.isFinite(now) && now-last>=BACK_DEBOUNCE_MS && now-last<EXIT_CONFIRM_MS;
 }

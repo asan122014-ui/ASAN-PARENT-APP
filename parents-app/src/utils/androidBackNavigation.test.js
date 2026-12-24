@@ -19,8 +19,9 @@ test("signed-out unknown route returns to login, authenticated route never does"
 test("exit requires two deliberate back actions, not duplicate native callbacks",()=>{
  assert.equal(shouldExitOnBack(0,10000),false);
  assert.equal(shouldExitOnBack(10000,10025),false);
- assert.equal(shouldExitOnBack(10000,10400),true);
- assert.equal(shouldExitOnBack(10000,12000),false);
+ assert.equal(shouldExitOnBack(10000,10150),true);
+ assert.equal(shouldExitOnBack(10000,12500),true);
+ assert.equal(shouldExitOnBack(10000,13000),false);
 });
 test("native root uses explicit router targets and removes late listener registrations",()=>{
  const source=readFileSync(new URL("../App.jsx",import.meta.url),"utf8");
@@ -56,10 +57,24 @@ test("Home exit requires visible in-app confirmation and resets on navigation",(
  assert.match(source,/addEventListener\("asan:native-back", onBack\)/);
  assert.match(source,/removeEventListener\("asan:native-back", onBack\)/);
  assert.match(source,/exitPromptVisibleRef\.current && shouldExitOnBack/);
- assert.match(source,/CapacitorApp\.minimizeApp\(/);
- assert.doesNotMatch(source,/CapacitorApp\.exitApp\(/);
+ assert.match(source,/CapacitorApp\.exitApp\(/);
+ assert.match(source,/exitPromptVisibleRef\.current = true/);
+ assert.doesNotMatch(source,/addEventListener\("pointerdown", resetExit/);
+ assert.match(source,/addEventListener\("click", resetExit/);
  assert.match(source,/Press back again to exit/);
  assert.match(source,/performance\.now\(\)/);
- assert.match(source,/setTimeout\(resetExit, 2000\)/);
- assert.match(source,/visibilitychange", resetExit/);
+ assert.match(source,/setTimeout\(resetExit, EXIT_CONFIRM_MS\)/);
+ assert.match(source,/visibilitychange", resetOnHidden/);
+});
+
+
+test("shared map consumes native Back before dashboard exit or profile tab history",()=>{
+ const map=readFileSync(new URL("../components/MapPicker.jsx",import.meta.url),"utf8");
+ assert.match(map,/addEventListener\("asan:android-back", onAndroidBack, true\)/);
+ assert.match(map,/event\.stopImmediatePropagation\(\)/);
+ assert.match(map,/backRef\.current\(\)/);
+ const home=readFileSync(new URL("../pages/main/Home.jsx",import.meta.url),"utf8");
+ assert.match(home,/onBack=\{\(\) => setShowHomeMap\(false\)\}/);
+ const profile=readFileSync(new URL("../pages/main/Profile.jsx",import.meta.url),"utf8");
+ assert.match(profile,/onBack=\{dismiss\}/);
 });

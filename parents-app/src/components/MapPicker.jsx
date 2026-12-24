@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -54,6 +55,22 @@ function MapPicker({
     libraries:
       GOOGLE_MAP_LIBRARIES,
   });
+
+  // All map entry points use the same Back behavior, including dashboard and Profile.
+  // A map must close before tab history or the root double-Back exit handler.
+  const backRef = useRef(onBack);
+  backRef.current = onBack;
+  useLayoutEffect(() => {
+    const onAndroidBack = event => {
+      if (event.defaultPrevented || typeof backRef.current !== "function") return;
+      event.preventDefault();
+      event.detail?.handle?.();
+      event.stopImmediatePropagation();
+      backRef.current();
+    };
+    window.addEventListener("asan:android-back", onAndroidBack, true);
+    return () => window.removeEventListener("asan:android-back", onAndroidBack, true);
+  }, []);
 
   const mapRef = useRef(null);
   const addressLookup = useRef(0);

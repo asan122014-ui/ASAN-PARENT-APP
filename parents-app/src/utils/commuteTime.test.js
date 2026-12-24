@@ -15,14 +15,16 @@ test("Office and Tuition use the same required native clock as school; one-way r
  const src=readFileSync(new URL("../pages/main/CommuteBooking.jsx",import.meta.url),"utf8");
  assert.match(src,/<RideTimeField label="Pickup time"[^>]*onChange=\{setPickupTime\}/);
  assert.match(src,/direction === "return" && <RideTimeField label="Return time"[^>]*onChange=\{setReturnTime\}/);
- assert.match(src,/<input type="time" lang="en-US" step=\{60\} required/);
+ assert.match(src,/<NativePickerField type="time" required aria-label=\{label\}/);
+ const native=readFileSync(new URL("../components/NativePickerField.jsx",import.meta.url),"utf8");
+ assert.match(native,/type=\{type\}/); assert.match(native,/step=\{type === "time" \? 60 : undefined\}/);
  assert.match(src,/returnTime: direction === "return" \? time24\(returnTime\) : null/);
 });
 
 test("Office and Tuition require explicit start date and matching quoted service period",()=>{
  const src=readFileSync(new URL("../pages/main/CommuteBooking.jsx",import.meta.url),"utf8");
  assert.match(src,/const \[startDate, setStartDate\] = useState\(""\)/);
- assert.match(src,/aria-label="Preferred start date" type="date" required min=\{indiaToday\(\)\}/);
+ assert.match(src,/<NativePickerField aria-label="Preferred start date" type="date" required min=\{indiaToday\(\)\}/);
  assert.match(src,/estimate.startDate !== startDate/);
  assert.match(src,/fare.startDate !== startDate/);
  assert.match(src,/Service &amp; billing period/);

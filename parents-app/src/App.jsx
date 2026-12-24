@@ -1,9 +1,8 @@
 import { API } from "./api/api";
 import { useLocation, useNavigate } from "react-router-dom";
-import { androidBackDestination, shouldExitOnBack } from "./utils/androidBackNavigation";
-import { hasReviewedParentPermissions } from "./utils/parentPermissionReview";
+import { androidBackDestination, shouldExitOnBack, EXIT_CONFIRM_MS, BACK_DEBOUNCE_MS } from "./utils/androidBackNavigation";
 import ConnectionNotice from "./components/ConnectionNotice";
-import NotificationAccess, { requestExplainedPushPermission, requestExplainedWebPermission } from "./components/NotificationAccess";
+import NotificationAccess, { requestExplainedWebPermission } from "./components/NotificationAccess";
 import {
   useEffect,
   useRef,
@@ -114,7 +113,6 @@ function App() {
   const backProcessingRef = useRef(false);
   const [exitPrompt, setExitPrompt] = useState(false);
   const exitPromptVisibleRef = useRef(false);
-  useEffect(() => { exitPromptVisibleRef.current = exitPrompt; }, [exitPrompt]);
   const backContextRef = useRef({ navigate, showOnboarding });
   backContextRef.current = { navigate, showOnboarding };
 
@@ -211,219 +209,89 @@ function App() {
   useEffect(() => {
     // New installations must complete terms and the permission review first.
     if (showOnboarding) return;
-    let registrationListener =
-      null;
+    let cancelled = false;
+    let nativeBusy = false;
+    let nativeListenersReady = false;
+    let lastNativeRegistration = -Infinity;
+    const nativeHandles = [];
+    const isNative = Capacitor.isNativePlatform();
 
-    let registrationErrorListener =
-      null;
+    async function retainHandle(handlePromise) {
+      const handle = await handlePromise;
+      if (cancelled) await handle.remove();
+      else nativeHandles.push(handle);
+      return handle;
+    }
 
-    let receivedListener =
-      null;
-
-    let actionListener =
-      null;
-
-    let cancelled =
-      false;
-
-    const setupPushNotifications =
-      async () => {
-        /* =================================================
-           NATIVE ANDROID / IOS
-        ================================================= */
-
-        if (
-          Capacitor.isNativePlatform()
-        ) {
-          try {
-            let permission =
-              await PushNotifications
-                .checkPermissions();
-
-            if (
-              permission.receive === "prompt" &&
-              !hasReviewedParentPermissions(localStorage)
-            ) {
-              permission =
-                await requestExplainedPushPermission(PushNotifications);
-            }
-
-            if (
-              cancelled || permission.receive !==
-              "granted"
-            ) {
-              return;
-            }
-
-            /* ===============================================
-               ANDROID CHANNEL
-            =============================================== */
-
-            try {
-              await PushNotifications
-                .createChannel({
-                  id:
-                    "default",
-
-                  name:
-                    "ASAN Notifications",
-
-                  description:
-                    "Parent trip and safety notifications",
-
-                  importance:
-                    5,
-
-                  visibility:
-                    0,
-
-                  sound:
-                    "default",
-                });
-            } catch (
-              error
-            ) {
-              /*
-                Channel creation is
-                Android-specific.
-              */
-
-              console.debug(
-                "Notification channel:",
-                error
-              );
-            }
-
-            /* ===============================================
-               REGISTRATION LISTENER
-            =============================================== */
-
-            registrationListener =
-              await PushNotifications
-                .addListener(
-                  "registration",
-
-                  async (
-                    token
-                  ) => {
-                    if (
-                      cancelled
-                    ) {
-                      return;
-                    }
-
-                    const tokenValue =
-                      token?.value
-                        ?.trim();
-
-                    if (
-                      !tokenValue
-                    ) {
-                      return;
-                    }
-
-                    latestPushToken.current =
-                      tokenValue;
-
-                    localStorage.setItem(
-                      "push_token",
-                      tokenValue
-                    );
-
-                    if (
-                      hasParentSession()
-                    ) {
-                      await saveTokenToBackend(
-                        tokenValue
-                      );
-                    }
-                  }
-                );
-
-            /* ===============================================
-               REGISTRATION ERROR
-            =============================================== */
-
-            registrationErrorListener =
-              await PushNotifications
-                .addListener(
-                  "registrationError",
-
-                  (
-                    error
-                  ) => {
-                    console.error(
-                      "Push notification registration failed:",
-                      error
-                    );
-                  }
-                );
-
-            /* ===============================================
-               FOREGROUND NOTIFICATION
-            =============================================== */
-
-            receivedListener =
-              await PushNotifications
-                .addListener(
-                  "pushNotificationReceived",
-
-                  (
-                    notification
-                  ) => {
-                    window.dispatchEvent(
-                      new CustomEvent(
-                        "asan:notification",
-                        {
-                          detail:
-                            notification,
-                        }
-                      )
-                    );
-                  }
-                );
-
-            /* ===============================================
-               NOTIFICATION CLICK
-            =============================================== */
-
-            actionListener =
-              await PushNotifications
-                .addListener(
-                  "pushNotificationActionPerformed",
-
-                  (
-                    action
-                  ) => {
-                    window.dispatchEvent(
-                      new CustomEvent(
-                        "asan:notification-click",
-                        {
-                          detail:
-                            action,
-                        }
-                      )
-                    );
-                  }
-                );
-
-            /* ===============================================
-               REGISTER DEVICE
-            =============================================== */
-
-            await PushNotifications
-              .register();
-          } catch (
-            error
-          ) {
-            console.error(
-              "Native push setup failed:",
-              error
-            );
+    async function registerNativePush() {
+      if (cancelled || nativeBusy || !hasParentSession()) return;
+      nativeBusy = true;
+      try {
+        const permission = await PushNotifications.checkPermissions();
+        if (cancelled || permission.receive !== "granted") return;
+        // Resume after a Settings grant and retry after temporary network errors.
+        // Throttle real registration attempts, not denied-permission checks.
+        if (performance.now() - lastNativeRegistration < 30000) return;
+        if (!nativeListenersReady) {
+          const setupHandles = [];
+          async function add(event, callback) {
+            const handle = await retainHandle(PushNotifications.addListener(event, callback));
+            if (!cancelled) setupHandles.push(handle);
           }
-
-          return;
+          try {
+            try {
+              await PushNotifications.createChannel({
+                id: "default", name: "ASAN Notifications",
+                description: "Parent trip and safety notifications", importance: 5,
+                visibility: 0, sound: "default",
+              });
+            } catch { /* iOS has no Android notification channel. */ }
+            if (cancelled) return;
+            await add("registration", async token => {
+              if (cancelled) return;
+              const tokenValue = token?.value?.trim();
+              if (!tokenValue) return;
+              latestPushToken.current = tokenValue;
+              localStorage.setItem("push_token", tokenValue);
+              if (hasParentSession()) await saveTokenToBackend(tokenValue);
+            });
+            if (cancelled) return;
+            await add("registrationError", error => {
+              if (!cancelled) console.error("Push notification registration failed:", error?.error || error?.message || "Unknown error");
+            });
+            if (cancelled) return;
+            await add("pushNotificationReceived", notification => {
+              if (!cancelled) window.dispatchEvent(new CustomEvent("asan:notification", { detail: notification }));
+            });
+            if (cancelled) return;
+            await add("pushNotificationActionPerformed", action => {
+              if (!cancelled) window.dispatchEvent(new CustomEvent("asan:notification-click", { detail: action }));
+            });
+            if (cancelled) return;
+            nativeListenersReady = true;
+          } catch (error) {
+            // A partial listener setup must not duplicate listeners on the next retry.
+            for (const handle of setupHandles) {
+              const index = nativeHandles.indexOf(handle);
+              if (index !== -1) nativeHandles.splice(index, 1);
+              await handle.remove().catch(() => {});
+            }
+            throw error;
+          }
         }
+        if (cancelled) return;
+        lastNativeRegistration = performance.now();
+        await PushNotifications.register();
+      } catch (error) {
+        if (!cancelled) console.error("Native push setup failed:", error?.message || "Unknown error");
+      } finally {
+        nativeBusy = false;
+      }
+    }
+
+    const setupPushNotifications = async () => {
+      if (isNative) return registerNativePush();
+      if (!hasParentSession()) return;
 
         /* =================================================
            WEB PUSH
@@ -466,23 +334,25 @@ function App() {
         }
       };
 
-    setupPushNotifications();
+    const retryNativePush = () => { void registerNativePush(); };
+    const retryWebPush = () => { void setupPushNotifications(); };
+    if (isNative) {
+      void retainHandle(CapacitorApp.addListener("appStateChange", state => {
+        if (state.isActive) retryNativePush();
+      })).catch(() => {});
+      window.addEventListener("online", retryNativePush);
+      window.addEventListener("asan:parent-authenticated", retryNativePush);
+    } else window.addEventListener("asan:parent-authenticated", retryWebPush);
+    void setupPushNotifications();
 
     return () => {
-      cancelled =
-        true;
-
-      registrationListener
-        ?.remove?.();
-
-      registrationErrorListener
-        ?.remove?.();
-
-      receivedListener
-        ?.remove?.();
-
-      actionListener
-        ?.remove?.();
+      cancelled = true;
+      window.removeEventListener("asan:parent-authenticated", retryWebPush);
+      if (isNative) {
+        window.removeEventListener("online", retryNativePush);
+        window.removeEventListener("asan:parent-authenticated", retryNativePush);
+        for (const handle of nativeHandles.splice(0)) void handle.remove().catch(() => {});
+      }
     };
   }, [showOnboarding]);
 
@@ -533,19 +403,22 @@ function App() {
         const now = performance.now();
         if (exitPromptVisibleRef.current && shouldExitOnBack(lastBackPressRef.current, now)) {
           resetExit();
-          // Return to the launcher without destroying our task or entering stale history.
-          void CapacitorApp.minimizeApp().catch(() => {});
+          // A confirmed second Back closes the Activity, never its authenticated session.
+          void CapacitorApp.exitApp().catch(error => {
+            console.warn("Unable to exit Parent app", error);
+          });
         } else {
           resetExit();
           lastBackPressRef.current = now;
+          exitPromptVisibleRef.current = true;
           setExitPrompt(true);
-          promptTimer = window.setTimeout(resetExit, 2000);
+          promptTimer = window.setTimeout(resetExit, EXIT_CONFIRM_MS);
         }
       } catch (error) {
         resetExit();
         console.warn("Unable to navigate back", error);
       } finally {
-        releaseTimer = window.setTimeout(() => { backProcessingRef.current = false; }, 250);
+        releaseTimer = window.setTimeout(() => { backProcessingRef.current = false; }, BACK_DEBOUNCE_MS);
       }
     };
 
@@ -558,8 +431,10 @@ function App() {
       if (disposed) void handle.remove();
       else listenerHandle = handle;
     }).catch(error => console.warn("Unable to register Android back button", error));
-    document.addEventListener("pointerdown", resetExit, true);
-    document.addEventListener("visibilitychange", resetExit);
+    // Edge-swipe Back may produce pointerdown without a click. Do not disarm it.
+    const resetOnHidden = () => { if (document.hidden) resetExit(); };
+    document.addEventListener("click", resetExit, true);
+    document.addEventListener("visibilitychange", resetOnHidden);
     return () => {
       disposed = true;
       if (listenerHandle) void listenerHandle.remove();
@@ -567,8 +442,8 @@ function App() {
       window.clearTimeout(releaseTimer);
       backProcessingRef.current = false;
       resetExit();
-      document.removeEventListener("pointerdown", resetExit, true);
-      document.removeEventListener("visibilitychange", resetExit);
+      document.removeEventListener("click", resetExit, true);
+      document.removeEventListener("visibilitychange", resetOnHidden);
     };
   }, []);
 

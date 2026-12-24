@@ -13,6 +13,12 @@ import {
 } from "../../api/api";
 
 import MapPicker from "../../components/MapPicker";
+import { Capacitor, registerPlugin } from "@capacitor/core";
+import { PushNotifications } from "@capacitor/push-notifications";
+import { hasAcceptedParentLegalAgreement, recordParentLegalAgreement } from "../../utils/parentLegalDocuments";
+import { hasReviewedParentPermissions, recordParentPermissionReview, requestAutomaticParentPermissions } from "../../utils/parentPermissionReview";
+const permissions = registerPlugin("ParentPermissions");
+
 
 import ParentLoginStep from "./onboarding/ParentLoginStep";
 import EmailVerificationStep from "./onboarding/EmailVerificationStep";
@@ -25,6 +31,36 @@ import ParentRegistrationStep from "./onboarding/ParentRegistrationStep";
 
 function Login() {
   const [reviewAccess, setReviewAccess] = useState(false);
+  const [accepted, setAccepted] = useState(() => hasAcceptedParentLegalAgreement(localStorage));
+  const [showAgreement] = useState(() => !hasAcceptedParentLegalAgreement(localStorage));
+  const [permissionPending, setPermissionPending] = useState(() =>
+    Capacitor.getPlatform() === "android" && hasAcceptedParentLegalAgreement(localStorage) && !hasReviewedParentPermissions(localStorage) &&
+    !(localStorage.getItem("accessToken") && localStorage.getItem("parent")));
+  const [agreementError, setAgreementError] = useState("");
+  const canContinue = accepted && !permissionPending;
+  function acceptAgreement(checked) {
+    if (!checked || accepted) return;
+    try {
+      if (!recordParentLegalAgreement(localStorage, checked)) return;
+      setAccepted(true);
+      setAgreementError("");
+      if (Capacitor.getPlatform() === "android" && !hasReviewedParentPermissions(localStorage)) setPermissionPending(true);
+    } catch { setAgreementError("Could not save your agreement. Please try again."); }
+  }
+  useEffect(() => {
+    if (!permissionPending) return;
+    let active = true;
+    void Promise.resolve().then(async () => {
+      if (!active) return;
+      await requestAutomaticParentPermissions({ location: permissions, push: PushNotifications, isActive: () => active });
+      if (active) {
+        recordParentPermissionReview(localStorage);
+        setPermissionPending(false);
+      }
+    });
+    return () => { active = false; };
+  }, [permissionPending]);
+
   const navigate =
     useNavigate();
 
@@ -341,6 +377,7 @@ function Login() {
 
   const handleLoginGetOtp =
     async () => {
+      if (!canContinue || !hasAcceptedParentLegalAgreement(localStorage)) return;
       try {
         setError("");
         setLoading(
@@ -404,6 +441,7 @@ function Login() {
 
   const handleOpenRegistration =
     () => {
+      if (!canContinue || !hasAcceptedParentLegalAgreement(localStorage)) return;
       setError("");
 
       setForm(
@@ -430,6 +468,7 @@ function Login() {
 
   const handleRegistrationContinue =
     async () => {
+      if (!canContinue || !hasAcceptedParentLegalAgreement(localStorage)) return;
       try {
         setError("");
         setLoading(
@@ -550,6 +589,7 @@ function Login() {
     async (
       otp
     ) => {
+      if (!canContinue || !hasAcceptedParentLegalAgreement(localStorage)) return;
       try {
         setError("");
         setLoading(
@@ -636,6 +676,7 @@ function Login() {
     async (
       otp
     ) => {
+      if (!canContinue || !hasAcceptedParentLegalAgreement(localStorage)) return;
       try {
         setError("");
         setLoading(
@@ -739,6 +780,7 @@ function Login() {
 
   const handleResendLoginOtp =
     async () => {
+      if (!canContinue || !hasAcceptedParentLegalAgreement(localStorage)) return;
       try {
         setError("");
         setLoading(
@@ -779,6 +821,7 @@ function Login() {
 
   const handleResendRegisterOtp =
     async () => {
+      if (!canContinue || !hasAcceptedParentLegalAgreement(localStorage)) return;
       try {
         setError("");
         setLoading(
@@ -878,6 +921,11 @@ function Login() {
       {step ===
         "login" && (
         <ParentLoginStep
+          accepted={accepted}
+          showAgreement={showAgreement}
+          onAcceptAgreement={acceptAgreement}
+          permissionPending={permissionPending}
+          agreementError={agreementError}
           email={
             loginEmail
           }

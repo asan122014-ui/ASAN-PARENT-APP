@@ -8,8 +8,8 @@ android {
         applicationId "com.asan.parent"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 15
-        versionName "15.0"
+        versionCode 16
+        versionName "16.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -95,20 +95,71 @@ def verifyParentFirebaseBundle = { File bundleFile ->
         throw new GradleException('Parent release bundle is missing. Generate your release bundle first.')
     }
     def firebaseKeys = [] as Set
+    def requiredResources = ['google_api_key': 0, 'google_crash_reporting_api_key': 0]
     new java.util.zip.ZipFile(bundleFile).withCloseable { zip ->
+        // Parse the protobuf manifest, not just the filename or build metadata.
+        def manifestEntry = zip.getEntry('base/manifest/AndroidManifest.xml')
+        if (manifestEntry == null) throw new GradleException('Parent release bundle has no base manifest.')
+        def manifest = zip.getInputStream(manifestEntry).withCloseable { stream ->
+            com.android.aapt.Resources.XmlNode.parseFrom(stream)
+        }
+        def manifestAttributes = manifest.getElement().getAttributeList()
+        def packageAttribute = manifestAttributes.find { it.getName() == 'package' && it.getNamespaceUri() == '' }
+        def versionAttribute = manifestAttributes.find { it.getName() == 'versionCode' && it.getNamespaceUri() == 'http://schemas.android.com/apk/res/android' }
+        def nameAttribute = manifestAttributes.find { it.getName() == 'versionName' && it.getNamespaceUri() == 'http://schemas.android.com/apk/res/android' }
+        if (packageAttribute?.getValue() != 'com.asan.parent' ||
+            versionAttribute?.getValue() != android.defaultConfig.versionCode.toString() ||
+            nameAttribute?.getValue() != android.defaultConfig.versionName) {
+            throw new GradleException('Parent release bundle package or version mismatch. Do not upload this bundle.')
+        }
+
         def resourceTables = zip.entries().findAll { it.name.endsWith('/resources.pb') }
         if (resourceTables.isEmpty()) {
             throw new GradleException('No resource tables found in Parent release bundle.')
         }
-        resourceTables.each { entry ->
-            def table = new String(zip.getInputStream(entry).bytes, java.nio.charset.StandardCharsets.ISO_8859_1)
+        resourceTables.each { tableEntry ->
+            def bytes = zip.getInputStream(tableEntry).withCloseable { stream -> stream.bytes }
+            // Defense in depth: retain the existing raw-resource rejection of any foreign key.
+            def table = new String(bytes, java.nio.charset.StandardCharsets.ISO_8859_1)
             firebaseKeys.addAll(table.findAll(/AIza[0-9A-Za-z_-]{35}/))
+            // Inspect each actual resource assignment and reject qualified/duplicate values,
+            // even where a raw substring scan would miss a reference or resource override.
+            def parsed = com.android.aapt.Resources.ResourceTable.parseFrom(bytes)
+            parsed.getPackageList().each { pkg ->
+                pkg.getTypeList().findAll { it.getName() == 'string' }.each { type ->
+                    type.getEntryList().findAll { requiredResources.containsKey(it.getName()) }.each { resource ->
+                        def resourceName = resource.getName()
+                        requiredResources[resourceName] += 1
+                        if (tableEntry.name != 'base/resources.pb' ||
+                            pkg.getPackageName() != 'com.asan.parent' ||
+                            resource.getConfigValueCount() != 1 ||
+                            resource.getFlagDisabledConfigValueCount() != 0) {
+                            throw new GradleException("Parent release Firebase resource has duplicate or qualified values: ${resourceName}. Do not upload this bundle.")
+                        }
+                        def value = resource.getConfigValue(0)
+                        if (!value.getConfig().getAllFields().isEmpty() ||
+                            !value.getValue().hasItem() ||
+                            !value.getValue().getItem().hasStr() ||
+                            value.getValue().getItem().getStr().getValue() != expected) {
+                            throw new GradleException("Parent release Firebase resource mismatch: ${resourceName}. Do not upload this bundle.")
+                        }
+                    }
+                }
+            }
         }
     }
-    if (!firebaseKeys.contains(expected) || firebaseKeys.any { it != expected }) {
+    if (requiredResources.values().any { it != 1 } ||
+        !firebaseKeys.contains(expected) || firebaseKeys.any { it != expected }) {
         throw new GradleException('Parent release Firebase resource mismatch. Do not upload this bundle. Clean and rebuild with the dedicated Parent key.')
     }
-    logger.lifecycle('Parent Firebase resource verification passed for all bundle resource tables.')
+    def digest = java.security.MessageDigest.getInstance('SHA-256')
+    bundleFile.withInputStream { input ->
+        byte[] buffer = new byte[65536]
+        for (int count = input.read(buffer); count != -1; count = input.read(buffer)) {
+            digest.update(buffer, 0, count)
+        }
+    }
+    logger.lifecycle("Parent Firebase verification passed: com.asan.parent version ${android.defaultConfig.versionName} (${android.defaultConfig.versionCode}); SHA-256: ${digest.digest().encodeHex()}")
 }
 
 // AGP supplies the final artifact location, including Android Studio's signed

@@ -6,6 +6,7 @@ import { API, clearAccessToken } from "../../api/api";
 import { getParentProfile, logoutParent, updateParentProfile } from "../../api/parentApi";
 import { homeLocationPayload, mapLocation, parentHomePoint } from "../../utils/commuteDistance";
 import { homeAreaLabel } from "../../utils/homeAreaLabel";
+import { savedDriverLabels } from "../../utils/savedDriverLabels";
 import "./ParentProfile.css";
 
 const GMAIL = /^[a-z0-9._%+-]+@gmail\.com$/i;
@@ -105,6 +106,10 @@ function Profile({ setTab, onDeleteAccount }) {
   const [parent, setParent] = useState(readParent);
   const [profileStatus, setProfileStatus] = useState("loading");
   const [retry, setRetry] = useState(0);
+  const [driverRows, setDriverRows] = useState({ parentId: "", rows: [] });
+  const [driverStatus, setDriverStatus] = useState("loading");
+  const [driverRetry, setDriverRetry] = useState(0);
+  const [selectedDriverId, setSelectedDriverId] = useState("");
   const [screen, setScreen] = useState(null);
   const [draft, setDraft] = useState({ name: "", email: "" });
   const [pin, setPin] = useState(null);
@@ -120,6 +125,7 @@ function Profile({ setTab, onDeleteAccount }) {
   const nameRef = useRef(null);
   const busy = Boolean(pending);
   const canEdit = profileStatus === "ready";
+  const instituteManaged = parent.accountSource === "institute";
 
   useEffect(() => {
     let active = true;
@@ -140,6 +146,23 @@ function Profile({ setTab, onDeleteAccount }) {
     });
     return () => { active = false; };
   }, [navigate, retry]);
+
+  // The lookup is scoped server-side to this authenticated parent's saved drivers.
+  // Do not request arbitrary ASAN IDs or use unverified profile fields as names.
+  useEffect(() => {
+    if (!canEdit || !parent._id || instituteManaged) return;
+    let active = true;
+    const controller = new AbortController();
+    setDriverRows({ parentId: "", rows: [] });
+    setDriverStatus("loading");
+    API.get("/bookings/saved-drivers", { signal: controller.signal, timeout: 10000 })
+      .then(({ data }) => {
+        if (data?.success !== true || !Array.isArray(data.data)) throw new Error("Invalid saved driver response");
+        if (active) { setDriverRows({ parentId: parent._id, rows: data.data }); setDriverStatus("ready"); }
+      })
+      .catch(() => { if (active) setDriverStatus("error"); });
+    return () => { active = false; controller.abort(); };
+  }, [canEdit, parent._id, instituteManaged, driverRetry]);
 
   useEffect(() => {
     if (screen !== "otp" || !challenge) return;
@@ -170,6 +193,7 @@ function Profile({ setTab, onDeleteAccount }) {
     } else {
       setScreen(null);
       setPin(null);
+      setSelectedDriverId("");
     }
   }
 
@@ -270,7 +294,9 @@ function Profile({ setTab, onDeleteAccount }) {
     }, "Couldn't sign out. Try again.");
   }
 
-  const drivers = savedDrivers(parent);
+  const verifiedRows = canEdit && !instituteManaged && driverRows.parentId === parent._id ? driverRows.rows : [];
+  const drivers = savedDriverLabels(savedDrivers(parent), verifiedRows);
+  const selectedDriver = drivers.find(({ id }) => id === selectedDriverId);
   const center = pin?.point || parentHomePoint(parent);
   const edit = screen === "edit";
   const otp = screen === "otp";
@@ -317,14 +343,29 @@ function Profile({ setTab, onDeleteAccount }) {
             }} />
             <SettingsRow icon={Bell} label="Notifications" detail="Ride and account updates" onClick={() => setTab?.("notifications")} />
           </div>
-          {drivers.length > 0 && (
-            <details className="parent-profile__card parent-profile__drivers">
-              <summary><span className="parent-profile__tile"><IdCard size={19} aria-hidden="true" /></span>
-                <span>Saved drivers</span><span className="parent-profile__count">{drivers.length}</span>
-                <ChevronRight className="parent-profile__chevron" size={17} aria-hidden="true" /></summary>
-              <ul aria-label="Saved driver ASAN IDs">{drivers.map((id) => <li key={id}>{id}</li>)}</ul>
-            </details>
-          )}
+          <details className="parent-profile__card parent-profile__drivers">
+            <summary><span className="parent-profile__tile"><IdCard size={19} aria-hidden="true" /></span>
+              <span>Saved drivers</span><span className="parent-profile__count">{drivers.length}</span>
+              <ChevronRight className="parent-profile__chevron" size={17} aria-hidden="true" /></summary>
+            {profileStatus === "loading" || (canEdit && !instituteManaged && driverStatus === "loading") ? (
+              <p className="parent-profile__driver-note parent-profile__muted" role="status">Checking saved drivers.</p>
+            ) : null}
+            {canEdit && !instituteManaged && driverStatus === "error" && <p className="parent-profile__driver-note parent-profile__muted" role="status">
+              Couldn't refresh driver names. <button className="parent-profile__retry" type="button" onClick={() => setDriverRetry((count) => count + 1)}>Try again</button>
+            </p>}
+            {drivers.length > 0 && <ul aria-label="Saved drivers">{drivers.map(({ id, name: driverName }) => (
+              <li key={id}><button type="button" className="parent-profile__saved-driver" aria-haspopup="dialog"
+                onClick={() => { setSelectedDriverId(id); open("driver"); }}>
+                <span className="parent-profile__saved-driver-copy">
+                  <strong>{driverName || "Name unavailable"}</strong><span>{id}</span>
+                </span>
+                <ChevronRight className="parent-profile__chevron" size={16} aria-hidden="true" />
+              </button></li>
+            ))}</ul>}
+            {canEdit && instituteManaged && <p className="parent-profile__driver-note parent-profile__muted">Your institute manages assigned driver details.</p>}
+            {canEdit && !instituteManaged && driverStatus === "ready" && drivers.length === 0 &&
+              <p className="parent-profile__driver-note parent-profile__muted">No saved drivers yet.</p>}
+          </details>
         </section>
 
         <section className="parent-profile__section" aria-labelledby="profile-privacy-help">
@@ -395,6 +436,15 @@ function Profile({ setTab, onDeleteAccount }) {
           {busy ? "Saving…" : "Save home location"}</button>}
         {import.meta.env.VITE_GOOGLE_MAPS_API_KEY && <button className="parent-profile__secondary" type="button" disabled={busy}
           onClick={() => open("map")}>{pin ? "Choose a different location" : "Try the map again"}</button>}
+      </Dialog>}
+
+      {screen === "driver" && selectedDriver && <Dialog key="driver" title="Saved driver details" onDismiss={dismiss}>
+        <dl className="parent-profile__driver-details">
+          <div><dt>Driver name</dt><dd>{selectedDriver.name || "Name unavailable"}</dd></div>
+          <div><dt>Driver ASAN ID</dt><dd>{selectedDriver.id}</dd></div>
+        </dl>
+        {!selectedDriver.name && <p className="parent-profile__muted">Driver name could not be verified at this time.</p>}
+        <button type="button" className="parent-profile__secondary" onClick={dismiss}>Close</button>
       </Dialog>}
 
       {screen === "logout" && <Dialog key="logout" title="Sign out?" onDismiss={dismiss} busy={busy}>

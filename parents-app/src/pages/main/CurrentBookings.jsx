@@ -3,7 +3,7 @@ import { getHomePaymentAction, selectHomeRenewals } from '../../utils/homeRenewa
 import { bookingStatus as getStatus } from "../../utils/bookingStatus";
 import ServiceRenewalPanel from '../../components/ServiceRenewalPanel';
 import { Link, useNavigate } from "react-router-dom";
-import { canReplaceDriverRequest, withdrawForDriverReplacement } from "../../utils/driverReplacement";
+import { canReplaceDriverRequest, requestDriverIdentity, withdrawForDriverReplacement } from "../../utils/driverReplacement";
 import { cancelSchoolBooking } from "../../utils/requestCancellation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { API } from "../../api/api";
@@ -14,6 +14,7 @@ const canCancelStatuses = new Set(["awaiting_driver", "driver_searching", "await
 function CurrentBookings({ onBookingsChange } = {}) {
   const navigate = useNavigate();
   const [bookings, setBookings] = useState([]);
+  const [verifiedDrivers, setVerifiedDrivers] = useState([]);
   const [renewals, setRenewals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -27,6 +28,9 @@ function CurrentBookings({ onBookingsChange } = {}) {
   const cancelledIds = useRef(new Set());
 
   const loadBookings = useCallback(async (quiet = false) => {
+    API.get("/bookings/saved-drivers", { timeout: 10000 })
+      .then(({ data }) => { if (data?.success && Array.isArray(data.data)) setVerifiedDrivers(data.data); })
+      .catch(() => {});
     if (quiet) setRefreshing(true);
     try {
       const response = await API.get("/bookings/mine");
@@ -110,6 +114,7 @@ function CurrentBookings({ onBookingsChange } = {}) {
         <div className="mt-4 space-y-3">
           {bookings.map((booking) => {
             const status = getStatus(booking);
+            const driverIdentity = requestDriverIdentity(booking, verifiedDrivers);
             const paymentAction = getHomePaymentAction(booking);
             const child = booking.child || booking.childId || {};
             const childNames = (booking.children?.length ? booking.children : [child]).map((item) => item?.name).filter(Boolean).join(", ");
@@ -128,6 +133,7 @@ function CurrentBookings({ onBookingsChange } = {}) {
                     </span>
                   </div>
                   <p className="parent-home__booking-detail mt-2 text-[10px] leading-4 text-[#756B5F]">{status.detail}</p>
+                  {driverIdentity.driverId && <div className="mt-2 text-[10px] leading-4 text-[#756B5F]"><p><b>Driver ASAN ID:</b> {driverIdentity.driverId}</p><p><b>Driver name:</b> {driverIdentity.name || "Name unavailable"}</p></div>}
                   <div className="parent-home__booking-route mt-3 space-y-1.5 rounded-[13px] bg-[#FFF8E8] p-3 text-[9px] leading-4 text-[#51483B]">
                     <p className="truncate"><b>Home:</b> {booking.route?.pickup || "—"}{booking.route?.pickupTime ? ` · ${booking.route.pickupTime}` : ""}</p>
                     <p className="truncate"><b>School:</b> {booking.route?.dropoff || "—"}{booking.route?.schoolPickupTime ? ` · ${booking.route.schoolPickupTime}` : ""}</p>
@@ -141,10 +147,11 @@ function CurrentBookings({ onBookingsChange } = {}) {
                   {cancellable && (cancelId === booking._id ? (
                     <div className="mt-3 rounded-[13px] border border-[#F0D9D5] bg-[#FFF7F5] p-3">
                       <p className="text-[10px] font-bold text-[#7C342D]">{replacementMode ? "Request another driver?" : "Cancel this ride request?"}</p>
-                      <p className="mt-1 text-[9px] leading-4 text-[#8C625B]">{replacementMode ? "The previous request will be withdrawn first. Your child, route and start date are kept for a new price and driver selection." : booking.status === "awaiting_payment" ? "The unpaid booking will be cancelled. If payment has already started, its status must be checked first." : "The driver offer will be withdrawn. Your saved child profile will stay available."}</p>
-                      <div className="mt-2 flex gap-2">
+                      <p className="mt-1 text-[9px] leading-4 text-[#8C625B]">{replacementMode ? "You can withdraw the previous request now, or keep it active while reviewing a different driver. Only one request can continue to payment." : booking.status === "awaiting_payment" ? "The unpaid booking will be cancelled. If payment has already started, its status must be checked first." : "The driver offer will be withdrawn. Your saved child profile will stay available."}</p>
+                      <div className="mt-2 grid gap-2">
                         <button type="button" onClick={() => {setCancelId(""); setReplacementMode(false);}} disabled={!!busyId} className="h-9 flex-1 rounded-[11px] border border-[#E7D9D6] bg-white text-[9px] font-bold text-[#6D6255]">Keep request</button>
-                        <button type="button" onClick={() => cancelBooking(booking._id, replacementMode)} disabled={!!busyId} className="h-9 flex-1 rounded-[11px] bg-[#B83E32] text-[9px] font-extrabold text-white disabled:opacity-50">{busyId === booking._id ? "Cancelling…" : "Confirm cancellation"}</button>
+                        <button type="button" onClick={() => cancelBooking(booking._id, replacementMode)} disabled={!!busyId} className="h-9 flex-1 rounded-[11px] bg-[#B83E32] text-[9px] font-extrabold text-white disabled:opacity-50">{busyId === booking._id ? "Cancelling..." : replacementMode ? "Withdraw and choose another driver" : "Confirm cancellation"}</button>
+                        {replacementMode && <button type="button" onClick={() => navigate("/book-ride?from=" + encodeURIComponent(booking._id) + "&replaceDriver=keep")} disabled={!!busyId} className="min-h-9 rounded-[11px] bg-[#FFD400] px-2 text-[10px] font-extrabold disabled:opacity-50">Keep and choose another driver</button>}
                       </div>
                     </div>
                   ) : (

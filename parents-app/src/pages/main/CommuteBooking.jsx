@@ -5,6 +5,7 @@ import { API } from "../../api/api";
 import { normalizeRiderPhone, riderFromContact } from "../../utils/commuteRiderContact";
 import { supportsCommuteContactPicker, pickCommuteContact } from "../../utils/commuteContactPicker.js";
 import MapPicker from "../../components/MapPicker";
+import NativePickerField from "../../components/NativePickerField";
 import { calculateCommuteQuote, CommuteQuoteInputError } from "../../utils/commuteFarePreview";
 import { commuteDistance, formatRouteKm, mapLocation, parentHomePoint } from "../../utils/commuteDistance";
 import "./ParentCommuteBooking.css";
@@ -418,7 +419,7 @@ export default function CommuteBooking({ mode }) {
             </div>
             <div className="commute-booking__times">
               <label className="commute-booking__field"><CalendarDays size={19} aria-hidden="true" />
-                <span><span>Preferred start date *</span><input aria-label="Preferred start date" type="date" required min={indiaToday()} value={startDate} onChange={(event) => { setStartDate(event.target.value); setError(""); }} /></span>
+                <span><span>Preferred start date *</span><NativePickerField aria-label="Preferred start date" type="date" required min={indiaToday()} value={startDate} onChange={(event) => { setStartDate(event.target.value); setError(""); }} /></span>
               </label>
             </div>
             <RideChoiceField label="Vehicle" name="commute-vehicle" icon={Car} value={vehicleType}
@@ -471,7 +472,7 @@ function RideTimeField({ label, value, onChange }) {
     <Clock3 size={19} aria-hidden="true" />
     <span>
       <span>{label}</span>
-      <input type="time" lang="en-US" step={60} required aria-label={label} value={time24(value)} onChange={(event) => onChange(timePartsFrom24(event.target.value, value.period))} className="commute-booking__clock" />
+      <NativePickerField type="time" required aria-label={label} value={time24(value)} fallbackPeriod={value.period} onChange={(event) => onChange(timePartsFrom24(event.target.value, value.period))} />
     </span>
   </label>;
 }
