@@ -1,0 +1,190 @@
+apply plugin: 'com.android.application'
+// Removed from here: apply plugin: 'com.google.gms.google-services'
+
+android {
+    namespace = "com.asan.parent"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.asan.parent"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 16
+        versionName "16.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+
+    // Keep Firebase configuration in the base APK for every device language.
+    // Play delivery of a stale language split must not override the Parent key.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
+    signingConfigs {
+        release {
+            if (project.hasProperty('RELEASE_STORE_FILE')) {
+                storeFile file(RELEASE_STORE_FILE)
+                storePassword RELEASE_STORE_PASSWORD
+                keyAlias RELEASE_KEY_ALIAS
+                keyPassword RELEASE_KEY_PASSWORD
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            ndk {
+                debugSymbolLevel = 'SYMBOL_TABLE'
+            }
+            if (project.hasProperty('RELEASE_STORE_FILE')) {
+                signingConfig signingConfigs.release
+            }
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    
+    // Import the Firebase BoM
+    implementation platform('com.google.firebase:firebase-bom:34.11.0')
+    // Add the dependency for the Firebase SDK for Google Analytics
+    implementation 'com.google.firebase:firebase-analytics'
+    // Add Firebase Messaging for FCM
+    implementation 'com.google.firebase:firebase-messaging'
+
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+apply plugin: 'com.google.gms.google-services' // Applied at the bottom
+
+// ASAN Parent Firebase resource verification: inspect the actual outgoing bundle,
+// not only generated values.xml. This also detects stale localized resources.
+// Never print key values in build logs.
+def verifyParentFirebaseBundle = { File bundleFile ->
+    def config = new groovy.json.JsonSlurper().parse(file('google-services.json'))
+    def client = config.client.find { it.client_info.android_client_info.package_name == 'com.asan.parent' }
+    if (client == null || client.api_key.size() != 1 || !client.api_key[0].current_key) {
+        throw new GradleException('Parent Firebase configuration is missing or ambiguous.')
+    }
+    def expected = client.api_key[0].current_key
+    if (!bundleFile.isFile()) {
+        throw new GradleException('Parent release bundle is missing. Generate your release bundle first.')
+    }
+    def firebaseKeys = [] as Set
+    def requiredResources = ['google_api_key': 0, 'google_crash_reporting_api_key': 0]
+    new java.util.zip.ZipFile(bundleFile).withCloseable { zip ->
+        // Parse the protobuf manifest, not just the filename or build metadata.
+        def manifestEntry = zip.getEntry('base/manifest/AndroidManifest.xml')
+        if (manifestEntry == null) throw new GradleException('Parent release bundle has no base manifest.')
+        def manifest = zip.getInputStream(manifestEntry).withCloseable { stream ->
+            com.android.aapt.Resources.XmlNode.parseFrom(stream)
+        }
+        def manifestAttributes = manifest.getElement().getAttributeList()
+        def packageAttribute = manifestAttributes.find { it.getName() == 'package' && it.getNamespaceUri() == '' }
+        def versionAttribute = manifestAttributes.find { it.getName() == 'versionCode' && it.getNamespaceUri() == 'http://schemas.android.com/apk/res/android' }
+        def nameAttribute = manifestAttributes.find { it.getName() == 'versionName' && it.getNamespaceUri() == 'http://schemas.android.com/apk/res/android' }
+        if (packageAttribute?.getValue() != 'com.asan.parent' ||
+            versionAttribute?.getValue() != android.defaultConfig.versionCode.toString() ||
+            nameAttribute?.getValue() != android.defaultConfig.versionName) {
+            throw new GradleException('Parent release bundle package or version mismatch. Do not upload this bundle.')
+        }
+
+        def resourceTables = zip.entries().findAll { it.name.endsWith('/resources.pb') }
+        if (resourceTables.isEmpty()) {
+            throw new GradleException('No resource tables found in Parent release bundle.')
+        }
+        resourceTables.each { tableEntry ->
+            def bytes = zip.getInputStream(tableEntry).withCloseable { stream -> stream.bytes }
+            // Defense in depth: retain the existing raw-resource rejection of any foreign key.
+            def table = new String(bytes, java.nio.charset.StandardCharsets.ISO_8859_1)
+            firebaseKeys.addAll(table.findAll(/AIza[0-9A-Za-z_-]{35}/))
+            // Inspect each actual resource assignment and reject qualified/duplicate values,
+            // even where a raw substring scan would miss a reference or resource override.
+            def parsed = com.android.aapt.Resources.ResourceTable.parseFrom(bytes)
+            parsed.getPackageList().each { pkg ->
+                pkg.getTypeList().findAll { it.getName() == 'string' }.each { type ->
+                    type.getEntryList().findAll { requiredResources.containsKey(it.getName()) }.each { resource ->
+                        def resourceName = resource.getName()
+                        requiredResources[resourceName] += 1
+                        if (tableEntry.name != 'base/resources.pb' ||
+                            pkg.getPackageName() != 'com.asan.parent' ||
+                            resource.getConfigValueCount() != 1 ||
+                            resource.getFlagDisabledConfigValueCount() != 0) {
+                            throw new GradleException("Parent release Firebase resource has duplicate or qualified values: ${resourceName}. Do not upload this bundle.")
+                        }
+                        def value = resource.getConfigValue(0)
+                        if (!value.getConfig().getAllFields().isEmpty() ||
+                            !value.getValue().hasItem() ||
+                            !value.getValue().getItem().hasStr() ||
+                            value.getValue().getItem().getStr().getValue() != expected) {
+                            throw new GradleException("Parent release Firebase resource mismatch: ${resourceName}. Do not upload this bundle.")
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (requiredResources.values().any { it != 1 } ||
+        !firebaseKeys.contains(expected) || firebaseKeys.any { it != expected }) {
+        throw new GradleException('Parent release Firebase resource mismatch. Do not upload this bundle. Clean and rebuild with the dedicated Parent key.')
+    }
+    def digest = java.security.MessageDigest.getInstance('SHA-256')
+    bundleFile.withInputStream { input ->
+        byte[] buffer = new byte[65536]
+        for (int count = input.read(buffer); count != -1; count = input.read(buffer)) {
+            digest.update(buffer, 0, count)
+        }
+    }
+    logger.lifecycle("Parent Firebase verification passed: com.asan.parent version ${android.defaultConfig.versionName} (${android.defaultConfig.versionCode}); SHA-256: ${digest.digest().encodeHex()}")
+}
+
+// AGP supplies the final artifact location, including Android Studio's signed
+// bundle destination override. Never infer it from a hardcoded build folder.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        if (variant.name == "release") {
+            def parentReleaseBundle = variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.BUNDLE.INSTANCE)
+            tasks.register('verifyParentReleaseFirebaseResources') {
+                group = 'verification'
+                description = 'Checks an existing Parent AAB without building; optional -PasanParentBundlePath identifies a specific signed file.'
+                doLast {
+                    def explicitPath = providers.gradleProperty('asanParentBundlePath').orNull
+                    def bundle = explicitPath ? file(explicitPath) : parentReleaseBundle.get().asFile
+                    verifyParentFirebaseBundle(bundle)
+                    logger.lifecycle("Verified bundle: " + bundle.absolutePath)
+                }
+            }
+            tasks.matching { it.name == 'bundleRelease' }.configureEach {
+                doLast {
+                    def bundle = parentReleaseBundle.get().asFile
+                    verifyParentFirebaseBundle(bundle)
+                    logger.lifecycle("Verified bundle: " + bundle.absolutePath)
+                }
+            }
+        }
+    }
+}
