@@ -18,6 +18,7 @@ import {
   Bell,
   Car,
   CheckCircle2,
+  CircleX,
   Clock3,
   Info,
   Route,
@@ -657,19 +658,21 @@ function Notifications({
 
   return (
     <div className="parent-notifications">
-      <div className="parent-notifications__shell app-screen-width">
-        <header>
+      <div className="parent-notifications__shell">
+        <header className="parent-notifications__header">
           <div className="parent-notifications__top">
             <button type="button" className="parent-notifications__control" onClick={handleBack} aria-label="Back">
               <ArrowLeft size={21} aria-hidden="true" />
             </button>
-            <h1>Notifications</h1>
+            <div className="parent-notifications__heading">
+              <h1>Notifications</h1>
+              <p className="parent-notifications__intro">Ride, safety and account updates.</p>
+            </div>
             <button type="button" className="parent-notifications__control" disabled={refreshing}
               onClick={() => fetchNotifications(true)} aria-label="Refresh notifications">
               <RefreshCw size={19} className={refreshing ? "animate-spin" : ""} aria-hidden="true" />
             </button>
           </div>
-          <p className="parent-notifications__intro">Ride, safety and account updates.</p>
         </header>
 
         <main className="parent-notifications__content">
@@ -778,6 +781,13 @@ function getNotificationConfig(
   const value =
     `${title} ${message}`
       .toLowerCase();
+
+  if (/cancelled|canceled|cancellation|withdrawn/.test(value)) {
+    return { icon: CircleX, iconBox: "parent-notifications__icon--cancelled" };
+  }
+  if (/expired|expiry/.test(value)) {
+    return { icon: Clock3, iconBox: "parent-notifications__icon--expired" };
+  }
 
   /* =======================================================
      DRIVER
