@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, CheckCircle2, ChevronRight, Download, Eye, FileText, LoaderCircle, Lock, MapPin, ShieldCheck, Trash2, UserCheck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronRight, Download, Eye, FileText, LoaderCircle, Lock, MapPin, ShieldCheck, Trash2, UserCheck } from "lucide-react";
 import { API, clearAccessToken } from "../../api/api";
 import ParentLegalModal from "../../components/ParentLegalModal";
+import ParentAccountDeleteDialog from "../../components/ParentAccountDeleteDialog";
 import "./ParentPrivacy.css";
 import { collectAccountExport } from "../../utils/accountExport.js";
 import { saveAccountExportFile } from "../../utils/saveInvoiceFile.js";
@@ -47,8 +48,6 @@ const SECURITY_TIPS = [
 ========================================================= */
 
 function Privacy({
-  openDeleteOnEntry = false,
-  onDeleteShortcutHandled,
   setTab,
   setPreviousTab,
 }) {
@@ -62,34 +61,14 @@ function Privacy({
   const [
     showDeleteModal,
     setShowDeleteModal,
-  ] = useState(openDeleteOnEntry);
-  const [fromProfile] = useState(openDeleteOnEntry);
+  ] = useState(false);
   const [actionError, setActionError] = useState("");
   const [downloadStatus, setDownloadStatus] = useState("");
   const [legalDocument, setLegalDocument] = useState(null);
-  const [deleteChallenge, setDeleteChallenge] = useState(null);
-  const [deleteCode, setDeleteCode] = useState("");
-  const [deleteExpiresAt, setDeleteExpiresAt] = useState(0);
-  const [deleteNow, setDeleteNow] = useState(Date.now());
-  const deleteSeconds = Math.max(0, Math.ceil((deleteExpiresAt - deleteNow) / 1000));
-  useEffect(() => {
-    if (!deleteExpiresAt) return;
-    const tick = window.setInterval(() => setDeleteNow(Date.now()), 1000);
-    return () => window.clearInterval(tick);
-  }, [deleteExpiresAt]);
-  useEffect(() => {
-    if (openDeleteOnEntry) onDeleteShortcutHandled?.();
-  }, [openDeleteOnEntry, onDeleteShortcutHandled]);
 
   const [
     downloading,
     setDownloading,
-  ] =
-    useState(false);
-
-  const [
-    deleting,
-    setDeleting,
   ] =
     useState(false);
 
@@ -138,13 +117,6 @@ function Privacy({
   /* =======================================================
      PRIVACY ITEM
   ======================================================= */
-
-  const closeDeleteModal = () => {
-    if (deleting) return;
-    setShowDeleteModal(false);
-    setDeleteChallenge(null); setDeleteCode(""); setDeleteExpiresAt(0); setActionError("");
-    if (fromProfile) goBack();
-  };
 
   const togglePrivacy =
     (
@@ -290,116 +262,6 @@ function Privacy({
       }
     };
 
-  /* =======================================================
-     DELETE ACCOUNT
-  ======================================================= */
-
-  const sendDeleteCode = async () => {
-    setDeleting(true); setActionError("");
-    try {
-      const response = await API.post("/parent/send-delete-otp");
-      if (!response.data?.challengeId) throw new Error("Verification could not be started.");
-      setDeleteChallenge(response.data.challengeId); setDeleteCode("");
-      setDeleteNow(Date.now()); setDeleteExpiresAt(Date.now() + (response.data.expiresIn || 300) * 1000);
-    } catch (err) {
-      setActionError(err?.response?.data?.message || "Could not send your verification code. Please try again.");
-    } finally { setDeleting(false); }
-  };
-
-  const handleDeleteAccount =
-    async () => {
-      if (AWS_ACCOUNT_ACTIONS && !deleteChallenge) { await sendDeleteCode(); return; }
-      if (AWS_ACCOUNT_ACTIONS && (!/^\d{6}$/.test(deleteCode) || deleteSeconds === 0)) return;
-      setActionError("");
-      try {
-        setDeleting(
-          true
-        );
-
-        const parent =
-          getParent();
-
-        const accessToken =
-          localStorage.getItem(
-            "accessToken"
-          );
-
-        if (
-          !accessToken
-        ) {
-          clearParentSession();
-
-          navigate(
-            "/",
-            {
-              replace:
-                true,
-            }
-          );
-
-          return;
-        }
-
-        if (
-          !parent?._id
-        ) {
-          return;
-        }
-
-        if (AWS_ACCOUNT_ACTIONS) {
-          await API.delete("/parent/me", {data: {confirm:true, otp:deleteCode, challengeId:deleteChallenge}});
-        } else {
-          await API.delete(`/parent/${parent._id}`);
-        }
-
-        clearParentSession();
-
-        setShowDeleteModal(
-          false
-        );
-
-        window.dispatchEvent(
-          new CustomEvent(
-            "asan:parent-logged-out"
-          )
-        );
-
-        navigate(
-          "/",
-          {
-            replace:
-              true,
-          }
-        );
-      } catch (
-        err
-      ) {
-        setActionError(err?.response?.data?.message || "Your account could not be closed. Please try again or contact support.");
-
-        if (
-          err?.response
-            ?.status ===
-          401
-        ) {
-          clearParentSession();
-
-          navigate(
-            "/",
-            {
-              replace:
-                true,
-            }
-          );
-
-          return;
-        }
-      } finally {
-        setDeleting(
-          false
-        );
-      }
-    };
-
   return (
     <main className="parent-privacy">
       <div className="parent-privacy__shell">
@@ -450,7 +312,7 @@ function Privacy({
         <section className="parent-privacy__section" aria-labelledby="privacy-data-heading">
           <h2 id="privacy-data-heading">Data &amp; account</h2>
           <div className="parent-privacy__card">
-            <button className="parent-privacy__row" type="button" disabled={downloading || deleting} aria-busy={downloading} onClick={handleDownloadData}>
+            <button className="parent-privacy__row" type="button" disabled={downloading || showDeleteModal} aria-busy={downloading} onClick={handleDownloadData}>
               <span className="parent-privacy__tile">
                 {downloading ? <LoaderCircle size={19} className="parent-privacy__spinner" aria-hidden="true" /> : <Download size={19} aria-hidden="true" />}
               </span>
@@ -460,7 +322,7 @@ function Privacy({
               </span>
               <ChevronRight className="parent-privacy__chevron" size={17} aria-hidden="true" />
             </button>
-            <button className="parent-privacy__row parent-privacy__row--danger" type="button" disabled={downloading || deleting} onClick={() => setShowDeleteModal(true)}>
+            <button className="parent-privacy__row parent-privacy__row--danger" type="button" disabled={downloading || showDeleteModal} onClick={() => setShowDeleteModal(true)}>
               <span className="parent-privacy__tile"><Trash2 size={19} aria-hidden="true" /></span>
               <span className="parent-privacy__row-copy">
                 <strong>Delete account</strong>
@@ -473,7 +335,7 @@ function Privacy({
       </div>
 
       {legalDocument && !showDeleteModal && <ParentLegalModal initialDocument={legalDocument} requireAgreement={false} onClose={() => setLegalDocument(null)} />}
-      {showDeleteModal && <DeleteDialog deleting={deleting} onCancel={closeDeleteModal} onConfirm={handleDeleteAccount} aws={AWS_ACCOUNT_ACTIONS} challenge={deleteChallenge} code={deleteCode} onCode={setDeleteCode} seconds={deleteSeconds} error={actionError} onResend={sendDeleteCode} />}
+      {showDeleteModal && <ParentAccountDeleteDialog onClose={() => setShowDeleteModal(false)} />}
     </main>
   );
 }
@@ -493,56 +355,5 @@ function PrivacySetting({ item, expanded, onToggle }) {
   );
 }
 
-function DeleteDialog({ deleting, onCancel, onConfirm, aws, challenge, code, onCode, seconds, error, onResend }) {
-  const dialogRef = useRef(null);
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    dialog.showModal();
-    return () => { if (dialog.open) dialog.close(); };
-  }, []);
-
-  useEffect(() => {
-    function handleBack(event) {
-      event.preventDefault();
-      event.detail?.handle?.();
-      event.stopImmediatePropagation();
-      if (!deleting) onCancel();
-    }
-    window.addEventListener("asan:android-back", handleBack, true);
-    return () => window.removeEventListener("asan:android-back", handleBack, true);
-  }, [deleting, onCancel]);
-
-  return (
-    <dialog className="parent-privacy-dialog" ref={dialogRef} aria-labelledby="privacy-delete-title" aria-describedby="privacy-delete-description"
-      onCancel={(event) => { event.preventDefault(); if (!deleting) onCancel(); }}>
-      <div className="parent-privacy-dialog__header">
-        <span className="parent-privacy__tile"><AlertTriangle size={21} aria-hidden="true" /></span>
-        <h2 id="privacy-delete-title">{aws ? "Close account?" : "Delete account?"}</h2>
-      </div>
-      <div className="parent-privacy-dialog__body">
-        <p id="privacy-delete-description">{aws ? "Email verification is required to close your account. Your profile is disabled and personal details are removed. Necessary trip and payment history is retained. Resolve active rides, payments and deposits first." : "This permanently removes your Parent account and related transportation data. It cannot be undone."}</p>
-        {!aws && <ul>
-          <li>Parent profile information</li>
-          <li>Child details</li>
-          <li>Trip history</li>
-          <li>Notifications and related records</li>
-        </ul>}
-        {aws && challenge && <div className="parent-privacy-dialog__verification">
-          <label htmlFor="privacy-close-code">Email verification code</label>
-          <input id="privacy-close-code" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={event => onCode(event.target.value.replace(/\D/g, "").slice(0,6))} disabled={deleting} aria-describedby="privacy-close-expiry" />
-          <p id="privacy-close-expiry" role="status">{seconds > 0 ? `Code expires in ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2,"0")}.` : "Code expired. Request another code."}</p>
-          <button type="button" onClick={onResend} disabled={deleting}>Send another code</button>
-        </div>}
-        {error && <p role="alert" className="parent-privacy__action-error">{error}</p>}
-        <div className="parent-privacy-dialog__actions">
-          <button type="button" onClick={onCancel} disabled={deleting}>Cancel</button>
-          <button type="button" className="parent-privacy-dialog__confirm" onClick={onConfirm} disabled={deleting || (aws && challenge && (!/^\d{6}$/.test(code) || seconds === 0))} aria-busy={deleting}>
-            {deleting ? "Please wait..." : aws ? challenge ? "Verify and close account" : "Send verification code" : "Delete account"}
-          </button>
-        </div>
-      </div>
-    </dialog>
-  );
-}
 
 export default Privacy;

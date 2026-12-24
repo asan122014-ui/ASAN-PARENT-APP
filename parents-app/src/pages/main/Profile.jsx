@@ -1,7 +1,11 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { Bell, ChevronRight, Headphones, IdCard, LogOut, Mail, MapPin, Pencil, Phone, ShieldCheck, Trash2, User, X } from "lucide-react";
 import MapPicker from "../../components/MapPicker";
+import ParentAccountDeleteDialog from "../../components/ParentAccountDeleteDialog";
+import { lockAppScroll } from "../../layout/appViewport";
+import { consumeProfileMapBack } from "../../utils/profileDialogBehavior";
 import { API, clearAccessToken } from "../../api/api";
 import { getParentProfile, logoutParent, updateParentProfile } from "../../api/parentApi";
 import { homeLocationPayload, mapLocation, parentHomePoint } from "../../utils/commuteDistance";
@@ -53,7 +57,7 @@ function messageFor(error, fallback) {
   return error?.response?.data?.message || fallback;
 }
 
-function Dialog({ title, onDismiss, busy = false, map = false, children }) {
+function Dialog({ title, onDismiss, busy = false, children }) {
   const ref = useRef(null);
   const titleId = useId();
   useEffect(() => {
@@ -74,10 +78,10 @@ function Dialog({ title, onDismiss, busy = false, map = false, children }) {
   }, [busy, onDismiss]);
 
   return (
-    <dialog ref={ref} className={map ? "parent-profile-dialog parent-profile-dialog--map" : "parent-profile-dialog"}
-      aria-labelledby={map ? undefined : titleId} aria-label={map ? title : undefined}
+    <dialog ref={ref} className="parent-profile-dialog"
+      aria-labelledby={titleId}
       onCancel={(event) => { event.preventDefault(); if (!busy) onDismiss(); }}>
-      {map ? children : <>
+      <>
         <header className="parent-profile-dialog__header">
           <h2 id={titleId}>{title}</h2>
           <button className="parent-profile-dialog__close" aria-label="Close" type="button" onClick={onDismiss} disabled={busy}>
@@ -85,8 +89,50 @@ function Dialog({ title, onDismiss, busy = false, map = false, children }) {
           </button>
         </header>
         <div className="parent-profile-dialog__body">{children}</div>
-      </>}
+      </>
     </dialog>
+  );
+}
+
+// Full-screen location editing does not use HTMLDialogElement.showModal():
+// Android WebView can dismiss a native dialog via its own Back/cancel watcher,
+// then deliver the activity Back event after the map has already disappeared.
+// A portal keeps the Profile tab mounted and gives only the explicit Back
+// handler ownership of the map, including while Google Maps is loading.
+function ProfileMapOverlay({ onDismiss, children }) {
+  const overlay = useRef(null);
+  const dismissRef = useRef(onDismiss);
+  dismissRef.current = onDismiss;
+  useLayoutEffect(() => {
+    const previousFocus = document.activeElement;
+    const appRoot = document.getElementById("root");
+    const wasInert = appRoot?.hasAttribute("inert");
+    const unlockScroll = lockAppScroll();
+    appRoot?.setAttribute("inert", "");
+    overlay.current?.focus({ preventScroll: true });
+    const onBack = event => { consumeProfileMapBack(event, dismissRef.current); };
+    window.addEventListener("asan:android-back", onBack, true);
+    return () => {
+      window.removeEventListener("asan:android-back", onBack, true);
+      if (!wasInert) appRoot?.removeAttribute("inert");
+      unlockScroll();
+      if (previousFocus?.isConnected) previousFocus.focus?.({ preventScroll: true });
+    };
+  }, []);
+
+  return createPortal(
+    <div className="parent-profile-map-overlay" data-profile-home-map>
+      <div className="parent-profile-dialog parent-profile-dialog--map" ref={overlay}
+        role="dialog" aria-modal="true" aria-label="Choose home location" tabIndex={-1}
+        onKeyDown={event => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            dismissRef.current();
+          }
+        }}>{children}</div>
+    </div>,
+    document.body
   );
 }
 
@@ -101,7 +147,7 @@ function SettingsRow(props) {
   );
 }
 
-function Profile({ setTab, onDeleteAccount }) {
+function Profile({ setTab }) {
   const navigate = useNavigate();
   const [parent, setParent] = useState(readParent);
   const [profileStatus, setProfileStatus] = useState("loading");
@@ -407,10 +453,9 @@ function Profile({ setTab, onDeleteAccount }) {
               </button>
             </div>
             <div className="parent-profile__actions-danger">
-              <button type="button" className="parent-profile__delete-account" onClick={onDeleteAccount} aria-describedby="profile-delete-note">
+              <button type="button" className="parent-profile__delete-account" onClick={() => open("delete")} aria-haspopup="dialog" disabled={busy}>
                 <Trash2 size={17} aria-hidden="true" /> Delete account
               </button>
-              <p id="profile-delete-note">This can’t be undone.</p>
             </div>
           </div>
         </section>
@@ -445,10 +490,10 @@ function Profile({ setTab, onDeleteAccount }) {
         </Dialog>
       )}
 
-      {screen === "map" && <Dialog key="map" title="Choose home location" onDismiss={dismiss} map>
+      {screen === "map" && <ProfileMapOverlay onDismiss={dismiss}>
         <MapPicker title="Choose home location" confirmationHint="Review this address before saving" preferInitialLocation={Boolean(center)}
             initialLatitude={center?.lat} initialLongitude={center?.lng} initialAddress={pin?.address || parent.address} onBack={dismiss} onConfirm={confirmLocation} />
-      </Dialog>}
+      </ProfileMapOverlay>}
 
       {screen === "location" && <Dialog key="location" title="Home location" onDismiss={dismiss} busy={busy}>
         {pin ? <p>{pin.address}</p> : <p>{import.meta.env.VITE_GOOGLE_MAPS_API_KEY ?
@@ -474,6 +519,8 @@ function Profile({ setTab, onDeleteAccount }) {
         {!selectedDriver.name && <p className="parent-profile__muted">Driver name could not be verified at this time.</p>}
         <button type="button" className="parent-profile__secondary" onClick={dismiss}>Close</button>
       </Dialog>}
+
+      {screen === "delete" && <ParentAccountDeleteDialog onClose={dismiss} />}
 
       {screen === "logout" && <Dialog key="logout" title="Sign out?" onDismiss={dismiss} busy={busy}>
         <p>You’ll need to sign in again to see your rides and account.</p>

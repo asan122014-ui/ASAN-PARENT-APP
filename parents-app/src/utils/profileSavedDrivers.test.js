@@ -32,15 +32,23 @@ test("saved driver names come only from authenticated parent-scoped lookup, one 
 test("account actions remain side by side without bypassing existing confirmations", () => {
   assert.match(css, /\.parent-profile__account-actions\s*\{[^}]*display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
   assert.match(profile, /parent-profile__sign-out" onClick=\{\(\) => open\("logout"\)\}/);
-  assert.match(profile, /parent-profile__delete-account" onClick=\{onDeleteAccount\} aria-describedby="profile-delete-note"/);
-  assert.match(profile, /This can(?:'|\u2019)t be undone\./);
+  assert.ok(profile.includes('parent-profile__delete-account" onClick={() => open("delete")}'));
+  assert.doesNotMatch(profile, /profile-delete-note|This can(?:'|\u2019)t be undone\./);
+  assert.ok(profile.includes('<ParentAccountDeleteDialog onClose={dismiss} />'));
   assert.match(css, /\.parent-profile__sign-out,\s*\.parent-profile__delete-account\s*\{[^}]*min-height: 48px/);
 });
 
 test("driver popup and profile map use the shared local dialog dismiss, not tab history", () => {
   assert.match(profile, /window\.addEventListener\("asan:android-back", onBack, true\)/);
   assert.match(profile, /event\.detail\?\.handle\?\.\(\)/);
-  assert.match(profile, /screen === "map" && <Dialog key="map" title="Choose home location" onDismiss=\{dismiss\} map/);
+  assert.ok(profile.includes('screen === "map" && <ProfileMapOverlay onDismiss={dismiss}>'));
+  assert.ok(profile.includes('onBack={dismiss} onConfirm={confirmLocation}'));
+  assert.ok(profile.includes('data-profile-home-map'));
+  assert.ok(profile.includes('document.body'));
+  const mapOverlay = profile.slice(profile.indexOf("function ProfileMapOverlay"), profile.indexOf("function SettingsRow"));
+  assert.doesNotMatch(mapOverlay, /<dialog|\.showModal\(/);
+  assert.ok(mapOverlay.includes('window.addEventListener("asan:android-back", onBack, true)'));
+  assert.ok(mapOverlay.includes('consumeProfileMapBack(event, dismissRef.current)'));
   assert.match(profile, /<Dialog key="driver" title="Saved driver details" onDismiss=\{dismiss\}/);
 });
 
@@ -72,4 +80,31 @@ test("driver dialog fetches fresh children only for signed-in parent, handles lo
   assert.ok(profile.includes("Assigned children"));
   assert.ok(profile.includes("No children assigned."));
   assert.ok(profile.includes("Couldn't load assigned children."));
+});
+
+test("Profile and Privacy share a protected deletion dialog without changing tabs", () => {
+  const main = readFileSync(new URL("../pages/main/MainScreen.jsx", import.meta.url), "utf8");
+  const privacy = readFileSync(new URL("../pages/main/Privacy.jsx", import.meta.url), "utf8");
+  const deletion = readFileSync(new URL("../components/ParentAccountDeleteDialog.jsx", import.meta.url), "utf8");
+  assert.doesNotMatch(main, /privacyDeleteShortcut|openDeleteOnEntry|onDeleteAccount=/);
+  assert.ok(profile.includes('screen === "delete" && <ParentAccountDeleteDialog onClose={dismiss} />'));
+  assert.ok(privacy.includes('showDeleteModal && <ParentAccountDeleteDialog onClose={() => setShowDeleteModal(false)} />'));
+  assert.ok(deletion.includes('API.post("/parent/send-delete-otp")'));
+  assert.ok(deletion.includes('const action = accountDeleteAction({'));
+  assert.ok(deletion.includes('if (action === "request-code") { await sendDeleteCode(); return; }'));
+  assert.ok(deletion.includes('if (action === "blocked") return;'));
+  assert.ok(deletion.includes('API.delete("/parent/me", {data: {confirm:true, otp:deleteCode, challengeId:deleteChallenge}})'));
+  assert.ok(deletion.includes('if (inFlight.current) return;'));
+  assert.ok(deletion.includes('parentId.current'));
+  assert.ok(deletion.includes('It cannot be undone.'));
+  assert.ok(deletion.includes('Email verification is required to close your account.'));
+});
+
+test("Profile map takes priority over main tab Back even during mount", () => {
+  const main = readFileSync(new URL("../pages/main/MainScreen.jsx", import.meta.url), "utf8");
+  const guard = main.indexOf('document.querySelector("[data-profile-home-map]")');
+  const history = main.indexOf("getPreviousTab();", guard);
+  assert.ok(guard > 0 && history > guard);
+  assert.ok(main.slice(guard, history).includes("event.preventDefault()"));
+  assert.ok(main.slice(guard, history).includes("event.detail?.handle?.()"));
 });

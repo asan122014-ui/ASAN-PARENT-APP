@@ -1,12 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { childBookingAction, readSelectedChild, selectedChildBookingDetails, cancelKeepingSavedChildren, checkSelectedChildBooking } from "./childBookingEntry.js";
+import { childBookingAction, readSelectedChild, selectedChildBookingDetails, cancelKeepingSavedChildren, checkSelectedChildBooking, inspectSelectedChildBooking, readCurrentParentId } from "./childBookingEntry.js";
 const a = "a".repeat(24), b = "b".repeat(24), c = "c".repeat(24);
-const child = {_id:a,name:"Test Child",school:"Test School",age:12,grade:"6"};
+const child = {_id:a,name:"Test Child",school:"Test School",age:12,grade:"6",parentId:c};
 const pending = {_id:b,childId:{_id:a},childIds:[a],status:"awaiting_driver",driverRequestId:{status:"Pending"}};
 test("selected child's booking status uses ID and distinguishes pending, assigned and terminal", () => {
   assert.deepEqual(childBookingAction(child, []), {kind:"book"});
   assert.deepEqual(childBookingAction(child, [pending]), {kind:"pending", bookingId:b, shared:false});
+  assert.deepEqual(childBookingAction(child, [{...pending,childId:a,childIds:[]}]), {kind:"pending",bookingId:b,shared:false});
+  assert.deepEqual(childBookingAction(child, [{...pending,status:"driver_searching",childId:null,childIds:[{_id:a}]}]), {kind:"pending",bookingId:b,shared:false});
+  assert.deepEqual(childBookingAction(child, [{...pending,status:"awaiting_payment",driverRequestId:{status:"Assigned"},paymentId:null}]), {kind:"pending",bookingId:b,shared:false});
   assert.deepEqual(childBookingAction(child, [{...pending, childIds:[a,c]}]), {kind:"pending",bookingId:b,shared:true});
   assert.deepEqual(childBookingAction(child, [{...pending,status:"cancelled"}]), {kind:"book"});
   assert.deepEqual(childBookingAction(child, [{...pending,status:"active"}]), {kind:"active"});
@@ -28,11 +31,42 @@ test("prefill only selected child's profile and route without any stale estimate
  assert.equal(saved.route.distanceMeters,null);assert.equal(saved.driverId,"");
  assert.equal(saved.activeBookingId,undefined);
 });
-test("owned child lookup validates exact selected ID, booking history errors fail closed",async()=>{
-  const api={get:async(url)=>url===`/children/single/${a}`?{data:{success:true,data:child}}:{data:{success:true,data:[pending]}}};
-  assert.deepEqual(await checkSelectedChildBooking(api,a),{kind:"pending",bookingId:b,shared:false});
-  await assert.rejects(readSelectedChild({get:async()=>({data:{success:true,data:{...child,_id:c}}})},a),/Unable/);
-  await assert.rejects(checkSelectedChildBooking({get:async(url)=>url.includes("/children/")?{data:{success:true,data:child}}:{data:{success:false}}},a),/Unable/);
+test("owned child lookup reuses the family route, validates exact ownership, fails closed",async()=>{
+  const api={get:async(url)=>url===`/children/parent/${c}`?{data:{success:true,data:[child]}}:{data:{success:true,data:[pending],pagination:{hasMore:false}}}};
+  assert.deepEqual(await checkSelectedChildBooking(api,a,{parentId:c}),{kind:"pending",bookingId:b,shared:false});
+  await assert.rejects(readSelectedChild({get:async()=>({data:{success:true,data:[{...child,_id:b}]}})},a,{parentId:c}),/Unable/);
+  await assert.rejects(readSelectedChild({get:async()=>({data:{success:true,data:[{...child,parentId:b}]}})},a,{parentId:c}),/ownership/);
+  await assert.rejects(readSelectedChild({get:async()=>({data:{success:true,data:[child,child]}})},a,{parentId:c}),/Unable/);
+  await assert.rejects(readSelectedChild(api,a),/Invalid/);
+  await assert.rejects(checkSelectedChildBooking({get:async(url)=>url.includes("/children/")?{data:{success:true,data:[child]}}:{data:{success:false}}},a,{parentId:c}),/Unable/);
+  assert.equal(readCurrentParentId({getItem:()=>JSON.stringify({_id:c})}),c);
+  assert.throws(()=>readCurrentParentId({getItem:()=>null}),/parent account/);
+});
+test("fresh assigned profile proves active without depending on booking history",async()=>{
+  let calls=[];
+  const api={get:async(url)=>{
+    calls.push(url);
+    if(url!==`/children/parent/${c}`) throw Error("history unavailable");
+    return {data:{success:true,data:[{...child,driverId:"ASAN-ABC123"}]}};
+  }};
+  assert.deepEqual(await checkSelectedChildBooking(api,a,{parentId:c}),{kind:"active"});
+  assert.deepEqual(calls,[`/children/parent/${c}`]);
+});
+test("unassigned profile checks all pages from dashboard endpoint and passes exact selected record for booking",async()=>{
+  let calls=[];
+  const other={...child,_id:b,name:"Other Child"};
+  const api={get:async(url,config)=>{
+    calls.push([url,config]);
+    if(url===`/children/parent/${c}`)return {data:{success:true,data:[other,child]}};
+    if(!config.params)return {data:{success:true,data:[{...pending,childId:b,childIds:[b]}],pagination:{hasMore:true,nextCursor:"next"}}};
+    assert.deepEqual(config.params,{cursor:"next"});
+    return {data:{success:true,data:[],pagination:{hasMore:false}}};
+  }};
+  const result=await inspectSelectedChildBooking(api,a,{parentId:c});
+  assert.deepEqual(result,{child,action:{kind:"book"}});
+  assert.equal(calls.length,3);
+  assert.equal(calls[1][0],"/bookings/mine");assert.equal(calls[1][1].params,undefined);
+  await assert.rejects(inspectSelectedChildBooking({get:async url=>url.includes("/children/")?{data:{success:true,data:[child]}}:{data:{success:true,data:[]}}},a,{parentId:c}),/Unable/);
 });
 test("keep-profile cancellation uses canonical cancellation endpoint and validates preservation proof",async()=>{
   const result={_id:b,status:"cancelled"};

@@ -3,7 +3,7 @@ import { schoolServicePeriod, servicePeriodLabel } from "../../utils/schoolServi
 import { isValidPreferredStartDate } from "../../utils/preferredStartDate";
 import { savedDriverLabels } from "../../utils/savedDriverLabels";
 import { previousBookingDetails } from "../../utils/previousBooking";
-import { childBookingAction, readSelectedChild, selectedChildBookingDetails } from "../../utils/childBookingEntry";
+import { inspectSelectedChildBooking, readCurrentParentId, selectedChildBookingDetails } from "../../utils/childBookingEntry";
 import { createElement, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import DuplicateRideWarning from "../../components/DuplicateRideWarning";
 import { existingChildRideNames, readBookingHistoryForWarning } from "../../utils/duplicateRideWarning";
@@ -158,10 +158,12 @@ function BookRide() {
       setRequestDelivery(null);
       setStartDate("");
       setPreviousDetailsMessage("");
-      Promise.all([readSelectedChild(API, selectedChildId, { signal: controller.signal }), readBookingHistoryForWarning(API)])
-        .then(([child, rows]) => {
+      Promise.resolve().then(() => inspectSelectedChildBooking(API, selectedChildId, {
+        parentId: readCurrentParentId(localStorage), signal: controller.signal,
+      }))
+        .then(({ child, action }) => {
           if (!active) return;
-          if (childBookingAction(child, rows).kind !== "book") {
+          if (action.kind !== "book") {
             setReplacementBlocked(true);
             setPreviousDetailsMessage("This child now has a booking or request in progress. Review the current booking on Home.");
             return;

@@ -14,15 +14,18 @@ export function existingChildRideNames(children, bookings, now = Date.now()) {
 }
 
 // Read the signed-in parent's booking pages, not just the first 50 records.
-export async function readBookingHistoryForWarning(api) {
+export async function readBookingHistoryForWarning(api, {signal} = {}) {
   const bookings=[], seen=new Set();
   let cursor;
-  for(let page=0;page<5;page++) {
-    const response=await api.get("/bookings/mine",{params:{limit:100,...cursor&&{cursor}},timeout:10000});
+  for(let page=0;page<10;page++) {
+    // Match the dashboard's proven first-page request exactly. Follow cursors
+    // without changing the server's default page size; never infer emptiness.
+    const config={timeout:10000,...cursor&&{params:{cursor}},...signal&&{signal}};
+    const response=await api.get("/bookings/mine",config);
     const payload=response?.data;
-    if(payload?.success!==true || !Array.isArray(payload.data))throw Error("Unable to check existing rides. Please try again.");
+    if(payload?.success!==true || !Array.isArray(payload.data) || typeof payload.pagination?.hasMore!=="boolean")throw Error("Unable to check existing rides. Please try again.");
     bookings.push(...payload.data);
-    if(!payload.pagination?.hasMore)return bookings;
+    if(!payload.pagination.hasMore)return bookings;
     cursor=payload.pagination.nextCursor;
     if(typeof cursor!=="string" || !cursor || seen.has(cursor))throw Error("Unable to check existing rides. Please try again.");
     seen.add(cursor);

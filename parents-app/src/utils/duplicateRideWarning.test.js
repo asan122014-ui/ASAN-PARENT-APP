@@ -17,11 +17,12 @@ test("warns only for matching children with an ongoing ride, including older sna
 });
 test("loads additional pages and refuses incomplete or repeated history",async()=>{
   let calls=0;
-  const api={get:async(path,options)=>{assert.equal(path,"/bookings/mine");calls++;return {data:calls===1?{success:true,data:[{status:"cancelled"}],pagination:{hasMore:true,nextCursor:"next"}}:{success:true,data:[{status:"active"}],pagination:{hasMore:false}}};}};
+  const api={get:async(path,options)=>{assert.equal(path,"/bookings/mine");calls++;assert.deepEqual(options.params,calls===1?undefined:{cursor:"next"});return {data:calls===1?{success:true,data:[{status:"cancelled"}],pagination:{hasMore:true,nextCursor:"next"}}:{success:true,data:[{status:"active"}],pagination:{hasMore:false}}};}};
   assert.equal((await readBookingHistoryForWarning(api)).length,2);
   assert.equal(calls,2);
   await assert.rejects(readBookingHistoryForWarning({get:async()=>({data:{success:true,data:[],pagination:{hasMore:true,nextCursor:"same"}}})}),/Unable to check/);
   await assert.rejects(readBookingHistoryForWarning({get:async()=>({data:{success:false}})}),/Unable to check/);
+  await assert.rejects(readBookingHistoryForWarning({get:async()=>({data:{success:true,data:[]}})}),/Unable to check/);
 });
 test("preview confirmation never removes server conflict protection or posts a booking",()=>{
   const source=readFileSync(new URL("../pages/main/BookRide.jsx",import.meta.url),"utf8");

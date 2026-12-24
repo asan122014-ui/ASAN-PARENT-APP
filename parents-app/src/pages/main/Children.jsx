@@ -30,7 +30,7 @@ import {
 
 import { Link, useNavigate } from "react-router-dom";
 import { API } from "../../api/api";
-import { checkSelectedChildBooking, cancelKeepingSavedChildren } from "../../utils/childBookingEntry";
+import { checkSelectedChildBooking, cancelKeepingSavedChildren, readCurrentParentId } from "../../utils/childBookingEntry";
 import { GoogleMap, useJsApiLoader } from "@react-google-maps/api";
 
 const createEmptyForm = () => ({
@@ -603,7 +603,7 @@ function Children() {
     childBookingBusyRef.current = true;
     setChildBookingBusy(child._id);
     try {
-      const result = await checkSelectedChildBooking(API, child._id);
+      const result = await checkSelectedChildBooking(API, child._id, { parentId: readCurrentParentId(localStorage) });
       if (!childBookingMounted.current) return;
       if (result.kind === "book") {
         navigate(`/book-ride?child=${encodeURIComponent(child._id)}`);

@@ -1,4 +1,5 @@
 import { scrollAppTo } from "../../layout/appViewport";
+import { shouldBlockProfileTabBack } from "../../utils/profileDialogBehavior";
 import InstituteTransport from '../../components/InstituteTransport';
 import { useLocation } from "react-router-dom";
 import {
@@ -59,8 +60,6 @@ const isValidTab = (
 
 function MainScreen() {
   const routeLocation = useLocation();
-  const [privacyDeleteShortcut, setPrivacyDeleteShortcut] = useState(false);
-  const acknowledgeDeleteShortcut = useCallback(() => setPrivacyDeleteShortcut(false), []);
   useEffect(() => { const requested = new URLSearchParams(routeLocation.search).get("tab"); if (isValidTab(requested)) setTab(requested); }, [routeLocation.search]);
   /* =======================================================
      INITIAL TAB
@@ -405,6 +404,14 @@ function MainScreen() {
         if (event.defaultPrevented) return;
         const currentTab =
           currentTabRef.current;
+
+        // Profile map receives Back in capture phase. If any platform delivers
+        // Back during mounting, do not consume the previous tab history.
+        if (shouldBlockProfileTabBack(currentTab, Boolean(document.querySelector("[data-profile-home-map]")))) {
+          event.preventDefault();
+          event.detail?.handle?.();
+          return;
+        }
 
         /* =================================================
            HOME
@@ -800,7 +807,6 @@ function MainScreen() {
 
     profile: (
       <Profile
-        onDeleteAccount={() => { setPrivacyDeleteShortcut(true); changeTab("privacy"); }}
         setTab={(
           nextTab
         ) => {
@@ -870,8 +876,6 @@ function MainScreen() {
 
     privacy: (
       <Privacy
-        openDeleteOnEntry={privacyDeleteShortcut}
-        onDeleteShortcutHandled={acknowledgeDeleteShortcut}
         setTab={
           changeTab
         }

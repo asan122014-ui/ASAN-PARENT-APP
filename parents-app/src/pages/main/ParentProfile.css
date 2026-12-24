@@ -102,7 +102,6 @@
 }
 .parent-profile__sign-out svg, .parent-profile__delete-account svg { flex: none; }
 .parent-profile__delete-account { border: 1px solid #f0dfd7; background: #fff5f2; color: #942d24; }
-.parent-profile__actions-danger p { margin-top: 5px; font-size: .75rem; color: #71493e; }
 @media (hover: hover) {
   .parent-profile__sign-out:hover { background: #fff6df; }
   .parent-profile__delete-account:hover { background: #fce6e0; }
@@ -138,9 +137,13 @@
 .parent-profile__verified { display: flex; align-items: flex-start; gap: 9px; padding: 9px 11px; border: 1px solid var(--profile-border); border-radius: 11px; background: #fbf7ed; }
 .parent-profile__verified svg { flex: none; margin-top: 3px; }
 .parent-profile-dialog__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.parent-profile-map-overlay {
+  position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center;
+  background: #1f170e65;
+}
 .parent-profile-dialog--map {
-  position: fixed; inset: 0; width: min(100%, 475px); max-width: 100%; height: 100dvh; max-height: none;
-  border: 0; border-radius: 0; margin: auto; overflow: hidden;
+  position: relative; width: min(100%, 475px); max-width: 100%; height: 100%; max-height: none;
+  border: 0; border-radius: 0; margin: 0; overflow: hidden; outline: none;
 }
 .parent-profile-dialog--map > div { position: absolute; }
 @media (hover: hover) {

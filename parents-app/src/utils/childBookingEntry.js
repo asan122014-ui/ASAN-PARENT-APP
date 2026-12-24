@@ -3,9 +3,10 @@ import { readBookingHistoryForWarning } from "./duplicateRideWarning.js";
 const text = value => typeof value === "string" ? value.trim() : "";
 const normalized = value => text(value).normalize("NFKC").replace(/\s+/gu, " ").toLocaleLowerCase("en-IN");
 const id = value => typeof value === "string" ? value : text(value?._id);
-const safeId = value => /^[a-f0-9]{24}$/i.test(value);
+const safeId = value => typeof value === "string" && /^[a-f0-9]{24}$/.test(value);
 const terminal = new Set(["cancelled", "expired"]);
 const cancellable = new Set(["awaiting_driver", "driver_searching", "awaiting_payment"]);
+const hasAssignedRide = child => child.status === "onboard" || Boolean(child.driverId || child.activeBookingId);
 function belongsToChild(child, booking) {
   const ids = [booking.childId, ...(Array.isArray(booking.childIds) ? booking.childIds : [])].map(id).filter(Boolean);
   if (ids.includes(child._id)) return true;
@@ -22,7 +23,8 @@ export function childBookingAction(child, bookings, now = Date.now()) {
   const matches = bookings.filter(row => belongsToChild(child, row));
   const open = matches.filter(row => !terminal.has(row.status) &&
     !(row.status === "active" && row.serviceEndsAt && Number.isFinite(Date.parse(row.serviceEndsAt)) && Date.parse(row.serviceEndsAt) <= now));
-  if (child.status === "onboard" || child.driverId || child.activeBookingId || open.some(row => row.status === "active")) return { kind: "active" };
+  if (hasAssignedRide(child) || open.some(row => row.status === "active")) return { kind: "active" };
+  if (child.accountSource === "institute" || child.instituteId) return { kind: "blocked" };
   if (!open.length) return { kind: "book" };
   if (open.length !== 1) return { kind: "blocked" };
   const booking = open[0];
@@ -33,16 +35,40 @@ export function childBookingAction(child, bookings, now = Date.now()) {
   return { kind: "pending", bookingId: booking._id, shared: new Set(ids.filter(Boolean)).size > 1 || (booking.children?.length || 0) > 1 };
 }
 
-export async function readSelectedChild(api, childId, options = {}) {
-  if (!safeId(childId || "")) throw Error("Invalid child.");
-  const { data } = await api.get(`/children/single/${encodeURIComponent(childId)}`, { timeout: 10000, ...options });
-  if (data?.success !== true || data.data?._id !== childId) throw Error("Unable to load this child.");
-  return data.data;
+// The cached parent id only selects the family URL; the server verifies ownership
+// against the authenticated parent session. Never trust cached child details.
+export function readCurrentParentId(storage) {
+  try {
+    const parentId = JSON.parse(storage.getItem("parent") || "{}")?._id;
+    if (safeId(parentId || "")) return parentId;
+  } catch { /* Fail closed if the current family identity is unavailable. */ }
+  throw Error("Unable to verify your parent account.");
 }
 
-export async function checkSelectedChildBooking(api, childId) {
-  const [child, bookings] = await Promise.all([readSelectedChild(api, childId), readBookingHistoryForWarning(api)]);
-  return childBookingAction(child, bookings);
+export async function readSelectedChild(api, childId, {parentId, ...options} = {}) {
+  if (!safeId(childId || "") || !safeId(parentId || "")) throw Error("Invalid child or parent.");
+  // Reuse the authenticated family route that renders the Children list and
+  // verifies each member's ownership, rather than the separate single-child route.
+  const { data } = await api.get(`/children/parent/${encodeURIComponent(parentId)}`, { timeout: 10000, ...options });
+  if (data?.success !== true || !Array.isArray(data.data)) throw Error("Unable to load this child.");
+  if (data.data.some(row => !row || row.parentId !== parentId || !safeId(row._id || ""))) throw Error("Unable to verify family ownership.");
+  const matches = data.data.filter(row => row._id === childId);
+  if (matches.length !== 1) throw Error("Unable to load this child.");
+  return matches[0];
+}
+
+export async function inspectSelectedChildBooking(api, childId, options = {}) {
+  const child = await readSelectedChild(api, childId, options);
+  // The fresh family record already proves an active/assigned ride. Do not
+  // reject this known state just because the unrelated booking history failed.
+  if (hasAssignedRide(child)) return { child, action: { kind: "active" } };
+  if (child.accountSource === "institute" || child.instituteId) return { child, action: { kind: "blocked" } };
+  const rows = await readBookingHistoryForWarning(api, {signal:options.signal});
+  return { child, action: childBookingAction(child, rows) };
+}
+
+export async function checkSelectedChildBooking(api, childId, options = {}) {
+  return (await inspectSelectedChildBooking(api, childId, options)).action;
 }
 
 export async function cancelKeepingSavedChildren(api, bookingId) {
