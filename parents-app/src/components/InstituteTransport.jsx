@@ -1,3 +1,4 @@
+import {DailyAttendanceEntry} from './DailyAttendance';
 import InstituteDutyPhotoReview from './InstituteDutyPhotoReview';
 import { createElement, useState } from 'react';
 import { ArrowRight, Bell, Building2, BusFront, ChevronRight, Clock3, GraduationCap, MapPin, Phone, ReceiptText, RefreshCw, Route, UsersRound } from 'lucide-react';
@@ -74,6 +75,7 @@ export function InstituteTransportView({ data, error, loading, updatedAt, refres
     {!childrenView && <nav className="ip-shortcuts" aria-label="Transport shortcuts">{[{label:'Children',tab:'children',Icon:UsersRound},{label:'Payments',tab:'billing',Icon:ReceiptText},{label:'Ride history',tab:'trips',Icon:Clock3}].map(({label,tab,Icon}) => <button key={tab} onClick={() => navigate(tab)}><span>{createElement(Icon,{size:22})}</span>{label}<ChevronRight size={15} /></button>)}</nav>}
     {error && <div role="alert" className="ip-error"><p>{error}</p><button disabled={loading} onClick={refresh}>Try again</button></div>}
     {!data && !error && <div role="status" className="ip-loading">Loading your family’s transport details…</div>}
+    {!childrenView && !embedded && <DailyAttendanceEntry />}
     {data && <section className="ip-children" aria-label={childrenView ? 'Enrolled children' : 'Family transport'}><div className="ip-section-title"><div><h2>{childrenView ? 'Student details' : 'Your rides'}</h2></div><span>{children.length}</span></div>
       {children.length ? children.map(child => <StudentCard key={child._id} child={child} driver={(data.drivers || []).find(driver => driver.driverId === child.driverId)} detailed={childrenView} navigate={navigate} openInvoice={openInvoice} managed={data.managed === true} />) : <div className="ip-empty"><span><GraduationCap size={32} /></span><h3>A new journey starts here</h3><p>Your institute will add your children and their transport details. They’ll appear here as soon as enrollment is complete.</p></div>}
     </section>}

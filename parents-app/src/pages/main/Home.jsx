@@ -1,3 +1,4 @@
+import {DailyAttendanceEntry} from '../../components/DailyAttendance';
 import { parentOrigins, parentSocketTransports } from '../../session/parentOrigins.mjs';
 import { bindSessionSocket } from '../../session/session';
 import { schoolRideStatus } from "../../utils/schoolRideStatus";
@@ -1373,6 +1374,7 @@ function Home({
         </header>
 
         <main className="parent-home__main" aria-label="Parent dashboard">
+          <DailyAttendanceEntry />
           <section className="parent-home__booking-picker" aria-labelledby="monthly-ride-title">
             <h2 id="monthly-ride-title" className="parent-home__title">Book a monthly ride</h2>
             <div className="parent-home__ride-types" role="group" aria-label="Ride type">

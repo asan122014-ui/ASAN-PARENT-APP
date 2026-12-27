@@ -2,6 +2,7 @@ import { API } from "./api/api";
 import { useLocation, useNavigate } from "react-router-dom";
 import { androidBackDestination, shouldExitOnBack, EXIT_CONFIRM_MS, BACK_DEBOUNCE_MS } from "./utils/androidBackNavigation";
 import ConnectionNotice from "./components/ConnectionNotice";
+import ParentAttendanceNotices from "./components/ParentAttendanceNotices";
 import NotificationAccess, { requestExplainedWebPermission } from "./components/NotificationAccess";
 import {
   useEffect,
@@ -470,7 +471,7 @@ function App() {
   }
 
   return (
-    <><ConnectionNotice /><NotificationAccess role="parent" readNotification={(id) => API.put(`/notifications/${id}/read`)} /><AppRoutes />{exitNotice}</>
+    <><ConnectionNotice /><ParentAttendanceNotices /><NotificationAccess role="parent" readNotification={(id) => API.put(`/notifications/${id}/read`)} /><AppRoutes />{exitNotice}</>
   );
 }
 

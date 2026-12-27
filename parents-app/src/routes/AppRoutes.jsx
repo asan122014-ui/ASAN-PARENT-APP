@@ -1,4 +1,5 @@
 import { useLayoutEffect } from "react";
+import DailyAttendance from "../components/DailyAttendance";
 import { scrollAppTo } from "../layout/appViewport";
 import InstituteTransport from '../components/InstituteTransport';
 import {
@@ -44,6 +45,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/booking-payment/:id" element={<ProtectedParentRoute><BookingPayment /></ProtectedParentRoute>} />
+      <Route path="/daily-attendance" element={<ProtectedParentRoute><DailyAttendance /></ProtectedParentRoute>} />
       <Route path="/notification/:id" element={<ProtectedParentRoute><NotificationDetails /></ProtectedParentRoute>} />
 
       {/* =====================================================
