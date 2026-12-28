@@ -304,34 +304,13 @@ export const generateToken =
    FOREGROUND NOTIFICATIONS
 ========================================================= */
 
-export const onMessageListener =
-  async () => {
-    const messaging =
-      await getMessagingInstance();
-
-    if (
-      !messaging
-    ) {
-      return null;
-    }
-
-    return new Promise(
-      (
-        resolve
-      ) => {
-        onMessage(
-          messaging,
-          (
-            payload
-          ) => {
-            resolve(
-              payload
-            );
-          }
-        );
-      }
-    );
-  };
+// One persistent listener for every visible web FCM event. The caller owns
+// its unsubscribe callback (including the asynchronous setup/cleanup race).
+export const subscribeForegroundMessages = async (listener) => {
+  const messaging = await getMessagingInstance();
+  if (!messaging) return () => {};
+  return onMessage(messaging, listener);
+};
 
 /* =========================================================
    EXPORT APP

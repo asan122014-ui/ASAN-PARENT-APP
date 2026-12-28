@@ -2,7 +2,8 @@ import { API } from "./api/api";
 import { useLocation, useNavigate } from "react-router-dom";
 import { androidBackDestination, shouldExitOnBack, EXIT_CONFIRM_MS, BACK_DEBOUNCE_MS } from "./utils/androidBackNavigation";
 import ConnectionNotice from "./components/ConnectionNotice";
-import ParentAttendanceNotices from "./components/ParentAttendanceNotices";
+import ParentForegroundNotices from "./components/ParentAttendanceNotices";
+import { readForegroundOwner } from "./utils/parentForegroundNotices";
 import NotificationAccess, { requestExplainedWebPermission } from "./components/NotificationAccess";
 import {
   useEffect,
@@ -26,6 +27,7 @@ import AppRoutes from "./routes/AppRoutes";
 
 import {
   generateToken,
+  subscribeForegroundMessages,
 } from "./firebase";
 
 import {
@@ -212,6 +214,8 @@ function App() {
     if (showOnboarding) return;
     let cancelled = false;
     let nativeBusy = false;
+    let nativeActive = document.visibilityState !== "hidden";
+    let stopWebMessages;
     let nativeListenersReady = false;
     let lastNativeRegistration = -Infinity;
     const nativeHandles = [];
@@ -261,8 +265,17 @@ function App() {
               if (!cancelled) console.error("Push notification registration failed:", error?.error || error?.message || "Unknown error");
             });
             if (cancelled) return;
-            await add("pushNotificationReceived", notification => {
-              if (!cancelled) window.dispatchEvent(new CustomEvent("asan:notification", { detail: notification }));
+            await add("pushNotificationReceived", async notification => {
+              if (cancelled || !nativeActive || document.visibilityState === "hidden") return;
+              const owner = readForegroundOwner(localStorage);
+              if (!owner) return;
+              try {
+                const permission = await PushNotifications.checkPermissions();
+                if (!cancelled && nativeActive && permission.receive === "granted"
+                    && document.visibilityState !== "hidden" && readForegroundOwner(localStorage) === owner) {
+                  window.dispatchEvent(new CustomEvent("asan:notification", { detail: notification }));
+                }
+              } catch { /* Keep the app usable if notification permission cannot be confirmed. */ }
             });
             if (cancelled) return;
             await add("pushNotificationActionPerformed", action => {
@@ -339,15 +352,30 @@ function App() {
     const retryWebPush = () => { void setupPushNotifications(); };
     if (isNative) {
       void retainHandle(CapacitorApp.addListener("appStateChange", state => {
+        nativeActive = state.isActive;
         if (state.isActive) retryNativePush();
       })).catch(() => {});
       window.addEventListener("online", retryNativePush);
       window.addEventListener("asan:parent-authenticated", retryNativePush);
-    } else window.addEventListener("asan:parent-authenticated", retryWebPush);
+    } else {
+      // Firebase delivers visible web messages here, not in the background
+      // service worker. Feed the same single banner queue as native FCM.
+      window.addEventListener("asan:parent-authenticated", retryWebPush);
+      void subscribeForegroundMessages(notification => {
+        if (!cancelled && hasParentSession() && document.visibilityState !== "hidden"
+            && "Notification" in window && Notification.permission === "granted") {
+          window.dispatchEvent(new CustomEvent("asan:notification", { detail: notification }));
+        }
+      }).then(unsubscribe => {
+        if (cancelled) unsubscribe();
+        else stopWebMessages = unsubscribe;
+      }).catch(() => {});
+    }
     void setupPushNotifications();
 
     return () => {
       cancelled = true;
+      stopWebMessages?.();
       window.removeEventListener("asan:parent-authenticated", retryWebPush);
       if (isNative) {
         window.removeEventListener("online", retryNativePush);
@@ -471,7 +499,7 @@ function App() {
   }
 
   return (
-    <><ConnectionNotice /><ParentAttendanceNotices /><NotificationAccess role="parent" readNotification={(id) => API.put(`/notifications/${id}/read`)} /><AppRoutes />{exitNotice}</>
+    <><ConnectionNotice /><ParentForegroundNotices /><NotificationAccess role="parent" readNotification={(id) => API.put(`/notifications/${id}/read`)} /><AppRoutes />{exitNotice}</>
   );
 }
 

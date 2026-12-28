@@ -6,6 +6,9 @@
     "zoomEnabled": false
   },
   "plugins": {
+    "PushNotifications": {
+      "presentationOptions": []
+    },
     "App": {
       "disableBackButtonHandler": true
     },
