@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { showRenewalPanel } from '../utils/bookingVisibility';
+import { serviceLastDateLabel } from '../utils/schoolServicePeriod';
 import { useNavigate } from 'react-router-dom';
 import { API } from '../api/api';
 
@@ -14,7 +15,7 @@ export default function ServiceRenewalPanel({ booking, onChange, homePayment = f
   if (!showRenewalPanel(booking, now) || !(booking.paidAt || booking.couponAppliedAt || ['PAID', 'WAIVED'].includes(booking.paymentId?.status))) return null;
   const ended = booking.status === 'expired' || (booking.serviceEndsAt && new Date(booking.serviceEndsAt).getTime() <= now);
   const choice = savedChoice ?? booking.renewalDecision;
-  const endDate = booking.serviceEndsAt ? new Date(booking.serviceEndsAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'the service end date';
+  const endDate = booking.serviceEndsAt ? serviceLastDateLabel(booking.serviceEndsAt) : 'the service end date';
   const save = async (value) => {
     setBusy(true); setError('');
     try {
@@ -56,7 +57,7 @@ export default function ServiceRenewalPanel({ booking, onChange, homePayment = f
   }
   return <div className="mt-3 rounded-[15px] border border-[#E9DFCE] bg-[#F8F5EF] p-3 text-[14px] text-[#69532A]">
     <h4 className="font-extrabold text-black">{ended ? 'Continue your previous ride?' : 'Your monthly ride'}</h4>
-    <p className="mt-1 leading-5">{ended ? `This service ended on ${endDate}. Your booking and payment details are kept below.` : `Your paid service continues until ${endDate}. Your receipts will stay available after it ends.`}</p>
+    <p className="mt-1 leading-5">{ended ? `The last date of this service period was ${endDate}. Your booking and payment details are kept below.` : `The last date of your paid service period is ${endDate}. Your receipts will stay available after it ends.`}</p>
     {choice === 'end' && <p role="status" className="mt-2 font-bold">You chose to end after this month. No renewal is scheduled.</p>}
     {choice === 'continue' && <p role="status" className="mt-2 font-bold">You chose to continue. Review and pay for the next booking when this service ends.</p>}
     {ended ? <button type="button" disabled={busy} onClick={continueRide} className="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#FFD400] px-4 font-extrabold text-black disabled:opacity-50">{busy ? 'Preparing payment…' : 'Continue previous ride'}</button> : <button type="button" disabled={busy || choice === 'continue'} onClick={() => save('continue')} className="mt-3 min-h-11 rounded-xl bg-[#FFD400] px-4 font-extrabold text-black disabled:opacity-50">Continue next month</button>}

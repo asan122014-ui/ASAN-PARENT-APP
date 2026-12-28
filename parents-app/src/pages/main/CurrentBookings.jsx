@@ -3,6 +3,7 @@ import { getHomePaymentAction, selectHomeRenewals } from '../../utils/homeRenewa
 import { bookingStatus as getStatus } from "../../utils/bookingStatus";
 import ServiceRenewalPanel from '../../components/ServiceRenewalPanel';
 import { Link, useNavigate } from "react-router-dom";
+import { closedCaptainRequest } from "../../utils/closedCaptainRequest";
 import { canReplaceDriverRequest, requestDriverIdentity, withdrawForDriverReplacement } from "../../utils/driverReplacement";
 import { cancelSchoolBooking } from "../../utils/requestCancellation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -50,17 +51,26 @@ function CurrentBookings({ onBookingsChange } = {}) {
 
   useEffect(() => {
     const initialLoad = window.setTimeout(() => loadBookings(), 0);
-    const timer = window.setInterval(() => { if (document.visibilityState === "visible") loadBookings(true); }, 15000);
-    return () => { window.clearTimeout(initialLoad); window.clearInterval(timer); };
+    const refreshVisible = () => { if (document.visibilityState === "visible" && !cancellationInFlight.current) loadBookings(true); };
+    const timer = window.setInterval(refreshVisible, 15000);
+    window.addEventListener("asan:notification", refreshVisible);
+    document.addEventListener("visibilitychange", refreshVisible);
+    return () => {
+      window.clearTimeout(initialLoad); window.clearInterval(timer);
+      window.removeEventListener("asan:notification", refreshVisible);
+      document.removeEventListener("visibilitychange", refreshVisible);
+    };
   }, [loadBookings]);
 
-  const cancelBooking = async (bookingId, replace = false) => {
+  const cancelBooking = async (bookingId, replace = false, closed = null) => {
     if (cancellationInFlight.current) return;
     cancellationInFlight.current = true;
     setBusyId(bookingId);
     setCancelError("");
     try {
-      if (replace) await withdrawForDriverReplacement(API, bookingId);
+      if (closed?.expected) await withdrawForDriverReplacement(API, bookingId, closed.expected);
+      else if (replace) await withdrawForDriverReplacement(API, bookingId);
+      else if (closed) await withdrawForDriverReplacement(API, bookingId);
       else await cancelSchoolBooking(API, bookingId);
       cancelledIds.current.add(bookingId);
       setBookings(current => current.filter(booking => booking._id !== bookingId));
@@ -113,6 +123,7 @@ function CurrentBookings({ onBookingsChange } = {}) {
       ) : (
         <div className="mt-4 space-y-3">
           {bookings.map((booking) => {
+            const closedRequest = closedCaptainRequest(booking);
             const status = getStatus(booking);
             const driverIdentity = requestDriverIdentity(booking, verifiedDrivers);
             const paymentAction = getHomePaymentAction(booking);
@@ -144,7 +155,11 @@ function CurrentBookings({ onBookingsChange } = {}) {
                   </div>
                   {paymentAction && <Link to={paymentAction.to} className="mt-3 flex h-11 items-center justify-center rounded-[13px] bg-[#FFB400] text-xs font-extrabold text-black">{paymentAction.label}</Link>}
                   <ServiceRenewalPanel booking={booking} onChange={() => loadBookings(true)} />
-                  {cancellable && (cancelId === booking._id ? (
+                  {closedRequest && <div className="mt-3 grid gap-2" aria-label="Closed Captain request actions">
+                    <button type="button" disabled={!!busyId} onClick={() => cancelBooking(booking._id, false, closedRequest)} className="min-h-11 rounded-[13px] border border-[#E7D9D6] bg-white px-3 text-xs font-extrabold text-[#8D4B43] disabled:opacity-50">Cancel request</button>
+                    <button type="button" disabled={!!busyId} onClick={() => cancelBooking(booking._id, true, closedRequest)} className="min-h-11 rounded-[13px] bg-[#FFD400] px-3 text-xs font-extrabold disabled:opacity-50">Retry with another Captain</button>
+                  </div>}
+                  {!closedRequest && cancellable && (cancelId === booking._id ? (
                     <div className="mt-3 rounded-[13px] border border-[#F0D9D5] bg-[#FFF7F5] p-3">
                       <p className="text-[10px] font-bold text-[#7C342D]">{replacementMode ? "Request another driver?" : "Cancel this ride request?"}</p>
                       <p className="mt-1 text-[9px] leading-4 text-[#8C625B]">{replacementMode ? "You can withdraw the previous request now, or keep it active while reviewing a different driver. Only one request can continue to payment." : booking.status === "awaiting_payment" ? "The unpaid booking will be cancelled. If payment has already started, its status must be checked first." : "The driver offer will be withdrawn. Your saved child profile will stay available."}</p>
@@ -157,7 +172,7 @@ function CurrentBookings({ onBookingsChange } = {}) {
                   ) : (
                     <button type="button" disabled={!!busyId} onClick={() => { setNotice(""); setCancelError(""); setReplacementMode(false); setCancelId(booking._id); }} className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-[11px] border border-[#E7D9D6] bg-white px-3 text-[9px] font-bold text-[#8D4B43]"><X size={13} /> {booking.status === "awaiting_payment" ? "Cancel booking" : "Cancel request"}</button>
                   ))}
-                  {canReplaceDriverRequest(booking) && cancelId !== booking._id && <button type="button" disabled={!!busyId} onClick={() => {setNotice(""); setCancelError(""); setReplacementMode(true); setCancelId(booking._id);}} className="mt-3 ml-2 inline-flex min-h-9 items-center rounded-[11px] border border-[#E9DFCE] bg-[#FFF8E8] px-3 text-[10px] font-bold text-[#785B12]">Request another driver</button>}
+                  {!closedRequest && canReplaceDriverRequest(booking) && cancelId !== booking._id && <button type="button" disabled={!!busyId} onClick={() => {setNotice(""); setCancelError(""); setReplacementMode(true); setCancelId(booking._id);}} className="mt-3 ml-2 inline-flex min-h-9 items-center rounded-[11px] border border-[#E9DFCE] bg-[#FFF8E8] px-3 text-[10px] font-bold text-[#785B12]">Request another driver</button>}
                 </div>
               </article>
             );

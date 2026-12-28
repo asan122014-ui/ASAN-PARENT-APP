@@ -17,6 +17,8 @@ import {
   useJsApiLoader,
 } from "@react-google-maps/api";
 
+import { placeLocationSearchCaretAtEnd, handleLocationSearchTap } from "../utils/locationSearchCaret.js";
+
 const GOOGLE_MAPS_API_KEY =
   import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
@@ -755,6 +757,7 @@ function MapPicker({
             >
               <div
                 className="
+                  map-location-search
                   flex
                   h-[52px]
                   items-center
@@ -778,11 +781,14 @@ function MapPicker({
                 <input aria-label={title}
                   type="text"
                   value={search}
+                  onFocus={placeLocationSearchCaretAtEnd}
+                  onClick={handleLocationSearchTap}
                   onChange={
                     handleSearchChange
                   }
                   placeholder="Search location..."
                   className="
+                    map-location-search__input
                     ml-3
                     min-w-0
                     flex-1

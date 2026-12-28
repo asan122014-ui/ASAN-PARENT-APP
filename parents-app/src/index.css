@@ -470,6 +470,16 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+/* Map address fields use one visible focus ring around the search pill, not a
+   second rectangular outline around its text input. Keep keyboard focus clear. */
+.map-location-search .map-location-search__input:focus,
+.map-location-search .map-location-search__input:focus-visible {
+  outline: none;
+}
+.map-location-search:focus-within {
+  outline: 2px solid #946900;
+  outline-offset: 2px;
+}
 /* In-app Back hint is not dependent on manufacturer-specific native toast styling. */
 .asan-exit-notice {
   position: fixed;

@@ -13,7 +13,7 @@ export function replacementDetails(booking, now = Date.now(), { keepCurrent = fa
   if (keepCurrent ? !canReplaceDriverRequest(booking) : (booking?.status !== "cancelled" || !booking._id)) return null;
   const details = previousBookingDetails([booking]);
   if (!details) return null;
-  const previousDriverId = details.driverId || String(booking.driverRequestId?.assignedDriverId || "").trim().toUpperCase();
+  const previousDriverId = details.driverId || String(booking.driverRequestId?.closedOffer?.driverRef || booking.driverRequestId?.assignedDriverId || "").trim().toUpperCase();
   const date = typeof booking.startDate === "string" ? booking.startDate.slice(0, 10) : "";
   const startDate = isValidPreferredStartDate(date) && +schoolServicePeriod(date).endsAt > now ? date : "";
   return {...details, driverChoice:"", driverId:"", previousDriverId, startDate};
@@ -24,13 +24,13 @@ export function isReplacementDriverAllowed(driverId, previousDriverId) {
   return !normalize(previousDriverId) || normalize(driverId) !== normalize(previousDriverId);
 }
 
-export async function withdrawForDriverReplacement(api, bookingId) {
-  const booking = await cancelKeepingSavedChildren(api, bookingId);
+export async function withdrawForDriverReplacement(api, bookingId, expectedClosedOffer) {
+  const booking = await cancelKeepingSavedChildren(api, bookingId, expectedClosedOffer);
   return booking;
 }
 
 export function requestDriverIdentity(booking, verifiedDrivers = [], targetDriverId = "") {
-  const driverId = String(booking?.assignedDriverId || booking?.driverRequestId?.assignedDriverId || booking?.requestedDriverId || targetDriverId || "").trim().toUpperCase();
+  const driverId = String(booking?.assignedDriverId || booking?.driverRequestId?.assignedDriverId || booking?.requestedDriverId || booking?.driverRequestId?.closedOffer?.driverRef || targetDriverId || "").trim().toUpperCase();
   if (!driverId) return { driverId: "", name: "", label: "" };
   const row = verifiedDrivers.find(row => String(row?.driverId || "").trim().toUpperCase() === driverId);
   const name = typeof row?.name === "string" ? row.name.trim() : "";

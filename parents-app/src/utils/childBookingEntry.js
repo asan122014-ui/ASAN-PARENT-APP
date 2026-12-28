@@ -71,10 +71,11 @@ export async function checkSelectedChildBooking(api, childId, options = {}) {
   return (await inspectSelectedChildBooking(api, childId, options)).action;
 }
 
-export async function cancelKeepingSavedChildren(api, bookingId) {
+export async function cancelKeepingSavedChildren(api, bookingId, expectedClosedOffer) {
   if (!safeId(bookingId || "")) throw Error("Invalid booking.");
   // The deployed canonical cancellation contract explicitly retains saved child profiles.
-  const { data } = await api.put(`/bookings/mine/${encodeURIComponent(bookingId)}/cancel`);
+  const path = `/bookings/mine/${encodeURIComponent(bookingId)}/cancel`;
+  const { data } = expectedClosedOffer ? await api.put(path, {expectedClosedOffer}) : await api.put(path);
   if (data?.success !== true || data.data?._id !== bookingId || data.data?.status !== "cancelled" ||
       !Array.isArray(data.removedChildIds) || data.removedChildIds.length !== 0) throw Error("Cancellation was not confirmed. Refresh your bookings.");
   return data.data;

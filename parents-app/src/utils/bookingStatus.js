@@ -1,3 +1,4 @@
+import { closedCaptainRequest } from "./closedCaptainRequest.js";
 import { serviceDateLabel } from "./schoolServicePeriod.js";
 export function bookingStatus(booking, now = Date.now()) {
   const status = booking.status;
@@ -7,9 +8,11 @@ export function bookingStatus(booking, now = Date.now()) {
       : { title: status === "cancelled" ? "Booking cancelled" : "Service ended", detail: "You can book another ride from Home.", tone: "amber" };
   }
   if (status === "driver_accepted" || status === "awaiting_payment") return { title: "Ready for payment", detail: `Driver ${booking.assignedDriverId || booking.driverRequestId?.assignedDriverId || "assigned"} accepted. Complete payment or apply an eligible coupon to activate your ride.`, tone: "green" };
-  if (booking.driverRequestId?.matchingStatus === "Exhausted") return { title: "Driver search needs attention", detail: booking.driverRequestId?.rejectionReason || "Try another driver or ask the institute to assign one.", tone: "amber" };
+  const closed = closedCaptainRequest(booking);
+  if (closed) return { title: closed.title, detail: closed.detail, tone: "amber" };
+  if (booking.driverRequestId?.matchingStatus === "Exhausted") return { title: "Driver search needs attention", detail: booking.driverRequestId?.rejectionReason || "Review your request or choose another Captain.", tone: "amber" };
   if (status === "awaiting_driver") return { title: "Waiting for driver", detail: "Your selected driver has your request. We’ll notify you when they respond.", tone: "amber" };
-  if (status === "driver_searching" && booking.driverRequestId?.matchingStatus === "Offered") return { title: "Waiting for driver", detail: "The institute selected a driver. Your request is awaiting their response.", tone: "amber" };
-  if (status === "driver_searching") return { title: "Waiting for admin", detail: "The institute will select a driver. No payment is needed yet.", tone: "amber" };
+  if (status === "driver_searching" && booking.driverRequestId?.matchingStatus === "Offered") return { title: "Waiting for driver", detail: "The ASAN Rides team selected a driver. Your request is awaiting their response.", tone: "amber" };
+  if (status === "driver_searching") return { title: "Waiting for admin", detail: "The ASAN Rides team will select a driver. No payment is needed yet.", tone: "amber" };
   return { title: "Request received", detail: "Your booking is being processed. No payment is needed yet.", tone: "amber" };
 }

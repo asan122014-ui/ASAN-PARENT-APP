@@ -32,6 +32,7 @@ import {
 } from "@react-google-maps/api";
 
 import OnboardingLayout from "./OnboardingLayout";
+import { placeLocationSearchCaretAtEnd, handleLocationSearchTap } from "../../../utils/locationSearchCaret.js";
 
 /* =========================================================
    GOOGLE MAPS
@@ -2246,6 +2247,7 @@ function ParentRegistrationStep({
                   >
                     <div
                       className="
+                        map-location-search
                         flex
                         h-[54px]
                         items-center
@@ -2256,9 +2258,6 @@ function ParentRegistrationStep({
                         px-4
                         shadow-[0_5px_14px_rgba(91,67,8,0.05)]
                         transition
-                        focus-within:border-[#171717]
-                        focus-within:ring-4
-                        focus-within:ring-[#171717]/10
                       "
                     >
                       <Search
@@ -2271,6 +2270,9 @@ function ParentRegistrationStep({
 
                       <input
                         type="text"
+                        aria-label="Search area, landmark or address"
+                        onFocus={placeLocationSearchCaretAtEnd}
+                        onClick={handleLocationSearchTap}
                         value={
                           searchValue
                         }
@@ -2285,6 +2287,7 @@ function ParentRegistrationStep({
                         }
                         placeholder="Search area, landmark or address"
                         className="
+                          map-location-search__input
                           ml-3
                           h-full
                           min-w-0

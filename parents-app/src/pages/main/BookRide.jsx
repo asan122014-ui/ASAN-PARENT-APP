@@ -1,3 +1,4 @@
+import { closedCaptainRequest } from "../../utils/closedCaptainRequest";
 import { canReplaceDriverRequest, isReplacementDriverAllowed, replacementDetails, requestDriverIdentity, quoteReplacement, withdrawForDriverReplacement } from "../../utils/driverReplacement";
 import { schoolServicePeriod, servicePeriodLabel } from "../../utils/schoolServicePeriod";
 import { isValidPreferredStartDate } from "../../utils/preferredStartDate";
@@ -9,7 +10,7 @@ import DuplicateRideWarning from "../../components/DuplicateRideWarning";
 import { existingChildRideNames, readBookingHistoryForWarning } from "../../utils/duplicateRideWarning";
 import { schoolBookingBackAction } from "../../utils/schoolBookingBack";
 import { schoolQuoteRemainingSeconds, formatSchoolQuoteCountdown } from "../../utils/schoolQuoteTimer";
-import { ArrowLeft, ArrowRight, CheckCircle2, MapPin, Clock3, Route as RouteIcon, UserRound, Search, LoaderCircle, Plus, Trash2 } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, MapPin, Clock3, Route as RouteIcon, UserRound, Search, LoaderCircle, Plus, Trash2 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { API } from "../../api/api";
 import MapPicker from "../../components/MapPicker";
@@ -264,19 +265,37 @@ function BookRide() {
 
   useEffect(() => {
     if (step !== 3 || !bookingId) return undefined;
-    let mounted = true;
+    let mounted = true, refreshing = false, again = false;
+    const controller = new AbortController();
     const refreshStatus = async () => {
+      if (!mounted) return;
+      if (refreshing) { again = true; return; }
+      if (replacementInFlight.current) return;
+      refreshing = true;
       try {
-        const response = await API.get("/bookings/mine");
-        const current = (response.data?.data || []).find((booking) => String(booking._id) === bookingId);
-        if (mounted && current) setBookingStatus(current);
+        const response = await API.get("/bookings/mine", { signal: controller.signal, timeout: 10000 });
+        const current = response.data?.success === true && Array.isArray(response.data.data)
+          ? response.data.data.find((booking) => String(booking._id) === bookingId) : null;
+        if (mounted && !replacementInFlight.current && current) setBookingStatus(current);
       } catch (err) {
-        console.warn("Unable to refresh booking status", err?.message);
+        if (mounted && !controller.signal.aborted) console.warn("Unable to refresh booking status", err?.message);
+      } finally {
+        refreshing = false;
+        if (again && mounted) { again = false; void refreshStatus(); }
       }
     };
-    refreshStatus();
-    const timer = window.setInterval(refreshStatus, 5000);
-    return () => { mounted = false; window.clearInterval(timer); };
+    const onVisible = () => { if (document.visibilityState === "visible") void refreshStatus(); };
+    void refreshStatus();
+    const timer = window.setInterval(onVisible, 5000);
+    window.addEventListener("asan:notification", onVisible);
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      mounted = false; controller.abort(); window.clearInterval(timer);
+      window.removeEventListener("asan:notification", onVisible);
+      window.removeEventListener("focus", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [step, bookingId]);
 
   const updateChild = (index, key) => (event) => setChildren((current) => current.map((item, itemIndex) => itemIndex === index ? { ...item, [key]: event.target.value } : item));
@@ -349,8 +368,11 @@ function BookRide() {
     replacementInFlight.current = true;
     setLoading(true); setError("");
     try {
-      const cancelled = await withdrawForDriverReplacement(API, bookingId);
-      const priorId = cancelled.assignedDriverId || cancelled.requestedDriverId || requestDelivery?.targetDriverId || (driverChoice === "existing" ? driverId : "");
+      const closed = closedCaptainRequest(bookingStatus);
+      const cancelled = closed?.expected
+        ? await withdrawForDriverReplacement(API, bookingId, closed.expected)
+        : await withdrawForDriverReplacement(API, bookingId);
+      const priorId = closed?.driverRef || cancelled.assignedDriverId || cancelled.requestedDriverId || requestDelivery?.targetDriverId || (driverChoice === "existing" ? driverId : "");
       setPreviousDriverId(String(priorId || "").trim().toUpperCase());
       setBookingId(""); setBookingStatus(null); setRequestDelivery(null);
       setDriverChoice(""); setDriverId(""); setReplacementConfirm(false);
@@ -360,6 +382,18 @@ function BookRide() {
       else { setQuote(null); setQuoteSeconds(0); setError("Previous request withdrawn. Calculate a fresh monthly price before choosing another driver."); setStep(1); }
     } catch (err) {
       setError(err?.response?.data?.message || err?.message || "Could not confirm withdrawal. Please retry before requesting another driver.");
+    } finally { replacementInFlight.current = false; setLoading(false); }
+  };
+  const cancelClosedRequest = async () => {
+    const closed = closedCaptainRequest(bookingStatus);
+    if (!closed || replacementInFlight.current || loading || !bookingId) return;
+    replacementInFlight.current = true;
+    setLoading(true); setError("");
+    try {
+      await withdrawForDriverReplacement(API, bookingId, closed.expected);
+      navigate("/app");
+    } catch (err) {
+      setError(err?.response?.data?.message || err?.message || "Could not cancel the request. Refresh and try again.");
     } finally { replacementInFlight.current = false; setLoading(false); }
   };
   const withdrawKeptRequest = async () => {
@@ -375,7 +409,9 @@ function BookRide() {
     } finally { replacementInFlight.current = false; setLoading(false); }
   };
   const statusDriver = requestDriverIdentity(bookingStatus, verifiedDrivers, requestDelivery?.targetDriverId || (driverChoice === "existing" ? driverId : ""));
-  const driverAccepted = ["awaiting_payment","active"].includes(bookingStatus?.status) || bookingStatus?.driverRequestId?.matchingStatus === "Accepted";
+  const closedRequest = closedCaptainRequest(bookingStatus);
+  const alreadyCancelled = bookingStatus?.status === "cancelled";
+  const driverAccepted = !closedRequest && !alreadyCancelled && (["awaiting_payment","active"].includes(bookingStatus?.status) || bookingStatus?.driverRequestId?.matchingStatus === "Accepted");
   const canReplace = canReplaceDriverRequest(bookingStatus);
 
   const waitingForAdmin = driverChoice === "new" && !driverAccepted && bookingStatus?.driverRequestId?.matchingStatus !== "Offered";
@@ -452,22 +488,26 @@ function BookRide() {
           {driverLabelsError && <p role="status" className="mt-2 text-xs text-zinc-600">Could not load driver names. <button type="button" className="font-bold underline" disabled={loading} onClick={() => setDriverLabelsRetry(n => n + 1)}>Try again</button></p>}
         </div>}<label className="mt-4 block text-sm font-bold text-zinc-700">Preferred start date <span className="text-[#B91C1C]" aria-hidden="true">*</span><NativePickerField type="date" required value={startDate} aria-label="Preferred start date" onChange={(e) => { setStartDate(e.target.value); if (error === "Choose a valid preferred start date.") setError(""); }} className={inputClass} disabled={loading} aria-describedby={selectedServicePeriod ? undefined : "preferred-start-date-hint"}/></label>{!selectedServicePeriod && <p id="preferred-start-date-hint" className="mt-1 text-xs text-zinc-600">Select your start date to send the driver request.</p>}{selectedServicePeriod && <div className="mt-2 rounded-xl bg-[#F8F5EF] p-3 text-sm text-zinc-700"><b>Monthly service dates</b><p>{servicePeriodLabel(selectedServicePeriod.startsAt, selectedServicePeriod.endsAt)}</p><p className="mt-1 text-xs">{selectedPeriodEnded ? "This monthly period has ended. Choose a new start date." : "One month from your selected start date, after payment is confirmed."}</p></div>}{error && <ErrorText text={error}/>}{keepConfirm && <div className="mt-3 grid gap-2"><button type="button" disabled={loading} onClick={withdrawKeptRequest} className="min-h-11 rounded-xl bg-[#FFD400] font-extrabold">{loading ? "Withdrawing..." : "Withdraw current request"}</button><button type="button" disabled={loading} onClick={() => setKeepConfirm(false)} className="min-h-11 rounded-xl border bg-white font-bold">Keep current request</button><p className="text-xs">After withdrawal is confirmed, you can send the new request. If you leave now your current request stays active.</p></div>}<button disabled={loading || quoteSeconds <= 0 || !driverChoice || !isValidPreferredStartDate(startDate) || selectedPeriodEnded || (driverChoice === "existing" && (driverId.length < 3 || !isReplacementDriverAllowed(driverId, previousDriverId))) || replacementBlocked || keepConfirm} onClick={submitRequest} className="mt-5 flex min-h-[52px] w-full items-center justify-between rounded-[17px] bg-black px-5 font-extrabold text-white disabled:opacity-40"><span>{loading ? "Sending request..." : keptBookingId ? "Review replacement" : "Send driver request"}</span>{loading ? <LoaderCircle className="animate-spin" size={18}/> : <ArrowRight size={18}/>}</button></div></div>}
       {step === 3 && <div className="parent-book-ride__panel rounded-[20px] border bg-white p-7 text-center shadow-[0_12px_35px_rgba(101,76,17,0.07)]">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#FFF0B5] text-[#6B5418]"><CheckCircle2 size={30}/></div>
-        <h2 className="mt-4 text-2xl font-extrabold">{directDeliveryFailed ? "Request needs attention" : "Request sent"}</h2>
-        <p className="mt-2 text-sm leading-6 text-zinc-500">{driverAccepted ? "Your driver has accepted the request." : directDeliveryFailed ? bookingStatus?.driverRequestId?.rejectionReason || "This request is no longer waiting for a response. You can request another driver." : driverChoice === "existing" ? `Your request was sent to ASAN ID ${requestDelivery?.targetDriverId || driverId.trim().toUpperCase()}. We’re waiting for the driver to accept.` : waitingForAdmin ? "Your request is with the ASAN Rides team. We will select a driver for you." : "The ASAN Rides team selected a driver. We’re waiting for the driver to accept."}</p>
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#FFF0B5] text-[#6B5418]">{closedRequest || alreadyCancelled ? <AlertCircle size={30}/> : <CheckCircle2 size={30}/>}</div>
+        <h2 className="mt-4 text-2xl font-extrabold" aria-live="polite">{closedRequest?.title || (alreadyCancelled ? "Request cancelled" : directDeliveryFailed ? "Request needs attention" : driverAccepted ? "Driver accepted" : "Request sent")}</h2>
+        <p className="mt-2 text-sm leading-6 text-zinc-500">{closedRequest ? closedRequest.detail : alreadyCancelled ? "Your request is cancelled. Your saved child and route details are still available." : driverAccepted ? "Your driver has accepted the request." : directDeliveryFailed ? bookingStatus?.driverRequestId?.rejectionReason || "This request is no longer waiting for a response. You can request another driver." : driverChoice === "existing" ? `Your request was sent to ASAN ID ${requestDelivery?.targetDriverId || driverId.trim().toUpperCase()}. We’re waiting for the driver to accept.` : waitingForAdmin ? "Your request is with the ASAN Rides team. We will select a driver for you." : "The ASAN Rides team selected a driver. We’re waiting for the driver to accept."}</p>
         <div className="mt-5 rounded-[18px] bg-[#F8F5EF] p-4 text-left">
           <p className="text-[14px] font-extrabold uppercase tracking-[1.5px] text-[#6B5418]">Request progress</p>
           {statusDriver.driverId && <div className="mt-3 space-y-1 text-sm text-zinc-700"><p><b>Driver ASAN ID:</b> {statusDriver.driverId}</p><p><b>Driver name:</b> {statusDriver.name || (driverLabelsLoading ? "Loading..." : "Name unavailable")}</p></div>}
           <div className="mt-3 flex items-start gap-3">
             <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${driverAccepted ? "bg-[#E8F4EC] text-[#27804B]" : "bg-[#FFF1C8] text-[#B77D00]"}`}>{driverAccepted ? <CheckCircle2 size={15}/> : <Clock3 size={15}/>}</span>
-            <div><p className="text-[13px] font-extrabold">{driverAccepted ? "Driver accepted" : directDeliveryFailed ? "Offer not delivered" : waitingForAdmin ? "Waiting for admin assignment" : "Waiting for driver acceptance"}</p><p className="mt-1 text-sm leading-5 text-zinc-600">{driverAccepted ? "Your booking is ready for the next step." : directDeliveryFailed ? "Choose another driver to continue." : driverChoice === "existing" ? `Offer sent to ASAN ID ${requestDelivery?.targetDriverId || driverId.trim().toUpperCase()}` : waitingForAdmin ? "We’ll update you when our team assigns a driver." : "Your request has been sent to the driver selected by our team."}</p></div>
+            <div><p className="text-[13px] font-extrabold">{closedRequest?.title || (alreadyCancelled ? "Request cancelled" : driverAccepted ? "Driver accepted" : directDeliveryFailed ? "Offer not delivered" : waitingForAdmin ? "Waiting for admin assignment" : "Waiting for driver acceptance")}</p><p className="mt-1 text-sm leading-5 text-zinc-600">{closedRequest ? "No payment is needed. Cancel this request or retry with another Captain." : alreadyCancelled ? "You can return to your dashboard or book another ride." : driverAccepted ? "Your booking is ready for the next step." : directDeliveryFailed ? "Choose another driver to continue." : driverChoice === "existing" ? `Offer sent to ASAN ID ${requestDelivery?.targetDriverId || driverId.trim().toUpperCase()}` : waitingForAdmin ? "We’ll update you when our team assigns a driver." : "Your request has been sent to the driver selected by our team."}</p></div>
           </div>
           {driverAccepted && <p className="mt-4 border-t border-[#E9DFCE] pt-3 text-[13px] font-bold">Monthly price: ₹{Number(bookingStatus?.quote?.totalMonthly || quote?.quote?.totalMonthly || 0).toLocaleString("en-IN")}</p>}
         </div>
         {error && <ErrorText text={error}/>}
         {driverAccepted && <button onClick={() => navigate(`/booking-payment/${bookingId}`)} className="mt-5 h-12 w-full rounded-[15px] bg-[#FFD400] font-extrabold">{bookingStatus?.status === "active" ? "View payment receipt" : "Pay monthly price"}</button>}
-        {(canReplace || replacementConfirm) && (replacementConfirm ? <div className="mt-4 rounded-[16px] border border-[#E9DFCE] bg-[#FFF9EE] p-4 text-left"><p className="font-extrabold">Request another driver?</p><p className="mt-1 text-sm text-zinc-600">Withdraw the previous request now, or keep it active while reviewing a different driver. Only one request can continue to payment.</p><div className="mt-3 grid gap-2"><button type="button" disabled={loading} onClick={replaceDriver} className="min-h-11 rounded-xl bg-[#FFD400] font-extrabold disabled:opacity-50">{loading ? "Withdrawing request..." : "Withdraw and choose another driver"}</button><button type="button" disabled={loading} onClick={() => navigate("/book-ride?from=" + encodeURIComponent(bookingId) + "&replaceDriver=keep")} className="min-h-11 rounded-xl bg-[#FFF1C8] font-extrabold disabled:opacity-50">Keep and choose another driver</button><button type="button" disabled={loading} onClick={() => setReplacementConfirm(false)} className="min-h-11 rounded-xl border bg-white font-bold disabled:opacity-50">Keep current request</button></div></div> : <button type="button" disabled={loading} onClick={() => {setError(""); setReplacementConfirm(true);}} className="mt-5 h-12 w-full rounded-[15px] border border-[#E9DFCE] bg-white font-extrabold text-[#8A6100]">Request another driver</button>)}
-        <button disabled={loading} onClick={() => navigate("/app")} className="mt-6 h-12 w-full rounded-[15px] bg-[#FFD400] font-extrabold">Return to dashboard</button>
+        {closedRequest && <div className="mt-5 grid gap-3" aria-label="Closed Captain request actions">
+          <button type="button" disabled={loading} onClick={cancelClosedRequest} className="min-h-12 w-full rounded-[15px] border border-[#E7D9D6] bg-white font-extrabold text-[#8D4B43] disabled:opacity-50">Cancel request</button>
+          <button type="button" disabled={loading} onClick={() => void replaceDriver()} className="min-h-12 w-full rounded-[15px] bg-[#FFD400] font-extrabold disabled:opacity-50">Retry with another Captain</button>
+        </div>}
+        {!closedRequest && !alreadyCancelled && (canReplace || replacementConfirm) && (replacementConfirm ? <div className="mt-4 rounded-[16px] border border-[#E9DFCE] bg-[#FFF9EE] p-4 text-left"><p className="font-extrabold">Request another driver?</p><p className="mt-1 text-sm text-zinc-600">Withdraw the previous request now, or keep it active while reviewing a different driver. Only one request can continue to payment.</p><div className="mt-3 grid gap-2"><button type="button" disabled={loading} onClick={replaceDriver} className="min-h-11 rounded-xl bg-[#FFD400] font-extrabold disabled:opacity-50">{loading ? "Withdrawing request..." : "Withdraw and choose another driver"}</button><button type="button" disabled={loading} onClick={() => navigate("/book-ride?from=" + encodeURIComponent(bookingId) + "&replaceDriver=keep")} className="min-h-11 rounded-xl bg-[#FFF1C8] font-extrabold disabled:opacity-50">Keep and choose another driver</button><button type="button" disabled={loading} onClick={() => setReplacementConfirm(false)} className="min-h-11 rounded-xl border bg-white font-bold disabled:opacity-50">Keep current request</button></div></div> : <button type="button" disabled={loading} onClick={() => {setError(""); setReplacementConfirm(true);}} className="mt-5 h-12 w-full rounded-[15px] border border-[#E9DFCE] bg-white font-extrabold text-[#8A6100]">Request another driver</button>)}
+        {!closedRequest && <button disabled={loading} onClick={() => navigate("/app")} className="mt-6 h-12 w-full rounded-[15px] bg-[#FFD400] font-extrabold">Return to dashboard</button>}
       </div>}
       </>}
     </div>
