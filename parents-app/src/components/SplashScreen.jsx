@@ -23,9 +23,9 @@ function SplashScreen() {
         src={splashScreen}
         alt="Asanrides"
         className="
-          h-full
-          w-full
-          object-cover
+          h-auto
+          w-[min(100%,288px,55vh)]
+          object-contain
         "
         initial={{
           opacity: 0,
