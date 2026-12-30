@@ -4,6 +4,7 @@ export function parentNotificationEntry(event){const item=event?.notification||e
 export function parentNotificationAction(ownedNotice,booking){const key=String(ownedNotice?.notificationKey||ownedNotice?.type||'').toUpperCase();const meta=ownedNotice?.meta||{};
  if(['RIDE_ATTENDANCE_CONFIRM','CAPTAIN_AVAILABILITY_CONFIRMED','CAPTAIN_AVAILABILITY_UNAVAILABLE'].includes(key))return {to:'/daily-attendance',label:'View ride attendance'};
  if(['DIRECT_OFFER_DECLINED','DIRECT_OFFER_EXPIRED','CAPTAIN_REQUEST_DECLINED','CAPTAIN_REQUEST_EXPIRED'].includes(key))return {to:'/app?tab=home',label:'View your request'};
+ if(['BOOKING_RENEWAL_ACCEPTED','BOOKING_RENEWAL_DECLINED','BOOKING_RENEWAL_EXPIRED'].includes(key))return {to:'/app?tab=home',label:'View renewal options'};
  if(validId(meta.invoiceId))return {to:'/invoice/'+meta.invoiceId,label:'View invoice'};
  if(validId(meta.bookingId)&&booking?._id===meta.bookingId&&['awaiting_payment','active','expired'].includes(booking.status)&&(/PAY|PAID|COUPON|RENEW|SERVICE|ACCEPTED|CONFIRMED/.test(key)))return {to:'/booking-payment/'+meta.bookingId,label:booking.status==='awaiting_payment'?'Review payment':'View ride payment'};
  if(/TRIP_COMPLETED|TRIP_ENDED|TRIP_CANCELLED|DROPPED|DROP_OFF/.test(key))return {to:'/app?tab=trips',label:'View ride history'};

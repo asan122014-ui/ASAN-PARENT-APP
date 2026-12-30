@@ -22,8 +22,8 @@ function fixture(){
 }
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 
-test('all 57 backend catalogue keys have privacy-safe professional copy; unknown keys remain generic',()=>{
- assert.equal(parentForegroundKeys.length,57);
+test('all 60 backend catalogue keys have privacy-safe professional copy; unknown keys remain generic',()=>{
+ assert.equal(parentForegroundKeys.length,60);
  for(const key of parentForegroundKeys){
   const preview=parentForegroundPreview(key);
   assert.ok(preview.title&&preview.body);assert.notEqual(preview,genericParentPreview);

@@ -10,8 +10,8 @@ test('Home hides expired, cancelled and time-ended services while keeping open r
   assert.equal(isCurrentBooking({ ...booking, status: 'cancelled' }, end - 1), false);
   assert.equal(isCurrentBooking({ status: 'awaiting_payment' }, end), true);
 });
-test('active renewal prompt starts exactly 24 hours before expiry', () => {
-  const day = 24 * 60 * 60 * 1000;
+test('active renewal prompt starts exactly seven days before expiry', () => {
+  const day = 7 * 24 * 60 * 60 * 1000;
   assert.equal(showRenewalPanel(booking, end - day - 1), false);
   assert.equal(showRenewalPanel(booking, end - day), true);
   assert.equal(showRenewalPanel(booking, end - 1), true);

@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {renewalPresentation as present} from './renewalPresentation.js';
+const end=Date.parse('2027-01-01T00:00:00Z');
+const b={renewalWorkflow:'enabled',serviceEndsAt:new Date(end).toISOString()};
+const v=(status,now=end-1)=>present({...b,renewalOffer:{status,expiresAt:b.serviceEndsAt}},now);
+test('pending prevents payment and early replacement',()=>{assert.equal(v('pending').canPay,false);assert.equal(v('pending').canReplace,false)});
+test('accepted only permits payment after current period',()=>{assert.equal(v('accepted').canPay,false);assert.equal(v('accepted',end).canPay,true);assert.equal(v('accepted',end).canReplace,false)});
+test('decline or deadline triggers replacement without collection',()=>{for(const x of [v('declined'),v('expired'),v('pending',end)]){assert.equal(x.canPay,false);assert.equal(x.canReplace,true)}});
+test('held, opt out and missing proof fail closed',()=>{assert.equal(present({...b,renewalWorkflow:'held'},end).canPay,false);assert.equal(present({...b,renewalDecision:'end',renewalOffer:{status:'accepted'}},end).canPay,false);assert.equal(present(b,end).canPay,false)});

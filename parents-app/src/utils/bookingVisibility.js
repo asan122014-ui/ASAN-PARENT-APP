@@ -7,5 +7,5 @@ export function showRenewalPanel(booking, now = Date.now()) {
   if (!['active', 'expired'].includes(booking.status)) return false;
   const end = new Date(booking.serviceEndsAt).getTime();
   if (booking.status === 'expired' || (Number.isFinite(end) && end <= now)) return true;
-  return Number.isFinite(end) && end > now && end - now <= 24 * 60 * 60 * 1000;
+  return Number.isFinite(end) && end > now && end - now <= 7 * 24 * 60 * 60 * 1000;
 }

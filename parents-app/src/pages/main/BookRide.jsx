@@ -33,6 +33,8 @@ function BookRide() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const previousBookingId = searchParams.get('from');
+  const renewalReplacement = searchParams.get('renewalReplacement') === '1';
+  const [previousServiceEnd, setPreviousServiceEnd] = useState(0);
   const selectedChildId = previousBookingId ? null : searchParams.get("child");
   const replacementMode = searchParams.get("replaceDriver");
   const keepingPrevious = replacementMode === "keep";
@@ -189,9 +191,10 @@ function BookRide() {
       if (!active) return;
       const rows = response.data?.data || [];
       const source = previousBookingId ? rows.find(item => String(item._id) === previousBookingId) : null;
+      if (renewalReplacement && (!source || source.renewalWorkflow !== "enabled" || source.renewalDecision === "end" || !["declined", "expired"].includes(source.renewalOffer?.status) && !(!source.renewalOffer && Date.parse(source.serviceEndsAt) <= Date.now()))) { setReplacementBlocked(true); setPreviousDetailsMessage("This renewal is not eligible for a replacement yet."); return; }
       const saved = replacingPrevious ? replacementDetails(source, Date.now(), { keepCurrent: keepingPrevious }) : previousBookingDetails(previousBookingId ? [source].filter(Boolean) : rows);
       if (previousBookingId && !saved) {
-        if (replacingPrevious) setReplacementBlocked(true);
+        if (replacingPrevious || renewalReplacement) setReplacementBlocked(true);
         setPreviousDetailsMessage(replacingPrevious ? "That request is no longer eligible for replacement. Return to your dashboard and refresh." : "That previous booking could not be loaded. Please enter your ride details below.");
         return;
       }
@@ -200,6 +203,13 @@ function BookRide() {
         setPreviousDriverId(saved.previousDriverId); setDriverId(""); setStartDate(saved.startDate);
         if (keepingPrevious) setKeptBookingId(previousBookingId);
       }
+      else if (renewalReplacement) {
+        const cutoff = Date.parse(source.serviceEndsAt);
+        setPreviousServiceEnd(cutoff);
+        setPreviousDriverId(saved.driverId); saved.driverId=""; saved.driverChoice="";
+        setStartDate(new Date(Math.max(cutoff,Date.now())).toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"}));
+        setDriverId("");
+      }
       else if (previousBookingId && saved.driverId) saved.driverChoice = 'existing';
       setChildren(saved.children.map((child) => ({ ...emptyChild, ...child })));
       setSchool(saved.school);
@@ -207,7 +217,7 @@ function BookRide() {
       setVehicleType(saved.vehicleType);
       setDriverChoice(saved.driverChoice);
       if (saved.driverId) setDriverId(saved.driverId);
-      setPreviousDetailsMessage("Your previous booking details are filled in. Review and change anything before continuing. A new price will be calculated.");
+      setPreviousDetailsMessage(renewalReplacement ? "Your previous child, school, and route details are filled in. Choose another Captain. You can send the new request after the current paid period ends." : "Your previous booking details are filled in. Review and change anything before continuing. A new price will be calculated.");
       if (replacingPrevious) {
         try {
           const fresh = await quoteReplacement(API, saved, controller.signal);
@@ -226,12 +236,12 @@ function BookRide() {
       }
     }).catch(() => {
       if (active) {
-        if (replacingPrevious) setReplacementBlocked(true);
+        if (replacingPrevious || renewalReplacement) setReplacementBlocked(true);
         setPreviousDetailsMessage(replacingPrevious ? "We couldn't confirm the previous request. Return to your dashboard and refresh." : "We couldn't load your previous booking details. You can still enter them below.");
       }
     }).finally(() => { if (active) setPreviousDetailsLoading(false); });
     return () => { active = false; controller.abort(); };
-  }, [previousBookingId, replacingPrevious, keepingPrevious, selectedChildId]);
+  }, [previousBookingId, replacingPrevious, keepingPrevious, selectedChildId, renewalReplacement]);
 
   useEffect(() => {
     const pickupCoordinates = route.pickupCoordinates;
@@ -325,6 +335,7 @@ function BookRide() {
   };
   const submitRequest = async () => {
     if (submissionInFlight.current || loading || replacementBlocked) return;
+    if (renewalReplacement && (!Number.isFinite(previousServiceEnd) || !previousServiceEnd || previousServiceEnd > Date.now())) { setError("Your current paid service is still active. Please send this request after it ends."); return; }
 
     if (!schoolQuoteRemainingSeconds(quote?.quote?.expiresAt)) { expireQuote(); return; }
     if (!isValidPreferredStartDate(startDate)) { setError("Choose a valid preferred start date."); return; }

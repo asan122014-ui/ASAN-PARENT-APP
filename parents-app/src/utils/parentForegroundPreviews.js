@@ -59,6 +59,11 @@ const rows = [
   ["INSTITUTE_INVOICE_PAID","Payment Successful","Your transport payment has been received. Your receipt is ready.","payment_received"],
   ["INSTITUTE_INVOICE_COUPON_APPLIED","Coupon Applied","Your transport invoice was waived. No payment was collected.","general"]
 ];
+rows.push(
+ ["BOOKING_RENEWAL_ACCEPTED","Captain Confirmed Renewal","Your Captain confirmed the next month. Review renewal payment when the current paid service ends.","general"],
+ ["BOOKING_RENEWAL_DECLINED","Captain Not Continuing","Your Captain will not continue next month. Open your ride to find another Captain using the saved details.","general"],
+ ["BOOKING_RENEWAL_EXPIRED","Captain Not Continuing","The seven-day renewal offer expired without confirmation. Open your ride to find another Captain using the saved details.","general"]
+);
 const previews = new Map(rows.map(([key,title,body,type])=>[key,Object.freeze({title,body,type})]));
 export const genericParentPreview=Object.freeze({title:"ASAN Rides",body:"You have a new ride or account update. Open notifications to view it.",type:"general"});
 export const parentForegroundPreview=key=>previews.get(key)||genericParentPreview;

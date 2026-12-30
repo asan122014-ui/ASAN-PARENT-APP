@@ -10,6 +10,7 @@ export function notificationDestination(notification, role = "parent") {
     if (/payment|invoice/.test(type)) return "/trips";
     return "/notifications";
   }
+  if (/^booking_renewal_(accepted|declined|expired)$/.test(type)) return "/app?tab=home";
   if (id(data.invoiceId)) return `/invoice/${id(data.invoiceId)}`;
   if (id(data.bookingId)) return `/booking-payment/${id(data.bookingId)}`;
   if (/trip_ended|trip_completed|trip_cancelled/.test(type)) return "/app?tab=trips";
