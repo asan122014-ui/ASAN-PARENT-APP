@@ -12,6 +12,7 @@ import com.parents.app.SessionVaultPlugin;
 
 public class MainActivity extends BridgeActivity {
     private boolean splashContentReady = false;
+    private boolean splashExited = false;
     private ParentUpdateGate parentUpdateGate;
 
     @Override
@@ -19,7 +20,11 @@ public class MainActivity extends BridgeActivity {
         final long splashStarted = SystemClock.uptimeMillis();
         SplashScreen splash = SplashScreen.installSplashScreen(this);
         splash.setKeepOnScreenCondition(() -> !splashContentReady && SystemClock.uptimeMillis() - splashStarted < 8000);
-        splash.setOnExitAnimationListener(provider -> provider.remove());
+        splash.setOnExitAnimationListener(provider -> {
+            provider.remove();
+            splashExited = true;
+            if (getBridge() != null) notifySplashReleased(getBridge().getWebView());
+        });
         // Register before BridgeActivity creates the JavaScript/native bridge.
         registerPlugin(SessionVaultPlugin.class);
         registerPlugin(InvoiceFilesPlugin.class);
@@ -49,12 +54,18 @@ public class MainActivity extends BridgeActivity {
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
                 .setAppearanceLightNavigationBars(true);
         getBridge().addWebViewListener(new WebViewListener() {
-            @Override public void onPageLoaded(WebView webView) { splashContentReady = true; }
+            @Override public void onPageLoaded(WebView webView) { splashContentReady = true; if (splashExited) notifySplashReleased(webView); }
             @Override public void onReceivedError(WebView webView) { splashContentReady = true; }
             @Override public void onReceivedHttpError(WebView webView) { splashContentReady = true; }
         });
     }
 
+    private void notifySplashReleased(WebView webView) {
+        if (webView != null) {
+            webView.evaluateJavascript(
+                "if (!window.__asanNativeSplashReleased) { window.__asanNativeSplashReleased = true; window.dispatchEvent(new Event('asan:native-splash-ready')); }", null);
+        }
+    }
     @Override public void onResume() {
         super.onResume();
         if (parentUpdateGate != null) parentUpdateGate.onResume();

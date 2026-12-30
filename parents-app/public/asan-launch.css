@@ -13,7 +13,6 @@
 }
 #asan-launch[hidden], #asan-launch-retry[hidden] { display: none; }
 #asan-launch section { width: min(100%, 24rem); text-align: center; }
-/* Match the existing Android system splash artwork on white. */
 #asan-launch .asan-launch-splash {
   display: block;
   width: min(100%, 288px, 55vh);
@@ -24,6 +23,42 @@
 #asan-launch:not([data-state="loading"]) .asan-launch-splash {
   margin-bottom: 16px;
 }
+#asan-launch .asan-launch-brand,
+#asan-launch-video { display: none; }
+#asan-launch[data-state="loading"] {
+  padding: 0;
+  overflow: hidden;
+  background: linear-gradient(to bottom, #fff5db, #fff 62%);
+}
+#asan-launch[data-state="loading"] section { width: 100%; }
+#asan-launch[data-state="loading"] .asan-launch-splash { display: none; }
+#asan-launch[data-state="loading"] .asan-launch-brand {
+  display: block;
+  width: min(83.33vw, 46.875vh, 433px);
+  height: auto;
+  margin: 0 auto;
+  object-fit: contain;
+}
+#asan-launch[data-state="loading"] #asan-launch-video {
+  display: block;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(100vw, 56.25vh, 520px);
+  height: auto;
+  aspect-ratio: 9 / 16;
+  max-height: 100vh;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent), linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+  mask-composite: intersect;
+}
+#asan-launch[data-state="loading"][data-media="playing"] #asan-launch-video,
+#asan-launch[data-state="loading"][data-media="finished"] #asan-launch-video { opacity: 1; }
+#asan-launch[data-state="loading"][data-media="playing"] .asan-launch-brand,
+#asan-launch[data-state="loading"][data-media="finished"] .asan-launch-brand { opacity: 0; }
 #asan-launch[data-state="loading"] #asan-launch-hint {
   position: absolute;
   width: 1px;
@@ -46,3 +81,7 @@
   font-weight: 700;
 }
 #asan-launch-retry:focus-visible { outline: 3px solid #211c13; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  #asan-launch[data-state="loading"] #asan-launch-video { display: none !important; }
+  #asan-launch[data-state="loading"] .asan-launch-brand { opacity: 1 !important; }
+}
