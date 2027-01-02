@@ -3,6 +3,7 @@ import { monthlyRideChargeRows, sumMonthlyRideCharges } from "../../utils/monthl
 import { schoolServicePeriod, servicePeriodLabel } from "../../utils/schoolServicePeriod";
 import ServiceRenewalPanel from '../../components/ServiceRenewalPanel';
 import { paymentPresentation } from "../../utils/paymentPresentation";
+import ParentLegalModal from "../../components/ParentLegalModal";
 import ParentPaymentCoupon from "../../components/ParentPaymentCoupon";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
@@ -28,6 +29,7 @@ function loadRazorpay() {
 export default function BookingPayment() {
   const { id } = useParams();
   const [details, setDetails] = useState(null);
+  const [showRefund, setShowRefund] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [checkoutState, setCheckoutState] = useState("");
@@ -188,6 +190,8 @@ export default function BookingPayment() {
         {canCancel && (confirmCancel ? <div className="mt-4 rounded-[15px] border border-[#F0D9D5] bg-[#FFF7F5] p-4"><p className="text-[14px] font-extrabold text-[#7C342D]">Cancel this booking?</p><p className="mt-1 text-[14px] leading-5 text-[#8C625B]">This cancels the unpaid booking. If payment has already started, its status must be checked first.</p><div className="mt-3 flex gap-2"><button type="button" onClick={() => setConfirmCancel(false)} disabled={cancelling} className="min-h-11 flex-1 rounded-xl border border-[#E7D9D6] bg-white text-[14px] font-bold">Keep booking</button><button type="button" onClick={cancelBooking} disabled={cancelling} className="min-h-11 flex-1 rounded-xl bg-[#B83E32] text-[14px] font-extrabold text-white disabled:opacity-50">{cancelling ? "Cancelling…" : "Confirm cancel"}</button></div></div> : <button type="button" onClick={() => setConfirmCancel(true)} className="mt-4 min-h-11 w-full rounded-[13px] border border-[#E7D9D6] bg-white text-[14px] font-bold text-[#8D4B43]">Cancel booking</button>)}
       </>}
       <p className="mt-4 flex items-center gap-2 text-[14px] text-zinc-500"><ShieldCheck size={14}/> Payments processed securely by Razorpay</p>
+      <button type="button" className="mt-2 min-h-11 font-bold text-sm underline" onClick={() => setShowRefund(true)}>Refund &amp; Cancellation Policy</button>
+      {showRefund && <ParentLegalModal initialDocument="refund" requireAgreement={false} onClose={() => setShowRefund(false)} />}
       <ServiceRenewalPanel booking={booking} onChange={refresh} />
     </section>}
   </div></main>;

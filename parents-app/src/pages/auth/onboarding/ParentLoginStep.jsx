@@ -18,6 +18,7 @@ export default function ParentLoginStep({
   agreementError = "",
 }) {
   const [showTerms, setShowTerms] = useState(false);
+  const [showRefund, setShowRefund] = useState(false);
   const [localError, setLocalError] = useState("");
   const emailRef = useRef(null);
   const message = localError || error;
@@ -81,9 +82,11 @@ export default function ParentLoginStep({
           <input type="checkbox" checked={accepted} disabled={accepted || permissionPending} aria-labelledby="parent-auth-agreement-text" onChange={event => onAcceptAgreement(event.target.checked)} />
           <span id="parent-auth-agreement-text">I have read and agree to the <button className="parent-auth-entry__legal-link" type="button" onClick={() => setShowTerms(true)}>Terms &amp; Conditions</button> and <a className="parent-auth-entry__legal-link" href={privacyPolicyUrl} target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</span>
         </div>
+        <button type="button" className="parent-auth-entry__legal-link parent-refund-login-link" onClick={() => setShowRefund(true)}>Refund &amp; Cancellation Policy</button>
         {agreementError && <p className="parent-auth-entry__error" role="alert">{agreementError}</p>}
         {permissionPending && <p className="parent-auth-entry__permission-note" role="status">Please respond to the optional Android permission prompts.</p>}
         {showTerms && <ParentLegalModal requireAgreement={false} onClose={() => setShowTerms(false)} />}
+        {showRefund && <ParentLegalModal initialDocument="refund" requireAgreement={false} onClose={() => setShowRefund(false)} />}
       </div>
     </main>
   );

@@ -299,6 +299,11 @@ function Privacy({
               <span className="parent-privacy__row-copy"><strong>Terms &amp; Conditions</strong><span>Read the terms for using ASAN Rides.</span></span>
               <ChevronRight className="parent-privacy__chevron" size={17} aria-hidden="true" />
             </button>
+            <button type="button" className="parent-privacy__row" onClick={() => setLegalDocument("refund")}>
+              <span className="parent-privacy__tile"><FileText size={19} aria-hidden="true" /></span>
+              <span className="parent-privacy__row-copy"><strong>Refund &amp; Cancellation Policy</strong><span>Review eligibility, timelines and how to request a refund.</span></span>
+              <ChevronRight className="parent-privacy__chevron" size={17} aria-hidden="true" />
+            </button>
             <button type="button" className="parent-privacy__row" onClick={() => setLegalDocument("privacy")}>
               <span className="parent-privacy__tile"><ShieldCheck size={19} aria-hidden="true" /></span>
               <span className="parent-privacy__row-copy"><strong>Privacy Policy</strong><span>Read how ASAN Rides handles your information.</span></span>

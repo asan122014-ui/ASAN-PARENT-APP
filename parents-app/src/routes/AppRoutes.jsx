@@ -10,6 +10,7 @@ import {
 } from "react-router-dom";
 
 import Login from "../pages/auth/Login";
+import RefundPolicyPage from "../pages/RefundPolicyPage";
 
 import TripDetails from "../pages/main/TripDetails";
 import MainScreen from "../pages/main/MainScreen";
@@ -52,6 +53,7 @@ function AppRoutes() {
           PUBLIC
       ===================================================== */}
 
+      <Route path="/refund-and-cancellation" element={<RefundPolicyPage />} />
       <Route
         path="/"
         element={

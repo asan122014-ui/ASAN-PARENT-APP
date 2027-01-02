@@ -490,6 +490,9 @@ function App() {
      ROUTES
   ======================================================= */
 
+  // The public policy is accessible even on a fresh installation.
+  if (location.pathname === "/refund-and-cancellation") return <AppRoutes />;
+
   if (showOnboarding) {
     return (
       <><Onboarding

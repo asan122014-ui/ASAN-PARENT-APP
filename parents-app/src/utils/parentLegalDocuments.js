@@ -1,6 +1,6 @@
 // Operator approved this wording for local build review only. Public release needs review.
 export const termsApproved = true;
-export const termsVersion = "parent-terms-2026-12-24-signin";
+export const termsVersion = "parent-terms-2027-01-02-refund";
 export const privacyPolicyUrl = "https://privacypolicy.asanrides.com/";
 export const privacyPolicyVersion = "2026-10-12";
 export const legalAgreementKey = "asanrides_parent_legal_agreement";
@@ -24,7 +24,7 @@ export const parentTerms = [
   ],
   [
     "5. Payments, cancellations and changes",
-    "Users must review the applicable charges and service period before confirming a booking. Cancellation, refund and schedule-change requests are subject to the applicable booking terms and law. Changes must be communicated in advance."
+    "Users must review the applicable charges and service period before confirming a booking. Cancellation and refund requests are described in the separate Refund & Cancellation Policy and remain subject to applicable law. Schedule-change requests are subject to the applicable booking terms and law. Changes must be communicated in advance."
   ],
   [
     "6. Privacy Policy and personal information",

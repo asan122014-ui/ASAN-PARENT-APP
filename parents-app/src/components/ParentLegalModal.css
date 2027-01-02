@@ -40,3 +40,10 @@
 .parent-legal :focus-visible { outline:2px solid #805500; outline-offset:2px; }
 
 .parent-legal__content section p { white-space: pre-line; }
+
+.parent-refund-login-link { min-height:44px; align-self:center; font-size:13px; }
+.parent-refund-page { min-height:100dvh; box-sizing:border-box; background:linear-gradient(180deg,#fff1c2 0,#fffdfa 340px); color:#211c13; padding:24px 16px 48px; font:15px/1.55 "ASAN Onboarding Manrope",system-ui,sans-serif; }
+.parent-refund-page header,.parent-refund-page__content { max-width:640px; margin:0 auto; }
+.parent-refund-page__logo { width:min(220px,75%); display:block; margin:0 auto 20px; }
+.parent-refund-page h1 { font-size:clamp(23px,5vw,32px); font-weight:800; margin:0 0 12px; }
+.parent-refund-page__content { background:#fffdf8; border:1px solid #eee2c6; border-radius:20px; margin-top:20px; padding:18px; overflow-wrap:anywhere; }

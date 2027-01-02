@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowLeft, ChevronRight, Clock, HelpCircle, Mail, MessageCircle, Phone, Send } from "lucide-react";
+import ParentLegalModal from "../../components/ParentLegalModal";
 import "./ParentSupport.css";
 
 const SUPPORT_PHONE =
@@ -40,6 +41,7 @@ const faqs = [
 
 function Support({ setTab, setPreviousTab }) {
   const [message, setMessage] = useState("");
+  const [showRefund, setShowRefund] = useState(false);
   const [showDraft, setShowDraft] = useState(false);
   const [activeFaq, setActiveFaq] = useState(null);
 
@@ -94,6 +96,15 @@ function Support({ setTab, setPreviousTab }) {
             </div>
           </section>
 
+          <section className="parent-support__section" aria-labelledby="refund-support-title">
+            <h2 id="refund-support-title">Payments and refunds</h2>
+            <div className="parent-support__card">
+              <button type="button" className="parent-support__row" onClick={() => setShowRefund(true)}>
+                <RowContents icon={HelpCircle} title="Refund &amp; Cancellation Policy" subtitle="Review refund eligibility and processing times" />
+              </button>
+            </div>
+          </section>
+          {showRefund && <ParentLegalModal initialDocument="refund" requireAgreement={false} onClose={() => setShowRefund(false)} />}
           <section className="parent-support__section" aria-labelledby="support-faq-title">
             <h2 id="support-faq-title">Frequently asked questions</h2>
             <div className="parent-support__card">
